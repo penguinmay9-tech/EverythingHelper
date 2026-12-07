@@ -11,6 +11,13 @@
 <body>
 <header class="top"><div class="topin"><div class="brand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button></div></div></header>
 <main>
+<section class="account-wrap">
+ <div class="account-banner" id="accountBanner">
+  <div><strong id="accountTitle">⚠ Guest mode — not signed in</strong><p id="accountMessage">Your work should stay when you refresh, but guest work is normally cleared when you close this tab. Sign up or log in to keep it on this browser.</p></div>
+  <button class="primary" id="accountOpen">Sign up / Log in</button>
+ </div>
+ <div class="panel hidden" id="accountPanel"></div>
+</section>
 <section class="hero"><small>YOUR EVERYDAY HELPER</small><h1>Everything you need,<br>in one handy place.</h1><p>Calculators, study helpers, planners and word games — all in one simple website.</p></section>
 <section class="account-wrap">
  <div class="account-banner" id="accountBanner">
@@ -109,6 +116,7 @@ function showAccount(mode='signup'){
     if(hash!==profile.hash){status.textContent='That password is not correct.';return}
    }
    currentUser=username;localStorage.setItem('eh_active_user',username);panel.classList.add('hidden');updateAccountBanner();
+showAccount('signup');
    game=null;$('gamePanel').classList.add('hidden');restoreSavedGame();
   }catch(e){status.textContent='Could not save this profile in the browser. Check your browser storage settings.'}
  };
