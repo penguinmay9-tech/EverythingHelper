@@ -55,6 +55,16 @@ function save(k,v){
  const store=currentUser?localStorage:sessionStorage;
  try{store.setItem(key,JSON.stringify(v));return true}catch{return false}
 }
+if(!currentUser){
+ try{
+  for(const key of Object.keys(localStorage)){
+   if(!key.startsWith('eh_')||key==='eh_profiles'||key==='eh_active_user'||key==='eh_wordlist'||key.startsWith('eh_user_'))continue;
+   const guestKey='eh_guest_'+key.slice(3);
+   if(sessionStorage.getItem(guestKey)===null)sessionStorage.setItem(guestKey,localStorage.getItem(key));
+   localStorage.removeItem(key);
+  }
+ }catch{}
+}
 function updateAccountBanner(){
  const banner=$('accountBanner'),title=$('accountTitle'),message=$('accountMessage'),button=$('accountOpen');
  if(currentUser){
