@@ -1,0 +1,172 @@
+"use strict";
+const express = require("express");
+const { Pool } = require("pg");
+const crypto = require("crypto");
+
+const app = express();
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5 });
+const PORT = Number(process.env.PORT || 10000);
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+const SITE_ORIGIN = process.env.SITE_ORIGIN || "https://penguinmay9-tech.github.io";
+const sessions = new Map();
+const loginAttempts = new Map();
+
+const WORDS = {
+  4: "able acid area army away baby back bake ball bank bath bear beat bell best bike bird blue boat book cake call calm camp card care case chat city club coat cold come cool dark data dawn deal dear desk door draw drop dust easy edge even ever face fact fair fall farm fast fear feel file find fine fire fish five flat flow food foot free game gate gift girl give glad goal gold good grow hair half hand hard head hear help hero high hill home hope hour idea iron item jump just keep kind king knee know lake land late lead left life like line list live load long look love luck made mail main make many mark meal mean meet milk mind moon more most move much name near need nest news nice nine note obey once only onto open over page pair pale palm park part pass past path pick pink pipe plan play poem pool poor port post pure push race rail rain rank rare rate read real reef rest rice rich ride ring rise risk road rock role roof room root rose rule rush safe sail sake sale same sand save scan scar seat seed seek seem self sell send sent ship shoe shop shot show shut sick side sign silk sing sink site size skin skip slow snow soft soil sold some song soon sort soul spot star stay step stop such suit sure swim tail take tale talk tall tame task team tear tech tell tend tent term test text than that them then they thin this thus tidy tied tile time tiny told tone took tool town tree trip true tune turn unit used user uses vast very view vote wait wake walk wall want warm wash wave weak wear week well went were west what when wide wife wild will wind wine wing wise wish with wood wool word work worm yard year yell zero".split(" "),
+  5: "about above abuse actor adapt admit adopt adult after again agent agree ahead alarm album alert alike alive allow alone along alter among anger angle apple apply argue arise aside audio avoid awake award aware beach began begin being below bench berry birth black blame blank blind block blood board brain brand brave bread break brick brief bring broad brown brush build bunch buyer camel candy carry catch cause chain chair chalk charm chart chase cheap check cheer chest chief child choice claim class clean clear clerk click climb clock close cloud coach coast color count court cover craft crash crazy cream crime crisp cross crowd crown crude crush curve cycle daily dance death delay depth diary dirty doubt draft drama dream dress drill drink drive earth eight elbow elder elect elite empty enemy enjoy entry equal error event every exact extra faith false fancy fault favor feast fence fever field fifth fifty fight final first flame flash floor focus force forty found frame fresh front fruit funny ghost giant given glass globe glory glove grace grade grain grand grant grape graph grass great green group grown guard guess guest guide habit happy harsh heart heavy hello hence hobby honor horse hotel house human humor ideal image imply index inner input issue ivory jelly joint judge juice label labor large laser later laugh layer learn least leave legal level light limit local logic loose lower lucky lunch magic major maker march match maybe mayor media metal might minor minus mixed model money month moral motor mount mouse mouth movie music narrow nasty never newly night noise north noted novel nurse ocean offer often order other owner paint panel paper party peace phase phone photo piano piece pilot pitch place plain plane plant plate point pound power press price pride prime print prior prize proof proud queen quick quiet quite radio raise range rapid ratio reach ready realm rebel refer relax reply reset right rival river robot rocky rough round route royal rural scale scene score sense serve seven shade shake shall shape share sharp sheet shelf shell shift shine shirt shock shore short shown sight signal since skill sleep slice slide smart smile smoke solid solve sorry sound south space speak speed spend split spoke sport spray squad staff stage stair start state steam steel stick still stock stone stood store storm story strip stuck study stuff style sugar suite sunny super sweet table taken taste teach teeth thank their theme there these thick thing think third those three throw tight times tired title today topic total touch tough tower track trade train treat trend trial truck truly trust truth twice under union unity until upper urban usage usual valid value video virus visit vital voice waste watch water wheel where which while white whole whose woman women world worry worse worth would write wrong wrote youth zebra".split(" "),
+  6: "abroad action actual admire advice affair afraid agency agenda almost always animal answer anyone appeal appear arrive artist autumn battle beauty become before behave belief belong better beyond bottle bottom branch breath bridge bright broken budget button camera career castle centre chance change charge choice choose church circle client coffee column common copper corner cotton county couple course cousin create danger decade decide deeply degree demand depend desert design detail dinner direct doctor double driver during easily eating editor effect effort either energy engine enough estate evening exactly except excess excuse expand expert explain fabric factory failure famous farmer father favour feature fellow figure finger finish flight flower follow forest forget formal former freeze friend future garage garden gather gentle global golden ground guitar handle health heaven helpful hidden highly history holiday honest honour hunger hunter ignore impact import income indeed injury inside insist invent island itself junior kitchen ladder mainly manage manner manual margin market master matter medium member memory mental method middle million minute mirror mobile modern modest monkey mostly mother motion museum mutual myself nation native nature nearby nearly network nobody normal notice notion number object obtain occupy occur ocean offer office online option orange origin output oxygen painter parent partly people person phrase picnic planet player please pocket police policy postal potato power prayer prefer pretty prince prison profit proper public purple pursue puzzle random rather reader reason recall recent record reduce reform region regular reject relate relief remain remove repair repeat report resist result return reveal rhythm rubber runner safety sailor salary sample scarce school screen search season second secret senior series server settle seven severe shadow should signal silent silver simply single sister soccer social source speech spirit spoken spring square stable status steady stolen street strong student studio submit sudden suffer summer supply support suppose survey switch symbol system talent target taught temple tender tennis theory thirty though thread ticket toward travel treaty tricky update useful valley varied vehicle velvet verify version victory village virtual visible volume voyage walking wanted wealth weather weekend weight welcome western window winner winter wisdom worker writer yellow".split(" "),
+  7: "ability absence achieve acquire actions actress advance adviser against airline ancient another anxiety apology appoint approve arrival article attempt average awkward balance battery because believe benefit between bicycle biology blanket brother brought careful carrier central century certain chapter charity chicken citizen climate collect college combine comfort command comment company compare compete complex concert conduct confirm connect courage curious declare decline deliver dentist deposit despite destroy develop digital discuss display divorce drawing driving earlier economy edition educate element emotion endless evening examine example excited explain explore express fantasy fashion feature fiction fifteen finding fishing flavour freedom further gallery general genuine grammar harbour harvest helpful highway history holiday housing hundred husband imagine include inquiry instead intense jealous journey justice lasting leading leather lecture leisure liberty listing manager maximum meaning measure medical meeting mention message million minimum missing mission mistake mixture monitor monthly morning mystery natural network nominee nothing obvious officer opinion organic outside overall parking passage patient pattern payment penalty picture pioneer plastic pleased portion poverty predict prepare present prevent private problem proceed process produce product profile program project promise promote protect purpose quality quarter quickly radical railway raising receipt receive recover reflect regular release request require resolve respect respond restore revenue reverse robbery routine running satisfy science section segment serious serving session setting several sharing shelter showing silence similar society somehow speaker special stadium station storage strange studied subject succeed suggest support suppose surface suspect teacher teenage telling testing texture theatre therapy thought thunder tickets tourism towards traffic treated trouble turning typical uniform unknown upgrade variety vehicle victory village virtual visible waiting walking warning weekend welcome western willing winning witness".split(" "),
+  8: "absolute accident actually anything audience birthday building calendar careful certainly children chocolate computer continue correctly creative daughter decision different direction discover distance education elephant enormous example exercise familiar favourite football generous goodness graphics hospital hundreds imagine important increase industry internet invisible jewellery language learning lifetime machine medicine midnight mountain movement naturally necklace nineteen ordinary painter painting paragraph peaceful personal picture pleasant popular position possible practice prepare pressure privacy probably promise question rainbow remember repeated resource sandwich sentence separate shoulder signature situation slightly sometime spelling straight strength student suddenly surprise swimming teaching together tomorrow triangle unusual vacation vegetable weekend wonderful yourself".split(" "),
+  9: "adventure afternoon altogether apartment attention breakfast brilliant butterfly calculator celebrate character classroom completely confidence dangerous delightful dictionary exciting festival friendship furniture geography happiness historical important incredible invention landscape literature marvellous materials newspaper neighbour objective photograph playground population practical recognise restaurant scientist something strawberry successful teenager telephone television tomorrow uncertain university valuable wonderful yesterday".split(" "),
+  10: "absolutely acceptance allowance appreciate basketball behaviour beginning blackberry calculator celebration certificate challenging characterise childhood chocolate comfortable confidence delicious department dictionary direction discovery distraction education electricity emotional encourage equipment everything excellent experience familiarisation friendship geography government happiness helicopter important incredible information instrument interesting interruption introduce jewellery leadership magnificent management mathematics measurement microscope millionaire motorcycle mysterious newspaper nowadays observation operation opportunity organisation particular performance photograph population possibility possession preparation professional programme pronounce publisher recommend relationship remember restaurant satisfaction scientific separately successful technology temperature tournament traditional understand universal vocabulary waterfall wonderful".split(" "),
+  11: "achievement acknowledge adventurous anniversary application appointment architecture association atmosphere authoritative availability background celebration championship characteristic childhood citizenship clarification comfortable communication competition concentration consequence consideration determination development disadvantage disappointment educational electricity embarrassment environment examination extraordinary flexibility friendship generation government imagination independence individual information initiative inspiration intelligence investigation investment justification leadership maintenance management meaningful measurement microscope motivation neighbourhood observation organisation originality participation performance personality perseverance photograph population possibility presentation pronunciation professional qualification recognition recommendation responsibility satisfaction scholarship significance spectacular specialist stationery straightforward subscription substantial successful suspension temperature tournament transformation understanding unfortunate university vegetation vocabulary volunteering".split(" "),
+  12: "accommodation acknowledgement administration advertisement appreciation architecture arrangement atmosphere authoritative availability characteristic championship civilisation collaboration communication congratulations consideration contribution conversation coordination countryside determination disadvantage disappointment disciplinary educational electricity entertainment environment establishment evaluation examination extraordinary explanation fascination flexibility friendship generation government grammatical independence individual inspiration installation institution instruction introduction investigation leadership manufacturing mathematics measurement neighbourhood negotiation observation organisation participation perseverance photography picturesque possibility practitioner preparation presentation probability professional qualification recognition recommendation relationship responsibility satisfactory spectacular standardisation supermarket technological temperature traditional transformation translation understanding unfortunately university vocabulary volunteering".split(" ")
+};
+const MATHS = ["3+2=5","7-4=3","4+4=8","8-3=5","2+6=8","9-5=4","1+7=8","6-2=4","5+3=8","9-6=3","2+5=7","8-6=2"];
+function londonDate() {
+  const p={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"})
+    .formatToParts(new Date()).forEach(x=>{p[x.type]=x.value;});
+  return p.year+"-"+p.month+"-"+p.day;
+}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function defaultWord(date,length){const list=WORDS[length]||WORDS[5];return list[hash(date+"-word-"+length)%list.length];}
+function defaultMath(date){return MATHS[hash(date+"-math")%MATHS.length];}
+function validMath(s){if(!/^\d[+-]\d=\d$/.test(s))return false;const a=+s[0],b=+s[2],c=+s[4];return s[1]==="+"?a+b===c:a-b===c;}
+function scoreGuess(guess,answer){
+  const target=answer.split(""),chars=guess.split(""),colors=Array(answer.length).fill("absent");
+  for(let i=0;i<answer.length;i++)if(chars[i]===target[i]){colors[i]="correct";target[i]=null;chars[i]=null;}
+  for(let i=0;i<answer.length;i++)if(chars[i]){const at=target.indexOf(chars[i]);if(at>=0){colors[i]="present";target[at]=null;}}
+  return colors;
+}
+function validDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||"")))return false;
+  const d=new Date(value+"T12:00:00Z");
+  if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==value)return false;
+  const max=new Date(londonDate()+"T12:00:00Z");max.setUTCDate(max.getUTCDate()+365);
+  return value>=londonDate()&&value<=max.toISOString().slice(0,10);
+}
+async function getConfig(date){
+  await pool.query("INSERT INTO daily_config (puzzle_date,word_length) VALUES ($1,5) ON CONFLICT (puzzle_date) DO NOTHING",[date]);
+  const r=await pool.query("SELECT word_length FROM daily_config WHERE puzzle_date=$1",[date]);
+  return r.rows[0].word_length;
+}
+async function getAnswer(date,kind,length){
+  const r=await pool.query("SELECT answer FROM daily_puzzles WHERE puzzle_date=$1 AND kind=$2 AND word_length=$3",[date,kind,length]);
+  if(r.rows.length)return r.rows[0].answer;
+  const answer=kind==="word"?defaultWord(date,length):defaultMath(date);
+  await pool.query("INSERT INTO daily_puzzles (puzzle_date,kind,word_length,answer) VALUES ($1,$2,$3,$4) ON CONFLICT (puzzle_date,kind,word_length) DO NOTHING",[date,kind,length,answer]);
+  const latest=await pool.query("SELECT answer FROM daily_puzzles WHERE puzzle_date=$1 AND kind=$2 AND word_length=$3",[date,kind,length]);
+  return latest.rows[0].answer;
+}
+async function initializeDatabase(){
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS daily_config (puzzle_date DATE PRIMARY KEY, word_length SMALLINT NOT NULL DEFAULT 5 CHECK (word_length BETWEEN 4 AND 12));"+
+    "CREATE TABLE IF NOT EXISTS daily_puzzles (puzzle_date DATE NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('word','math')), word_length SMALLINT NOT NULL, answer TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (puzzle_date,kind,word_length));"+
+    "CREATE TABLE IF NOT EXISTS daily_attempts (puzzle_date DATE NOT NULL, kind TEXT NOT NULL, word_length SMALLINT NOT NULL, player_id TEXT NOT NULL, guesses JSONB NOT NULL DEFAULT '[]'::jsonb, completed BOOLEAN NOT NULL DEFAULT FALSE, won BOOLEAN NOT NULL DEFAULT FALSE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (puzzle_date,kind,word_length,player_id));"
+  );
+}
+function auth(req,res,next){
+  const h=String(req.headers.authorization||""),token=h.startsWith("Bearer ")?h.slice(7):"";
+  const until=sessions.get(token);
+  if(!token||!until||until<Date.now()){if(token)sessions.delete(token);return res.status(401).json({error:"Your admin session expired. Please sign in again."});}
+  next();
+}
+const isPlayerId=value=>/^[a-f0-9-]{36}$/i.test(String(value||""));
+const isDailyType=value=>value==="word"||value==="math";
+
+app.use((req,res,next)=>{
+  const origin=req.headers.origin;
+  if(origin&&origin!==SITE_ORIGIN)return res.status(403).json({error:"This website is not allowed to use the puzzle service."});
+  if(origin){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Headers","Content-Type, Authorization");res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");}
+  if(req.method==="OPTIONS")return res.sendStatus(204);
+  next();
+});
+app.use(express.json({limit:"12kb"}));
+app.get("/health",(req,res)=>res.json({ok:true}));
+
+app.get("/api/daily/info",async(req,res)=>{
+  try{const date=londonDate(),wordLength=await getConfig(date);await getAnswer(date,"word",wordLength);await getAnswer(date,"math",0);res.setHeader("Cache-Control","no-store");res.json({date,wordLength});}
+  catch(e){console.error("Daily info:",e.message);res.status(503).json({error:"Daily puzzles are temporarily unavailable."});}
+});
+app.get("/api/daily/state",async(req,res)=>{
+  try{
+    const type=req.query.type,id=req.query.playerId;
+    if(!isDailyType(type)||!isPlayerId(id))return res.status(400).json({error:"Invalid game request."});
+    const date=londonDate(),configLength=await getConfig(date),length=type==="word"?configLength:0,answer=await getAnswer(date,type,length);
+    const r=await pool.query("SELECT guesses,completed,won FROM daily_attempts WHERE puzzle_date=$1 AND kind=$2 AND word_length=$3 AND player_id=$4",[date,type,length,id]);
+    const row=r.rows[0],guesses=row?row.guesses:[],completed=row?row.completed:false,won=row?row.won:false;
+    res.setHeader("Cache-Control","no-store");
+    res.json({date,wordLength:configLength,guesses:guesses.map(word=>({word,colors:scoreGuess(word,answer)})),completed,won,answer:completed&&!won?answer:undefined,message:completed?(won?"You solved today's puzzle!":"Today's puzzle is complete."):undefined});
+  }catch(e){console.error("Daily state:",e.message);res.status(503).json({error:"Could not load today's progress."});}
+});
+app.post("/api/daily/guess",async(req,res)=>{
+  const client=await pool.connect();
+  try{
+    const type=req.body.type,id=req.body.playerId,guess=String(req.body.guess||"").toLowerCase();
+    if(!isDailyType(type)||!isPlayerId(id))return res.status(400).json({error:"Invalid game request."});
+    const date=londonDate(),configLength=await getConfig(date),length=type==="word"?configLength:0,needed=type==="word"?configLength:5;
+    if(guess.length!==needed||(type==="word"?!/^[a-z]+$/.test(guess):!validMath(guess)))return res.status(400).json({error:"Enter a valid guess with the correct number of characters."});
+    const answer=await getAnswer(date,type,length),max=type==="word"?6:5;
+    await client.query("BEGIN");
+    await client.query("INSERT INTO daily_attempts (puzzle_date,kind,word_length,player_id) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",[date,type,length,id]);
+    const current=await client.query("SELECT guesses,completed FROM daily_attempts WHERE puzzle_date=$1 AND kind=$2 AND word_length=$3 AND player_id=$4 FOR UPDATE",[date,type,length,id]);
+    const prior=current.rows[0].guesses||[];
+    if(current.rows[0].completed||prior.length>=max){await client.query("ROLLBACK");return res.status(409).json({error:"You have already finished today's puzzle.",gameOver:true});}
+    const colors=scoreGuess(guess,answer),won=guess===answer,guesses=prior.concat([guess]),gameOver=won||guesses.length>=max;
+    await client.query("UPDATE daily_attempts SET guesses=$5,completed=$6,won=$7,updated_at=NOW() WHERE puzzle_date=$1 AND kind=$2 AND word_length=$3 AND player_id=$4",[date,type,length,id,JSON.stringify(guesses),gameOver,won]);
+    await client.query("COMMIT");
+    res.setHeader("Cache-Control","no-store");res.json({colors,won,gameOver,attempts:guesses.length,answer:gameOver&&!won?answer:undefined});
+  }catch(e){try{await client.query("ROLLBACK");}catch{}console.error("Daily guess:",e.message);res.status(503).json({error:"Could not submit that guess."});}
+  finally{client.release();}
+});
+
+app.post("/api/admin/login",(req,res)=>{
+  if(!ADMIN_PASSWORD)return res.status(503).json({error:"Admin access has not been configured."});
+  const ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim(),now=Date.now();
+  const recent=(loginAttempts.get(ip)||[]).filter(t=>now-t<15*60*1000);
+  if(recent.length>=8)return res.status(429).json({error:"Too many attempts. Try again in 15 minutes."});
+  recent.push(now);loginAttempts.set(ip,recent);
+  const supplied=Buffer.from(String(req.body.password||"")),expected=Buffer.from(ADMIN_PASSWORD);
+  const ok=supplied.length===expected.length&&crypto.timingSafeEqual(supplied,expected);
+  if(!ok)return res.status(401).json({error:"That password is not correct."});
+  const token=crypto.randomBytes(32).toString("hex");sessions.set(token,now+6*60*60*1000);res.json({token,expiresIn:21600});
+});
+app.get("/api/admin/puzzles",auth,async(req,res)=>{
+  try{
+    const date=String(req.query.date||londonDate());
+    if(!validDate(date))return res.status(400).json({error:"Choose today or a future date within one year."});
+    const wordLength=await getConfig(date),word=await getAnswer(date,"word",wordLength),math=await getAnswer(date,"math",0);
+    res.setHeader("Cache-Control","no-store");res.json({date,wordLength,word,math});
+  }catch(e){console.error("Admin load:",e.message);res.status(503).json({error:"Could not load puzzle settings."});}
+});
+app.post("/api/admin/wordle",auth,async(req,res)=>{
+  const date=String(req.body.date||""),wordLength=Number(req.body.wordLength),answer=String(req.body.answer||"").trim().toLowerCase();
+  if(!validDate(date))return res.status(400).json({error:"Choose today or a future date within one year."});
+  if(!Number.isInteger(wordLength)||wordLength<4||wordLength>12)return res.status(400).json({error:"Choose a word length from 4 to 12."});
+  if(!new RegExp("^[a-z]{"+wordLength+"}$").test(answer))return res.status(400).json({error:"The answer must be exactly "+wordLength+" letters (A-Z only)."});
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    await client.query("INSERT INTO daily_config (puzzle_date,word_length) VALUES ($1,$2) ON CONFLICT (puzzle_date) DO UPDATE SET word_length=EXCLUDED.word_length",[date,wordLength]);
+    await client.query("INSERT INTO daily_puzzles (puzzle_date,kind,word_length,answer) VALUES ($1,'word',$2,$3) ON CONFLICT (puzzle_date,kind,word_length) DO UPDATE SET answer=EXCLUDED.answer,updated_at=NOW()",[date,wordLength,answer]);
+    await client.query("DELETE FROM daily_attempts WHERE puzzle_date=$1 AND kind='word'",[date]);
+    await client.query("COMMIT");res.json({saved:true,date,wordLength});
+  }catch(e){try{await client.query("ROLLBACK");}catch{}console.error("Admin Wordle save:",e.message);res.status(503).json({error:"Could not save the Wordle puzzle."});}
+  finally{client.release();}
+});
+app.post("/api/admin/mathle",auth,async(req,res)=>{
+  const date=String(req.body.date||""),answer=String(req.body.answer||"").trim();
+  if(!validDate(date))return res.status(400).json({error:"Choose today or a future date within one year."});
+  if(!validMath(answer))return res.status(400).json({error:"Enter a correct equation, such as 3+2=5."});
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    await client.query("INSERT INTO daily_puzzles (puzzle_date,kind,word_length,answer) VALUES ($1,'math',0,$2) ON CONFLICT (puzzle_date,kind,word_length) DO UPDATE SET answer=EXCLUDED.answer,updated_at=NOW()",[date,answer]);
+    await client.query("DELETE FROM daily_attempts WHERE puzzle_date=$1 AND kind='math'",[date]);
+    await client.query("COMMIT");res.json({saved:true,date});
+  }catch(e){try{await client.query("ROLLBACK");}catch{}console.error("Admin Mathle save:",e.message);res.status(503).json({error:"Could not save the Mathle puzzle."});}
+  finally{client.release();}
+});
+app.use((err,req,res,next)=>{console.error("Request error:",err.message);res.status(400).json({error:"Invalid request."});});
+initializeDatabase().then(()=>app.listen(PORT,"0.0.0.0",()=>console.log("EverythingHelper daily puzzle API is running."))).catch(err=>{console.error("Database setup failed:",err.message);process.exit(1);});
