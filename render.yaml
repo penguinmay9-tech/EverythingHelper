@@ -8,6 +8,7 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
+    autoDeployTrigger: commit
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -20,3 +21,6 @@ services:
 
 databases:
   - name: everythinghelper-puzzles
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "18"
