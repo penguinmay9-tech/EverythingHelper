@@ -204,7 +204,8 @@ words.forEach(addWord);
 if(typeof wordList!=='undefined')Array.from(wordList).forEach(addWord);
 Object.values(fallbackByLength).forEach(list=>list.forEach(addWord));
 function getWordPool(length){return Array.from(wordLists[length]||[]).sort()}
-function dailyWord(length){let pool=getWordPool(length);return pool[hash('word-'+length+'-'+londonDate(new Date()))%pool.length]}
+const dailyWordPools=Object.fromEntries(Array.from({length:9},(_,i)=>[i+4,getWordPool(i+4)]));
+function dailyWord(length){let pool=dailyWordPools[length]||[];return pool[hash('word-'+length+'-'+londonDate(new Date()))%pool.length]}
 async function loadWords(){
  try{
   let cached=localStorage.getItem('eh_wordlist');
