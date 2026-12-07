@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: everythinghelper-admin-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: admin-api
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: everythinghelper-puzzles
+          property: connectionString
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SITE_ORIGIN
+        value: https://penguinmay9-tech.github.io
+
+databases:
+  - name: everythinghelper-puzzles
