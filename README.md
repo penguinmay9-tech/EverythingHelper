@@ -6,6 +6,10 @@ A responsive website with 20 everyday tools and four word/math game modes.
 Open `index.html` in a modern browser. No installation or build command is needed.
 
 ## Publish with GitHub Pages
+1. Open repository **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
+2. Open **Actions → Publish EverythingHelper** and use **Run workflow** (or push a new commit to `main`).
+3. After the deployment finishes successfully, the site will be at the address below.
+
 The GitHub Actions workflow in `.github/workflows/pages.yml` publishes the root folder whenever you push to `main`.
 
 Expected public address:
