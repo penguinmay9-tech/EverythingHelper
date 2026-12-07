@@ -7,6 +7,7 @@
 :root{--blue:#2563eb;--ink:#18243d;--muted:#68758d;--line:#e4eaf2;--bg:#f5f8fd;--green:#239b65;--yellow:#d5a928;--grey:#788397}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}.topin,main{max-width:1120px;margin:auto;padding:13px 20px}.topin{display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;font-weight:900}.brand span{color:var(--blue)}.nav{display:flex;gap:8px}.btn,.filter,.primary,.secondary,.close{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 13px;font-weight:750;color:var(--ink)}.btn.active,.filter.active{background:#eaf1ff;color:var(--blue);border-color:#cbdcff}.primary{background:var(--blue);border-color:var(--blue);color:#fff}.primary:hover{background:#1d4ed8}.secondary{background:#eef3fb}.hero{padding:30px;border-radius:20px;border:1px solid #dbe7ff;background:linear-gradient(120deg,#eaf2ff,#f9fbff);margin:17px 0 25px}.hero small{font-weight:850;letter-spacing:1px;color:var(--blue)}h1{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-1px;margin:9px 0}.hero p,.muted{color:var(--muted)}.head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:27px 0 13px}.head h2{margin:0;font-size:22px}.search{width:min(330px,100%);padding:11px 13px;border:1px solid var(--line);border-radius:10px}.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.filter{border-radius:30px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tool{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;text-align:left;min-height:120px;transition:.15s}.tool:hover{transform:translateY(-2px);border-color:#b7ceff;box-shadow:0 8px 26px #183d7810}.ico{width:36px;height:36px;border-radius:11px;background:#edf3ff;display:grid;place-items:center;font-size:19px;margin-bottom:8px}.tool b{display:block}.tool small{color:var(--muted);display:block;margin-top:4px;font-size:12px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:20px;box-shadow:0 8px 28px #193d7409}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.panel h3{margin:0;font-size:20px}.close{color:var(--muted)}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:9px 0}.field,textarea,select{width:100%;padding:11px 12px;border:1px solid #dbe2ed;border-radius:10px;background:white;color:var(--ink)}textarea{min-height:115px;resize:vertical}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fieldbox{min-width:0;flex:1}.fieldbox label{display:block;font-size:13px;font-weight:750;color:#495873;margin-bottom:5px}.result{background:#f3f6fb;border:1px solid #e4eaf3;padding:12px;border-radius:11px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}.large{font-size:24px;font-weight:850;color:var(--blue)}.items{display:grid;gap:8px;margin-top:12px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 11px}.item.done span{text-decoration:line-through;color:#8b95a7}.games{margin-top:40px}.gamegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.gamecard{background:white;border:1px solid var(--line);border-radius:15px;padding:17px}.gamecard h3{margin:0 0 4px}.gamecard p{font-size:13px;color:var(--muted);margin:0 0 12px}.gameModes{display:flex;gap:8px;flex-wrap:wrap}.mode{border:1px solid #cbdcff;background:#eef4ff;color:var(--blue);border-radius:9px;padding:9px 12px;font-weight:800}.gamepanel{max-width:650px;margin:18px auto 0;text-align:center}.board{display:grid;gap:6px;justify-content:center;margin:16px auto;max-width:100%;overflow-x:auto}.tile{height:var(--tile-size,48px);width:var(--tile-size,48px);border:2px solid #d6deea;border-radius:5px;display:grid;place-items:center;font-size:calc(var(--tile-size,48px)*.43);font-weight:850;text-transform:uppercase}.tile.filled{border-color:#9eabba}.tile.correct,.key.correct{background:var(--green);border-color:var(--green);color:white}.tile.present,.key.present{background:var(--yellow);border-color:var(--yellow);color:white}.tile.absent,.key.absent{background:var(--grey);border-color:var(--grey);color:white}.keyboard{display:grid;gap:5px;max-width:475px;margin:14px auto}.keyrow{display:flex;justify-content:center;gap:4px}.key{min-width:29px;height:42px;border:0;border-radius:6px;background:#dfe5ee;color:#29364d;font-weight:850;padding:0 7px}.key.wide{min-width:56px}.status{font-weight:750;min-height:25px}.foot{padding:30px 0 42px;text-align:center;color:var(--muted);font-size:12px}.hidden{display:none!important}.pill{font-size:12px;color:var(--muted)}
 .account-wrap{margin:0 0 18px}.account-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #f1d48a;border-radius:13px;background:#fff9e9}.account-banner.signed{border-color:#b7e5cc;background:#effaf3}.account-banner strong{display:block}.account-banner p{margin:3px 0 0;color:#5c6880;font-size:13px}.account-banner .primary{flex-shrink:0}.account-panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.account-panel-grid .fieldbox{min-width:0}.account-small{font-size:12px;color:var(--muted);margin-top:10px}@media(max-width:620px){.account-banner{align-items:stretch;flex-direction:column}.account-panel-grid{grid-template-columns:1fr}}@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.topin,main{padding-left:13px;padding-right:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gamegrid{grid-template-columns:1fr}.head{align-items:stretch;flex-direction:column}.search{width:100%}.fields{grid-template-columns:1fr}.panel{padding:14px}}
+.admin-toggle{position:fixed;right:18px;bottom:18px;z-index:40;border:0;border-radius:999px;padding:12px 17px;background:#172b4d;color:white;font-weight:850;box-shadow:0 7px 24px #12254a33}.admin-toggle:hover{background:#244477}.admin-panel{position:fixed;right:18px;bottom:76px;z-index:39;width:min(390px,calc(100vw - 26px));max-height:calc(100vh - 105px);overflow:auto;background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 18px 50px #10234535}.admin-panel h3{font-size:18px}.admin-panel .admin-section{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.admin-panel .admin-status{font-size:13px;color:var(--muted);min-height:22px;margin-top:8px}.admin-panel button:disabled{opacity:.55;cursor:wait}@media(max-width:620px){.admin-toggle{right:12px;bottom:12px}.admin-panel{right:12px;bottom:68px}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button></div></div></header>
@@ -27,15 +28,33 @@
 </section>
 <section class="games" id="gamesSection"><div class="head"><div><h2>🎮 Games</h2><div class="muted">Daily puzzles and unlimited practice.</div></div></div>
 <div class="gamegrid">
-<div class="gamecard"><h3>🟩 Wordle</h3><p>Choose a word length from 4 to 12 letters. Solve the daily puzzle or play unlimited rounds in six guesses.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
+<div class="gamecard"><h3>🟩 Wordle</h3><p>Daily Wordle uses the length chosen by the admin. Pick 4–12 letters below for unlimited practice.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
 <div class="gamecard"><h3>➗ Mathle</h3><p>Guess the hidden five-character arithmetic equation in five tries. Use digits, +, − and =.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited Mathle</button></div></div>
 </div><div class="gamepanel panel hidden" id="gamePanel"></div>
 </section>
 <footer class="foot">EverythingHelper · Progress saved in this browser.</footer>
+<div class="admin-panel hidden" id="adminPanel"><div class="panelhead"><h3>🔐 Admin panel</h3><button class="close" id="adminClose">✕ Close</button></div><div id="adminContent"></div></div>
+<button class="admin-toggle" id="adminToggle" type="button">Admin</button>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PUZZLE_API='https://everythinghelper-admin-api.onrender.com';
+function getDailyPlayerId(){
+ let id=localStorage.getItem('eh_daily_player_id');
+ if(!id){
+  id=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+  localStorage.setItem('eh_daily_player_id',id);
+ }
+ return id;
+}
+async function puzzleApi(path,options={}){
+ const headers=Object.assign({'Content-Type':'application/json'},options.headers||{});
+ const response=await fetch(PUZZLE_API+path,Object.assign({},options,{headers,cache:'no-store'}));
+ const data=await response.json().catch(()=>({error:'The puzzle service returned an unreadable response.'}));
+ if(!response.ok)throw new Error(data.error||('Puzzle service error ('+response.status+').'));
+ return data;
+}
 function getProfiles(){try{return JSON.parse(localStorage.getItem('eh_profiles')||'{}')}catch{return {}}}
 let currentUser=localStorage.getItem('eh_active_user')||'';
 if(currentUser&&!getProfiles()[currentUser]){currentUser='';localStorage.removeItem('eh_active_user')}
@@ -122,6 +141,77 @@ $('accountOpen').onclick=()=>{
  }else showAccount('signup');
 };
 updateAccountBanner();
+
+function adminToken(){return sessionStorage.getItem('eh_admin_token')||''}
+async function adminRequest(path,options={}){
+ const headers=Object.assign({},options.headers||{});
+ if(adminToken())headers.Authorization='Bearer '+adminToken();
+ return puzzleApi(path,Object.assign({},options,{headers}));
+}
+function adminStatus(message){const node=$('adminStatus');if(node)node.textContent=message}
+function adminLoginView(){
+ $('adminContent').innerHTML='<p class="muted">Sign in to manage the daily puzzles shared by everyone.</p><div class="fieldbox"><label for="adminPassword">Admin password</label><input class="field" id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter admin password"></div><div class="row"><button class="primary" id="adminLogin">Log in</button></div><div class="admin-status" id="adminStatus"></div>';
+ $('adminLogin').onclick=async()=>{
+  const password=$('adminPassword').value;
+  adminStatus('Checking…');$('adminLogin').disabled=true;
+  try{
+   const result=await puzzleApi('/api/admin/login',{method:'POST',body:JSON.stringify({password})});
+   sessionStorage.setItem('eh_admin_token',result.token);
+   $('adminPassword').value='';
+   await adminEditorView();
+  }catch(e){adminStatus(e.message)}
+  finally{if($('adminLogin'))$('adminLogin').disabled=false}
+ };
+}
+function adminEditorMarkup(data){
+ const date=data.date||londonDate(new Date());
+ const options=Array.from({length:9},(_,i)=>'<option value="'+(i+4)+'"'+((i+4)===data.wordLength?' selected':'')+'>'+(i+4)+' letters</option>').join('');
+ $('adminContent').innerHTML=
+  '<p class="muted">Changes here update the daily puzzles for everyone. You can set today or a future date.</p>'+
+  '<div class="fieldbox"><label for="adminDate">Puzzle date</label><input class="field" id="adminDate" type="date" value="'+esc(date)+'"></div>'+
+  '<div class="admin-section"><h4>🟩 Daily Wordle</h4><div class="fieldbox"><label for="adminWordLength">Word length</label><select class="field" id="adminWordLength">'+options+'</select></div><div class="fieldbox"><label for="adminWord">Answer</label><input class="field" id="adminWord" maxlength="12" value="'+esc(data.word||'')+'" placeholder="Type the answer"></div><div class="row"><button class="primary" id="saveAdminWord">Save Wordle</button></div></div>'+
+  '<div class="admin-section"><h4>➗ Daily Mathle</h4><div class="fieldbox"><label for="adminMath">Correct equation</label><input class="field" id="adminMath" maxlength="5" value="'+esc(data.math||'')+'" placeholder="Example: 3+2=5"></div><div class="row"><button class="primary" id="saveAdminMath">Save Mathle</button></div></div>'+
+  '<div class="row"><button class="secondary" id="adminReload">Reload date</button><button class="secondary" id="adminLogout">Log out</button></div><div class="admin-status" id="adminStatus"></div>';
+ $('adminDate').onchange=()=>adminLoadDate();
+ $('saveAdminWord').onclick=async()=>{
+  const date=$('adminDate').value,wordLength=Number($('adminWordLength').value),answer=$('adminWord').value.trim();
+  adminStatus('Saving the shared Wordle…');$('saveAdminWord').disabled=true;
+  try{await adminRequest('/api/admin/wordle',{method:'POST',body:JSON.stringify({date,wordLength,answer})});adminStatus('Saved! Everyone will get this '+wordLength+'-letter Wordle on '+date+'.')}
+  catch(e){adminStatus(e.message)}
+  finally{$('saveAdminWord').disabled=false}
+ };
+ $('saveAdminMath').onclick=async()=>{
+  const date=$('adminDate').value,answer=$('adminMath').value.trim();
+  adminStatus('Saving the shared Mathle…');$('saveAdminMath').disabled=true;
+  try{await adminRequest('/api/admin/mathle',{method:'POST',body:JSON.stringify({date,answer})});adminStatus('Saved! Everyone will get this Mathle on '+date+'.')}
+  catch(e){adminStatus(e.message)}
+  finally{$('saveAdminMath').disabled=false}
+ };
+ $('adminReload').onclick=()=>adminLoadDate();
+ $('adminLogout').onclick=()=>{sessionStorage.removeItem('eh_admin_token');adminLoginView()};
+}
+async function adminLoadDate(){
+ const date=$('adminDate')?.value||londonDate(new Date());
+ adminStatus('Loading puzzle settings…');
+ try{
+  const data=await adminRequest('/api/admin/puzzles?date='+encodeURIComponent(date));
+  adminEditorMarkup(data);
+ }catch(e){
+  if(e.message.toLowerCase().includes('session expired')||e.message.toLowerCase().includes('sign in')){
+   sessionStorage.removeItem('eh_admin_token');adminLoginView();
+  }else adminStatus(e.message);
+ }
+}
+async function adminEditorView(){
+ $('adminContent').innerHTML='<p class="muted">Loading…</p>';
+ await adminLoadDate();
+}
+$('adminToggle').onclick=()=>{
+ $('adminPanel').classList.remove('hidden');
+ if(adminToken())adminEditorView();else adminLoginView();
+};
+$('adminClose').onclick=()=>$('adminPanel').classList.add('hidden');
+
 const defs=[
 ['calc','🧮','Calculator','Calculate','Solve sums with brackets and decimals.'],['percent','％','Percentage Calculator','Calculate','Find percentages of any number.'],['grades','🎓','Grade Calculator','Calculate','Calculate averages and percentages.'],['unit','📏','Unit Converter','Calculate','Convert length, mass and volume.'],['todo','☑️','To-do List','Organise','Add tasks and tick them off.'],['notes','📝','Notes','Organise','Write notes that save automatically.'],['planner','📅','Daily Planner','Organise','Plan your day in time slots.'],['timer','⏱️','Countdown Timer','Organise','Set a countdown and get an alert.'],['goals','🎯','Goal Tracker','Organise','Track progress towards your goals.'],['flash','🗂️','Flashcards','Study','Create cards and test yourself.'],['quiz','❔','Quiz Maker','Study','Build and play a multiple-choice quiz.'],['spell','🔤','Spelling Practice','Study','Practise common tricky spellings.'],['vocab','📖','Vocabulary Builder','Study','Save words and their meanings.'],['count','🔢','Word Counter','Text','Count words, characters and sentences.'],['format','✨','Text Formatter','Text','Change text case and tidy spaces.'],['reading','📚','Reading Time Estimator','Text','Estimate reading time for a passage.'],['password','🔐','Password Generator','Everyday','Generate a password on this device.'],['random','🎲','Random Number Picker','Everyday','Pick a random number in a range.'],['decision','🤔','Decision Maker','Everyday','Choose from a list of options.'],['measure','⚖️','Measurement Converter','Everyday','Convert temperatures and measurements.']];
 let category='All',timerId=null,timerLeft=0,flashIndex=0,flashSide=false,quizIndex=0,quizScore=0,quizList=[],game=null,words=new Set('about above abuse actor acute adapt admit adopt adult after again agent agree ahead alarm album alert alike alive allow alone along alter among anger angle angry apart apple apply arena argue arise armed armor aroma array aside asset audio audit avoid awake award aware badly baker bases basic basin basis batch beach began begin being below bench berry birth black blade blame blank blind block blood board boast bonus boost booth bound brain brand brave bread break brick bride brief bring broad broke brown brush build built bunch buyer cable camel candy carry catch cause chain chair chalk charm chart chase cheap check cheer chest chief child china choice chose civil claim class clean clear clerk click climb clock close cloud coach coast color could count court cover craft crash crazy cream creek crime crisp cross crowd crown crude crush curve cycle daily dance dealt death debut delay depth devil diary dirty doubt dozen draft drama dream dress drill drink drive driven dryer eager early earth eight elbow elder elect elite empty enemy enjoy enter entry equal error event every exact exist extra faith false fancy fault favor feast fence fever fewer field fifth fifty fight final first flame flash fleet floor focus force forth forty found frame frank fraud fresh front fruit fully funny ghost giant given glass globe glory glove going grace grade grain grand grant grape graph grasp grass great green greet gross group grown guard guess guest guide habit happy harsh heart heavy hello hence hobby honey honor horse hotel house human humor ideal image imply index inner input issue ivory jelly joint judge juice knock known label labor large laser later laugh layer learn least leave legal level light limit local logic loose lower lucky lunch magic major maker march match maybe mayor meant media metal might minor minus mixed model money month moral motor mount mouse mouth movie music myself narrow nasty never newly night noise north noted novel nurse ocean offer often order other owner paint panel paper party peace phase phone photo piano piece pilot pitch place plain plane plant plate point pound power press price pride prime print prior prize proof proud queen quick quiet quite radio raise range rapid ratio reach ready realm rebel refer relax relief remain renew reply reset right rival river robot rocky rough round route royal rural scale scene scope score sense serve seven shade shake shall shape share sharp sheet shelf shell shift shine shirt shock shore short shown sight signal since skill sleep slice slide smart smile smoke solid solve sorry sound south space speak speed spend spent split spoke sport spray squad staff stage stair start state steam steel stick still stock stone stood store storm story strip stuck study stuff style sugar suite sunny super sweet table taken taste teach teeth tell ten text thank their theme there these thick thing think third those three throw tight times tired title today topic total touch tough tower track trade train treat trend trial tried truck truly trust truth twice under union unity until upper urban usage usual valid value video virus visit vital voice waste watch water wheel where which while white whole whose woman women world worry worse worth would write wrong wrote youth zebra'.split(' '));
@@ -235,21 +325,41 @@ function mountGamePanel(){
  $('submit').onclick=submitGuess;$('backspace').onclick=()=>typeKey('BACKSPACE');if($('newGame'))$('newGame').onclick=()=>startGame(mode,game.wordLength);
  renderGame();updateDaily();panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function startGame(mode,keepWordLength){
+async function startGame(mode,keepWordLength){
  let type=mode.includes('word')?'word':'math',daily=mode.startsWith('daily');
  let wordLength=type==='word'?Math.max(4,Math.min(12,Number(keepWordLength||$('wordLengthSelect')?.value||5))):5;
+ if(daily){
+  game={mode,type,daily:true,date:londonDate(new Date()),target:'',wordLength,rows:[],current:'',done:false,busy:true,max:type==='word'?6:5,keys:{},message:'Loading today’s shared puzzle…'};
+  mountGamePanel();
+  try{
+   const info=await puzzleApi('/api/daily/info');
+   const state=await puzzleApi('/api/daily/state?type='+type+'&playerId='+encodeURIComponent(getDailyPlayerId()));
+   game.date=info.date;
+   game.wordLength=type==='word'?info.wordLength:5;
+   game.rows=state.guesses||[];
+   game.done=!!state.completed;
+   game.target=state.answer||'';
+   game.keys={};
+   game.rows.forEach(row=>row.colors.forEach((color,i)=>{const k=row.word[i],old=game.keys[k];if(color==='correct'||(color==='present'&&old!=='correct')||!old)game.keys[k]=color}));
+   game.message=state.message||(state.completed?'Daily puzzle complete.':'Use your keyboard or the buttons below.');
+  }catch(e){game.message='Could not load the shared daily puzzle: '+e.message}
+  game.busy=false;
+  mountGamePanel();
+  return;
+ }
  let pool=type==='word'?getWordPool(wordLength):mathWords;
- let target=daily?(type==='word'?dailyWord(wordLength):mathWords[hash('math-'+londonDate(new Date()))%mathWords.length]):pool[Math.floor(Math.random()*pool.length)];
+ let target=pool[Math.floor(Math.random()*pool.length)];
  if(!target){game=null;$('gamePanel').classList.add('hidden');alert('No words are available for that length yet. Please choose another length.');return}
- game={mode,type,daily,date:londonDate(new Date()),target,wordLength,rows:[],current:'',done:false,max:type==='word'?6:5,keys:{},message:'Use your keyboard or the buttons below. Press Enter to submit.'};
+ game={mode,type,daily:false,date:londonDate(new Date()),target,wordLength,rows:[],current:'',done:false,busy:false,max:type==='word'?6:5,keys:{},message:'Use your keyboard or the buttons below. Press Enter to submit.'};
  mountGamePanel();
 }
 
 function restoreSavedGame(){
  const saved=read('activeGame',null);
- if(!saved||!saved.mode||!saved.target||!Array.isArray(saved.rows))return;
- if(saved.daily&&saved.date!==londonDate(new Date())){save('activeGame',null);return}
+ if(!saved||!saved.mode||!Array.isArray(saved.rows))return;
  if(!['daily-word','unlimited-word','daily-math','unlimited-math'].includes(saved.mode))return;
+ if(saved.daily){startGame(saved.mode);return}
+ if(!saved.target)return;
  saved.type=saved.mode.includes('word')?'word':'math';
  saved.wordLength=saved.type==='word'?Math.max(4,Math.min(12,Number(saved.wordLength)||String(saved.target).length)):5;
  if(saved.type==='word'&&String(saved.target).length!==saved.wordLength)return;
@@ -258,7 +368,7 @@ function restoreSavedGame(){
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
 
 function typeKey(k){
- if(!game||game.done)return;
+ if(!game||game.done||game.busy)return;
  let limit=game.type==='word'?game.wordLength:5;
  if(k==='BACKSPACE')game.current=game.current.slice(0,-1);
  else if(game.current.length<limit){
@@ -286,7 +396,8 @@ function renderGame(){
  $('gameStatus').textContent=game.message;
  let rows=game.type==='word'?['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']:['1234567890','+-='];
  $('keyboard').innerHTML=rows.map(line=>'<div class="keyrow">'+Array.from(line).map(k=>'<button class="key '+(game.keys[k.toLowerCase()]||'')+'" data-k="'+k.toLowerCase()+'">'+k+'</button>').join('')+(line==='ZXCVBNM'?'<button class="key wide" data-k="BACKSPACE">⌫</button>':'')+'</div>').join('');
- document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>typeKey(b.dataset.k));
+ document.querySelectorAll('[data-k]').forEach(b=>{b.disabled=!!game.busy||!!game.done;b.onclick=()=>typeKey(b.dataset.k)});
+ $('submit').disabled=!!game.busy||!!game.done;$('backspace').disabled=!!game.busy||!!game.done;
  $('gameStats').textContent='Guesses: '+game.rows.length+' / '+game.max;
  save('activeGame',game);
 }
@@ -298,12 +409,25 @@ function scoreGuess(guess,target){
 }
 
 function validEquation(s){if(!/^\d[+-]\d=\d$/.test(s))return false;let a=+s[0],b=+s[2],c=+s[4];return s[1]==='+'?a+b===c:a-b===c}
-function submitGuess(){
- if(!game||game.done)return;
+async function submitGuess(){
+ if(!game||game.done||game.busy)return;
  let guess=game.current.toLowerCase(),needed=game.type==='word'?game.wordLength:5;
  if(guess.length!==needed){game.message='Fill all '+needed+' squares before submitting.';renderGame();return}
- if(game.type==='word'&&!wordLists[game.wordLength].has(guess)){game.message='That word is not in the accepted word list for this length. Try another.';renderGame();return}
+ if(game.type==='word'&&!game.daily&&!wordLists[game.wordLength].has(guess)){game.message='That word is not in the accepted word list for this length. Try another.';renderGame();return}
  if(game.type==='math'&&!validEquation(guess)){game.message='Enter a valid equation, such as 3+2=5. This guess was not counted.';renderGame();return}
+ if(game.daily){
+  game.busy=true;game.message='Checking your guess…';renderGame();
+  try{
+   const result=await puzzleApi('/api/daily/guess',{method:'POST',body:JSON.stringify({type:game.type,playerId:getDailyPlayerId(),guess})});
+   game.rows.push({word:guess,colors:result.colors});
+   result.colors.forEach((c,i)=>{let k=guess[i],old=game.keys[k];if(c==='correct'||(c==='present'&&old!=='correct')||!old)game.keys[k]=c});
+   game.current='';
+   if(result.won){game.done=true;game.message='🎉 Correct! You solved today’s shared puzzle!';saveStats(true)}
+   else if(result.gameOver){game.done=true;game.target=result.answer||'';game.message='Game over — the answer was '+String(result.answer||'').toUpperCase()+'.';saveStats(false)}
+   else game.message='Good try! '+(game.max-result.attempts)+' guesses left.';
+  }catch(e){game.message=e.message}
+  game.busy=false;renderGame();return;
+ }
  let colors=scoreGuess(guess,game.target);
  game.rows.push({word:guess,colors});
  colors.forEach((c,i)=>{let k=guess[i],old=game.keys[k];if(c==='correct'||(c==='present'&&old!=='correct')||!old)game.keys[k]=c});
