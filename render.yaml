@@ -23,4 +23,6 @@ databases:
   - name: everythinghelper-puzzles
     plan: free
     region: frankfurt
+    plan: free
+    region: frankfurt
     postgresMajorVersion: "18"
