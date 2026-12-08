@@ -6,6 +6,10 @@
 <style>
 :root{--blue:#2563eb;--ink:#18243d;--muted:#68758d;--line:#e4eaf2;--bg:#f5f8fd;--green:#239b65;--yellow:#d5a928;--grey:#788397}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}.topin,main{max-width:1120px;margin:auto;padding:13px 20px}.topin{display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;font-weight:900}.brand span{color:var(--blue)}.nav{display:flex;gap:8px}.btn,.filter,.primary,.secondary,.close{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 13px;font-weight:750;color:var(--ink)}.btn.active,.filter.active{background:#eaf1ff;color:var(--blue);border-color:#cbdcff}.primary{background:var(--blue);border-color:var(--blue);color:#fff}.primary:hover{background:#1d4ed8}.secondary{background:#eef3fb}.hero{padding:30px;border-radius:20px;border:1px solid #dbe7ff;background:linear-gradient(120deg,#eaf2ff,#f9fbff);margin:17px 0 25px}.hero small{font-weight:850;letter-spacing:1px;color:var(--blue)}h1{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-1px;margin:9px 0}.hero p,.muted{color:var(--muted)}.head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:27px 0 13px}.head h2{margin:0;font-size:22px}.search{width:min(330px,100%);padding:11px 13px;border:1px solid var(--line);border-radius:10px}.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.filter{border-radius:30px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tool{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;text-align:left;min-height:120px;transition:.15s}.tool:hover{transform:translateY(-2px);border-color:#b7ceff;box-shadow:0 8px 26px #183d7810}.ico{width:36px;height:36px;border-radius:11px;background:#edf3ff;display:grid;place-items:center;font-size:19px;margin-bottom:8px}.tool b{display:block}.tool small{color:var(--muted);display:block;margin-top:4px;font-size:12px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:20px;box-shadow:0 8px 28px #193d7409}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.panel h3{margin:0;font-size:20px}.close{color:var(--muted)}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:9px 0}.field,textarea,select{width:100%;padding:11px 12px;border:1px solid #dbe2ed;border-radius:10px;background:white;color:var(--ink)}textarea{min-height:115px;resize:vertical}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fieldbox{min-width:0;flex:1}.fieldbox label{display:block;font-size:13px;font-weight:750;color:#495873;margin-bottom:5px}.result{background:#f3f6fb;border:1px solid #e4eaf3;padding:12px;border-radius:11px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}.large{font-size:24px;font-weight:850;color:var(--blue)}.items{display:grid;gap:8px;margin-top:12px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 11px}.item.done span{text-decoration:line-through;color:#8b95a7}.games{margin-top:40px}.gamegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.gamecard{background:white;border:1px solid var(--line);border-radius:15px;padding:17px}.gamecard h3{margin:0 0 4px}.gamecard p{font-size:13px;color:var(--muted);margin:0 0 12px}.gameModes{display:flex;gap:8px;flex-wrap:wrap}.mode{border:1px solid #cbdcff;background:#eef4ff;color:var(--blue);border-radius:9px;padding:9px 12px;font-weight:800}.gamepanel{max-width:650px;margin:18px auto 0;text-align:center}.board{display:grid;gap:6px;justify-content:center;margin:16px auto;max-width:100%;overflow-x:auto}.tile{height:var(--tile-size,48px);width:var(--tile-size,48px);border:2px solid #d6deea;border-radius:5px;display:grid;place-items:center;font-size:calc(var(--tile-size,48px)*.43);font-weight:850;text-transform:uppercase}.tile.filled{border-color:#9eabba}.tile.correct,.key.correct{background:var(--green);border-color:var(--green);color:white}.tile.present,.key.present{background:var(--yellow);border-color:var(--yellow);color:white}.tile.absent,.key.absent{background:var(--grey);border-color:var(--grey);color:white}.keyboard{display:grid;gap:5px;max-width:475px;margin:14px auto}.keyrow{display:flex;justify-content:center;gap:4px}.key{min-width:29px;height:42px;border:0;border-radius:6px;background:#dfe5ee;color:#29364d;font-weight:850;padding:0 7px}.key.wide{min-width:56px}.status{font-weight:750;min-height:25px}.foot{padding:30px 0 42px;text-align:center;color:var(--muted);font-size:12px}.hidden{display:none!important}.pill{font-size:12px;color:var(--muted)}
+.tool-mode #toolsSection .head,.tool-mode #toolsSection .filters,.tool-mode #toolGrid,.tool-mode .hero,.tool-mode .account-wrap,.tool-mode #gamesSection,.tool-mode .foot{display:none!important}
+.tool-mode main{max-width:850px;padding-top:28px}
+.tool-mode #toolPanel{margin-top:0}
+.tool-mode .panel{margin-top:0;min-height:260px}
 .account-wrap{margin:0 0 18px}.account-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #f1d48a;border-radius:13px;background:#fff9e9}.account-banner.signed{border-color:#b7e5cc;background:#effaf3}.account-banner strong{display:block}.account-banner p{margin:3px 0 0;color:#5c6880;font-size:13px}.account-banner .primary{flex-shrink:0}.account-panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.account-panel-grid .fieldbox{min-width:0}.account-small{font-size:12px;color:var(--muted);margin-top:10px}@media(max-width:620px){.account-banner{align-items:stretch;flex-direction:column}.account-panel-grid{grid-template-columns:1fr}}@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.topin,main{padding-left:13px;padding-right:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gamegrid{grid-template-columns:1fr}.head{align-items:stretch;flex-direction:column}.search{width:100%}.fields{grid-template-columns:1fr}.panel{padding:14px}}
 .admin-toggle{position:fixed;right:18px;bottom:18px;z-index:40;border:0;border-radius:999px;padding:12px 17px;background:#172b4d;color:white;font-weight:850;box-shadow:0 7px 24px #12254a33}.admin-toggle:hover{background:#244477}.admin-panel{position:fixed;right:18px;bottom:76px;z-index:39;width:min(390px,calc(100vw - 26px));max-height:calc(100vh - 105px);overflow:auto;background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 18px 50px #10234535}.admin-panel h3{font-size:18px}.admin-panel .admin-section{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.admin-panel .admin-status{font-size:13px;color:var(--muted);min-height:22px;margin-top:8px}.admin-panel button:disabled{opacity:.55;cursor:wait}@media(max-width:620px){.admin-toggle{right:12px;bottom:12px}.admin-panel{right:12px;bottom:68px}}
 </style></head>
@@ -28,7 +32,7 @@
 </section>
 <section class="games" id="gamesSection"><div class="head"><div><h2>🎮 Games</h2><div class="muted">Daily puzzles and unlimited practice.</div></div></div>
 <div class="gamegrid">
-<div class="gamecard"><h3>🟩 Wordle</h3><p>Daily Wordle uses the selected word length. Pick 4–12 letters below for unlimited practice.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
+<div class="gamecard"><h3>🟩 Wordle</h3><p>Daily Wordle uses the length set by the owner. Choose 4–12 letters below for unlimited practice.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
 <div class="gamecard"><h3>➗ Mathle</h3><p>Guess the hidden five-character arithmetic equation in five tries. Use digits, +, − and =.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited Mathle</button></div></div>
 </div><div class="gamepanel panel hidden" id="gamePanel"></div>
 </section>
@@ -48,8 +52,13 @@ async function applyPublishedSiteSettings(){
   if(s.heroTitle)$("heroTitle").textContent=s.heroTitle;
   if(s.heroDescription)$("heroDescription").textContent=s.heroDescription;
   if(/^#[0-9a-f]{6}$/i.test(s.accentColor||""))document.documentElement.style.setProperty("--blue",s.accentColor);
-  if(/^#[0-9a-f]{6}$/i.test(s.backgroundColor||""))document.documentElement.style.setProperty("--bg",s.backgroundColor);
-  if(s.showGames===false)$("gamesSection").classList.add("hidden");
+  if(/^#[0-9a-f]{6}$/i.test(s.backgroundColor||"")){
+   document.documentElement.style.setProperty("--bg",s.backgroundColor);
+   document.body.style.backgroundColor=s.backgroundColor;
+   const hero=$("heroTitle")?.closest(".hero");
+   if(hero){hero.style.backgroundColor=s.backgroundColor;hero.style.backgroundImage="none";}
+  }
+  $("gamesSection").classList.toggle("hidden",s.showGames===false);
  }catch(e){/* The site continues using its built-in design if settings cannot load. */}
 }
 applyPublishedSiteSettings();
@@ -158,7 +167,7 @@ const clues=[['accommodation','A place to stay when travelling.'],['necessary','
 function toolGrid(){let q=$('search').value.toLowerCase();$('toolGrid').innerHTML=defs.filter(t=>(category==='All'||t[3]===category)&&(t[2]+' '+t[4]).toLowerCase().includes(q)).map(t=>'<button class="tool" data-tool="'+t[0]+'"><span class="ico">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[4]+'</small></button>').join('')}
 $('search').oninput=toolGrid;document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));toolGrid()});
 $('navTools').onclick=()=>{$('toolsSection').scrollIntoView({behavior:'smooth'});$('navTools').classList.add('active');$('navGames').classList.remove('active')};$('navGames').onclick=()=>{$('gamesSection').scrollIntoView({behavior:'smooth'});$('navGames').classList.add('active');$('navTools').classList.remove('active')};
-function openPanel(title,body){$('toolPanel').innerHTML='<section class="panel"><div class="panelhead"><div><h3>'+title+'</h3><div class="pill">Saved locally on this device where relevant</div></div><button class="close" id="closeTool">✕ Close</button></div>'+body+'</section>';$('closeTool').onclick=()=>{if(timerId){clearInterval(timerId);timerId=null}$('toolPanel').innerHTML=''}}
+function openPanel(title,body){$('toolPanel').innerHTML='<section class="panel"><div class="panelhead"><div><h3>'+title+'</h3><div class="pill">Saved locally on this device where relevant</div></div><button class="close" id="closeTool">← All tools</button></div>'+body+'</section>';$('closeTool').onclick=()=>{if(timerId){clearInterval(timerId);timerId=null}if(document.body.classList.contains('tool-mode'))window.location.href='./';else $('toolPanel').innerHTML=''}}
 const field=(id,label,placeholder,type='text',value='')=>'<div class="fieldbox"><label for="'+id+'">'+label+'</label><input class="field" id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" value="'+value+'"></div>';
 const area=(id,label,placeholder,value='')=>'<div class="fieldbox"><label for="'+id+'">'+label+'</label><textarea class="field" id="'+id+'" placeholder="'+placeholder+'">'+esc(value)+'</textarea></div>';
 const result=(s,large=false)=>'<div class="result '+(large?'large':'')+'" id="toolResult">'+esc(s)+'</div>';
@@ -206,7 +215,12 @@ if(id==='password'){let generated='';$('go').onclick=()=>{let n=Math.max(6,Math.
 if(id==='random')$('go').onclick=()=>{try{let a=val('min'),b=val('max');if(!Number.isInteger(a)||!Number.isInteger(b)||b<a)throw Error('Use whole numbers and a maximum no smaller than the minimum.');let n=a+Math.floor(Math.random()*(b-a+1));out(String(n),true)}catch(e){out(e.message)}};
 if(id==='decision')$('go').onclick=()=>{let a=$('options').value.split('\n').map(x=>x.trim()).filter(Boolean);out(a.length?a[Math.floor(Math.random()*a.length)]:'Add at least one option first.',true)};
 }
-$('toolGrid').addEventListener('click',e=>{let b=e.target.closest('[data-tool]');if(b)openTool(b.dataset.tool)});toolGrid();
+$('toolGrid').addEventListener('click',e=>{let b=e.target.closest('[data-tool]');if(b)window.location.href='?tool='+encodeURIComponent(b.dataset.tool)});toolGrid();
+const requestedTool=new URLSearchParams(window.location.search).get('tool');
+if(requestedTool&&defs.some(t=>t[0]===requestedTool)){
+ document.body.classList.add('tool-mode');
+ openTool(requestedTool);
+}
 function londonDate(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
 function londonMidnight(){let now=new Date(),parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(now),p={};parts.forEach(x=>p[x.type]=x.value);let offset=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-now.getTime(),tom=new Date(Date.UTC(+p.year,+p.month-1,+p.day+1));return Date.UTC(tom.getUTCFullYear(),tom.getUTCMonth(),tom.getUTCDate())-offset}
 function updateDaily(){let ms=Math.max(0,londonMidnight()-Date.now()),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);document.querySelectorAll('[data-countdown]').forEach(e=>e.textContent='New daily challenge in '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'))}
@@ -264,20 +278,44 @@ function mountGamePanel(){
  $('submit').onclick=submitGuess;$('backspace').onclick=()=>typeKey('BACKSPACE');if($('newGame'))$('newGame').onclick=()=>startGame(mode,game.wordLength);
  renderGame();updateDaily();panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function startGame(mode,keepWordLength){
+function getDailyPlayerId(){
+ let id=localStorage.getItem('eh_daily_player_id');
+ if(!/^[a-f0-9-]{36}$/i.test(id||'')){
+  id=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+  localStorage.setItem('eh_daily_player_id',id);
+ }
+ return id;
+}
+async function dailyRequest(path,options={}){
+ const response=await fetch('https://everythinghelper-admin-api.onrender.com'+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})},cache:'no-store'});
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok)throw new Error(data.error||'The daily puzzle service is unavailable. Please try again.');
+ return data;
+}
+async function startGame(mode,keepWordLength){
  let type=mode.includes('word')?'word':'math',daily=mode.startsWith('daily');
  let wordLength=type==='word'?Math.max(4,Math.min(12,Number(keepWordLength||$('wordLengthSelect')?.value||5))):5;
  let date=londonDate(new Date());
  if(daily){
-  const saved=read('activeGame',null);
-  if(saved&&saved.daily&&saved.mode===mode&&saved.date===date&&saved.target&&saved.wordLength===wordLength){
-   game=saved;game.busy=false;mountGamePanel();return;
+  game=null;
+  $('gamePanel').classList.remove('hidden');
+  $('gamePanel').innerHTML='<div class="status">Loading today’s official puzzle…</div>';
+  try{
+   const info=await dailyRequest('/api/daily/info');
+   date=info.date;
+   if(type==='word')wordLength=Number(info.wordLength)||5;
+   const playerId=getDailyPlayerId();
+   const state=await dailyRequest('/api/daily/state?type='+type+'&playerId='+encodeURIComponent(playerId));
+   const rows=(state.guesses||[]).map(g=>({word:g.word,colors:g.colors}));
+   const target=state.answer||(state.won&&rows.length?rows[rows.length-1].word:null);
+   game={mode,type,daily:true,dailyServer:true,playerId,date,target,wordLength:type==='word'?(Number(state.wordLength)||wordLength):5,rows,current:'',done:!!state.completed,busy:false,max:type==='word'?6:5,keys:{},message:state.completed?(state.won?'🎉 You solved today’s puzzle!':'Today’s puzzle is complete. The answer was '+String(target||'').toUpperCase()+'.'):'Official daily puzzle — your progress is saved online.'};
+   rows.forEach(row=>row.colors.forEach((c,i)=>{const k=row.word[i],old=game.keys[k];if(c==='correct'||(c==='present'&&old!=='correct')||!old)game.keys[k]=c}));
+   if(type==='word')$('wordLengthSelect').value=String(game.wordLength);
+   mountGamePanel();
+  }catch(error){
+   $('gamePanel').innerHTML='<div class="panelhead"><h3>Daily puzzle</h3><button class="close" id="dailyRetry">Try again</button></div><p class="status">'+esc(error.message)+'</p>';
+   $('dailyRetry').onclick=()=>startGame(mode,keepWordLength);
   }
-  const pool=type==='word'?getWordPool(wordLength):mathWords;
-  const target=type==='word'?dailyWord(wordLength):mathWords[hash('math-'+date)%mathWords.length];
-  if(!target||!pool.length){game=null;$('gamePanel').classList.add('hidden');alert('No puzzle is available for that length yet. Please choose another length.');return}
-  game={mode,type,daily:true,date,target,wordLength,rows:[],current:'',done:false,busy:false,max:type==='word'?6:5,keys:{},message:'Daily puzzle — your progress is saved in this browser.'};
-  mountGamePanel();
   return;
  }
  let pool=type==='word'?getWordPool(wordLength):mathWords;
@@ -291,11 +329,7 @@ function restoreSavedGame(){
  const saved=read('activeGame',null);
  if(!saved||!saved.mode||!Array.isArray(saved.rows))return;
  if(!['daily-word','unlimited-word','daily-math','unlimited-math'].includes(saved.mode))return;
- if(saved.daily){
-  if(saved.date===londonDate(new Date())&&saved.target){game=saved;game.busy=false;mountGamePanel()}
-  else startGame(saved.mode,saved.wordLength);
-  return;
- }
+ if(saved.daily){startGame(saved.mode,saved.wordLength);return;}
  if(!saved.target)return;
  saved.type=saved.mode.includes('word')?'word':'math';
  saved.wordLength=saved.type==='word'?Math.max(4,Math.min(12,Number(saved.wordLength)||String(saved.target).length)):5;
@@ -358,6 +392,21 @@ async function submitGuess(){
  if(guess.length!==needed){game.message='Fill all '+needed+' squares before submitting.';renderGame();return}
  if(game.type==='word'&&!game.daily&&!wordLists[game.wordLength].has(guess)){game.message='That word is not in the accepted word list for this length. Try another.';renderGame();return}
  if(game.type==='math'&&!validEquation(guess)){game.message='Enter a valid equation, such as 3+2=5. This guess was not counted.';renderGame();return}
+ if(game.dailyServer){
+  game.busy=true;renderGame();
+  try{
+   const result=await dailyRequest('/api/daily/guess',{method:'POST',body:JSON.stringify({type:game.type,playerId:game.playerId,guess})});
+   game.rows.push({word:guess,colors:result.colors});game.current='';
+   result.colors.forEach((c,i)=>{const k=guess[i],old=game.keys[k];if(c==='correct'||(c==='present'&&old!=='correct')||!old)game.keys[k]=c});
+   if(result.won){game.done=true;game.target=guess;game.message='🎉 Correct! You solved today’s puzzle!';saveStats(true)}
+   else if(result.gameOver){game.done=true;game.target=result.answer;game.message='Daily puzzle complete. The answer was '+String(result.answer||'').toUpperCase()+'.';saveStats(false)}
+   else game.message='Good try! '+(game.max-game.rows.length)+' guesses left.';
+   game.busy=false;renderGame();
+  }catch(error){
+   game.busy=false;game.message=error.message;renderGame();
+  }
+  return;
+ }
  let colors=scoreGuess(guess,game.target);
  game.rows.push({word:guess,colors});
  colors.forEach((c,i)=>{let k=guess[i],old=game.keys[k];if(c==='correct'||(c==='present'&&old!=='correct')||!old)game.keys[k]=c});
