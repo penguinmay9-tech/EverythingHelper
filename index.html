@@ -12,9 +12,33 @@
 .tool-mode .panel{margin-top:0;min-height:260px}
 .account-wrap{margin:0 0 18px}.account-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #f1d48a;border-radius:13px;background:#fff9e9}.account-banner.signed{border-color:#b7e5cc;background:#effaf3}.account-banner strong{display:block}.account-banner p{margin:3px 0 0;color:#5c6880;font-size:13px}.account-banner .primary{flex-shrink:0}.account-panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.account-panel-grid .fieldbox{min-width:0}.account-small{font-size:12px;color:var(--muted);margin-top:10px}@media(max-width:620px){.account-banner{align-items:stretch;flex-direction:column}.account-panel-grid{grid-template-columns:1fr}}@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.topin,main{padding-left:13px;padding-right:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gamegrid{grid-template-columns:1fr}.head{align-items:stretch;flex-direction:column}.search{width:100%}.fields{grid-template-columns:1fr}.panel{padding:14px}}
 .admin-toggle{position:fixed;right:18px;bottom:18px;z-index:40;border:0;border-radius:999px;padding:12px 17px;background:#172b4d;color:white;font-weight:850;box-shadow:0 7px 24px #12254a33}.admin-toggle:hover{background:#244477}.admin-panel{position:fixed;right:18px;bottom:76px;z-index:39;width:min(390px,calc(100vw - 26px));max-height:calc(100vh - 105px);overflow:auto;background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 18px 50px #10234535}.admin-panel h3{font-size:18px}.admin-panel .admin-section{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.admin-panel .admin-status{font-size:13px;color:var(--muted);min-height:22px;margin-top:8px}.admin-panel button:disabled{opacity:.55;cursor:wait}@media(max-width:620px){.admin-toggle{right:12px;bottom:12px}.admin-panel{right:12px;bottom:68px}}
+ 
+/* EverythingHelper upgrade: quick launch and accessible theme switch */
+.quickgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.quickcard{display:flex;align-items:center;gap:12px;text-align:left;background:white;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);min-width:0;transition:transform .15s,border-color .15s,box-shadow .15s}
+.quickcard:hover{transform:translateY(-2px);border-color:#a9c4ff;box-shadow:0 8px 24px #183d7812}
+.quickcard span{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#edf3ff;font-size:22px}
+.quickcard b,.quickcard small{display:block}.quickcard small{color:var(--muted);font-size:12px;margin-top:2px}
+.quickstart{margin:4px 0 25px}
+body.dark{--ink:#e8eefb;--muted:#aab6cb;--line:#2b3b55;--bg:#101827;background:var(--bg);color:var(--ink)}
+body.dark .top{background:#111d2eee;border-color:var(--line)}
+body.dark .btn,body.dark .filter,body.dark .secondary,body.dark .tool,body.dark .quickcard,body.dark .gamecard,body.dark .panel,body.dark .admin-panel,body.dark .account-banner,body.dark .field,body.dark textarea,body.dark select,body.dark .item{background:#19263a;color:var(--ink);border-color:var(--line)}
+body.dark .hero{background:linear-gradient(120deg,#1b3153,#172438);border-color:#2b4772}
+body.dark .quickcard span,body.dark .ico{background:#243958}
+body.dark .result{background:#111d2e;border-color:var(--line)}
+body.dark .account-banner{background:#252b35}
+body.dark .account-banner.signed{background:#18352c}
+body.dark .mode{background:#1e3557;border-color:#365783;color:#dceaff}
+body.dark .tile{border-color:#40516b}
+body.dark .key{background:#35445b;color:#f3f6fb}
+body.dark .key.correct,body.dark .key.present,body.dark .key.absent{color:white}
+body.dark .admin-toggle{background:#dce8ff;color:#172b4d}
+body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
+@media(max-width:650px){.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.quickcard{padding:11px;gap:9px}.quickcard span{flex-basis:36px;height:36px}}
+
 </style></head>
 <body>
-<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button></div></div></header>
+<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
 <main>
 <section class="account-wrap">
  <div class="account-banner" id="accountBanner">
@@ -24,7 +48,17 @@
  <div class="panel hidden" id="accountPanel"></div>
 </section>
 <section class="hero"><small>YOUR EVERYDAY HELPER</small><h1 id="heroTitle">Everything you need,<br>in one handy place.</h1><p id="heroDescription">Calculators, study helpers, planners and word games — all in one simple website.</p></section>
-
+<section class="quickstart" aria-label="Quick start">
+ <div class="head"><div><h2>Quick start</h2><div class="muted">Jump straight into your most-used helpers.</div></div></div>
+ <div class="quickgrid">
+  <button class="quickcard" data-quick-tool="calc"><span>🧮</span><b>Calculator</b><small>Work out a sum</small></button>
+  <button class="quickcard" data-quick-tool="todo"><span>☑️</span><b>To-do list</b><small>Organise your tasks</small></button>
+  <button class="quickcard" data-quick-tool="notes"><span>📝</span><b>Notes</b><small>Save an idea</small></button>
+  <button class="quickcard" data-quick-tool="flash"><span>🗂️</span><b>Flashcards</b><small>Test what you know</small></button>
+  <button class="quickcard" data-quick-game="daily-word"><span>🟩</span><b>Daily Wordle</b><small>Today's word puzzle</small></button>
+  <button class="quickcard" data-quick-game="daily-math"><span>➗</span><b>Daily Mathle</b><small>Today's maths puzzle</small></button>
+ </div>
+</section>
 <section id="toolsSection">
 <div class="head"><div><h2>Explore your tools</h2><div class="muted">20 practical tools for school and everyday life.</div></div><input id="search" class="search" placeholder="Search tools…"></div>
 <div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
@@ -447,4 +481,27 @@ setInterval(async()=>{
 },4000);
 
 showAccount('signup');
-</script></body></html>
+</script> 
+<script>
+/* Quick launch and theme preference. Theme is stored only in this browser. */
+(function(){
+ const themeButton=document.getElementById('themeToggle');
+ function setTheme(dark){
+  document.body.classList.toggle('dark',dark);
+  if(themeButton){themeButton.textContent=dark?'☀️ Light':'🌙 Dark';themeButton.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');}
+  try{localStorage.setItem('eh_theme',dark?'dark':'light')}catch(e){}
+ }
+ let dark=false;try{dark=localStorage.getItem('eh_theme')==='dark'}catch(e){}
+ setTheme(dark);
+ if(themeButton)themeButton.addEventListener('click',()=>setTheme(!document.body.classList.contains('dark')));
+ document.querySelectorAll('[data-quick-tool]').forEach(button=>button.addEventListener('click',()=>{
+  const id=button.getAttribute('data-quick-tool');
+  if(typeof openTool==='function')openTool(id);
+ }));
+ document.querySelectorAll('[data-quick-game]').forEach(button=>button.addEventListener('click',()=>{
+  const mode=button.getAttribute('data-quick-game');
+  if(typeof startGame==='function')startGame(mode);
+ }));
+})();
+</script>
+</body></html>
