@@ -66,6 +66,7 @@ async function getAnswer(date,kind,length){
 }
 async function initializeDatabase(){
   await pool.query(
+    "CREATE TABLE IF NOT EXISTS site_settings (id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id=1), settings JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());"+
     "CREATE TABLE IF NOT EXISTS daily_config (puzzle_date DATE PRIMARY KEY, word_length SMALLINT NOT NULL DEFAULT 5 CHECK (word_length BETWEEN 4 AND 12));"+
     "CREATE TABLE IF NOT EXISTS daily_puzzles (puzzle_date DATE NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('word','math')), word_length SMALLINT NOT NULL, answer TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (puzzle_date,kind,word_length));"+
     "CREATE TABLE IF NOT EXISTS daily_attempts (puzzle_date DATE NOT NULL, kind TEXT NOT NULL, word_length SMALLINT NOT NULL, player_id TEXT NOT NULL, guesses JSONB NOT NULL DEFAULT '[]'::jsonb, completed BOOLEAN NOT NULL DEFAULT FALSE, won BOOLEAN NOT NULL DEFAULT FALSE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (puzzle_date,kind,word_length,player_id));"
@@ -83,13 +84,47 @@ const isDailyType=value=>value==="word"||value==="math";
 app.use((req,res,next)=>{
   const origin=req.headers.origin;
   if(origin&&origin!==SITE_ORIGIN)return res.status(403).json({error:"This website is not allowed to use the puzzle service."});
-  if(origin){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Headers","Content-Type, Authorization");res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");}
+  if(origin){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Headers","Content-Type, Authorization");res.setHeader("Access-Control-Allow-Methods","GET, POST, PUT, OPTIONS");}
   if(req.method==="OPTIONS")return res.sendStatus(204);
   next();
 });
 app.use(express.json({limit:"12kb"}));
 app.get("/health",(req,res)=>res.json({ok:true}));
 
+
+app.get("/api/site-settings",async(req,res)=>{
+  try{const r=await pool.query("SELECT settings FROM site_settings WHERE id=1");res.setHeader("Cache-Control","no-store");res.json(r.rows[0]?.settings||{});}
+  catch(e){console.error("Site settings:",e.message);res.status(503).json({error:"Site settings are temporarily unavailable."});}
+});
+app.get("/api/admin/site-settings",auth,async(req,res)=>{
+  try{const r=await pool.query("SELECT settings FROM site_settings WHERE id=1");res.setHeader("Cache-Control","no-store");res.json(r.rows[0]?.settings||{});}
+  catch(e){console.error("Admin site settings:",e.message);res.status(503).json({error:"Could not load website settings."});}
+});
+app.put("/api/admin/site-settings",auth,async(req,res)=>{
+  const body=req.body||{};
+  const clean={
+    siteTitle:String(body.siteTitle||"EverythingHelper").trim().slice(0,50),
+    heroTitle:String(body.heroTitle||"Everything you need, in one handy place.").trim().slice(0,100),
+    heroDescription:String(body.heroDescription||"Calculators, study helpers, planners and word games — all in one simple website.").trim().slice(0,180),
+    accentColor:/^#[0-9a-f]{6}$/i.test(String(body.accentColor||""))?String(body.accentColor):"#2563eb",
+    backgroundColor:/^#[0-9a-f]{6}$/i.test(String(body.backgroundColor||""))?String(body.backgroundColor):"#f5f8fd",
+    showGames:body.showGames!==false
+  };
+  try{
+    await pool.query("INSERT INTO site_settings (id,settings) VALUES (1,$1::jsonb) ON CONFLICT (id) DO UPDATE SET settings=EXCLUDED.settings,updated_at=NOW()",[JSON.stringify(clean)]);
+    res.json({saved:true,settings:clean});
+  }catch(e){console.error("Save site settings:",e.message);res.status(503).json({error:"Could not publish website changes."});}
+});
+app.get("/api/admin/word-suggestion",auth,async(req,res)=>{
+  const length=Number(req.query.length),date=String(req.query.date||londonDate());
+  if(!Number.isInteger(length)||length<4||length>12)return res.status(400).json({error:"Choose a word length from 4 to 12."});
+  if(!validDate(date))return res.status(400).json({error:"Choose a valid puzzle date."});
+  const list=WORDS[length]||[];
+  if(!list.length)return res.status(503).json({error:"No words are available for that length."});
+  const current=String(req.query.exclude||"").toLowerCase();
+  const choices=list.filter(w=>w!==current),pool=choices.length?choices:list;
+  res.json({word:pool[crypto.randomInt(pool.length)]});
+});
 app.get("/api/daily/info",async(req,res)=>{
   try{const date=londonDate(),wordLength=await getConfig(date);await getAnswer(date,"word",wordLength);await getAnswer(date,"math",0);res.setHeader("Cache-Control","no-store");res.json({date,wordLength});}
   catch(e){console.error("Daily info:",e.message);res.status(503).json({error:"Daily puzzles are temporarily unavailable."});}
