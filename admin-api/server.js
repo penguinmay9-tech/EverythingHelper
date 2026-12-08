@@ -68,6 +68,7 @@ async function initializeDatabase(){
   await pool.query(
     "CREATE TABLE IF NOT EXISTS site_settings (id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id=1), settings JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());"+
     "CREATE TABLE IF NOT EXISTS daily_config (puzzle_date DATE PRIMARY KEY, word_length SMALLINT NOT NULL DEFAULT 5 CHECK (word_length BETWEEN 4 AND 12));"+
+    "CREATE TABLE IF NOT EXISTS extra_daily_answers (puzzle_date DATE PRIMARY KEY, color_answer TEXT NOT NULL DEFAULT 'red', daily_ten_key TEXT NOT NULL DEFAULT '', updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());"+
     "CREATE TABLE IF NOT EXISTS daily_puzzles (puzzle_date DATE NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('word','math')), word_length SMALLINT NOT NULL, answer TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (puzzle_date,kind,word_length));"+
     "CREATE TABLE IF NOT EXISTS daily_attempts (puzzle_date DATE NOT NULL, kind TEXT NOT NULL, word_length SMALLINT NOT NULL, player_id TEXT NOT NULL, guesses JSONB NOT NULL DEFAULT '[]'::jsonb, completed BOOLEAN NOT NULL DEFAULT FALSE, won BOOLEAN NOT NULL DEFAULT FALSE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (puzzle_date,kind,word_length,player_id));"
   );
@@ -126,6 +127,12 @@ app.get("/api/admin/word-suggestion",auth,async(req,res)=>{
   const choices=list.filter(w=>w!==current),pool=choices.length?choices:list;
   res.json({word:pool[crypto.randomInt(pool.length)]});
 });
+app.get("/api/daily/extra-settings",async(req,res)=>{
+  const date=String(req.query.date||londonDate());
+  if(!validDate(date))return res.status(400).json({error:"Invalid puzzle date."});
+  try{const r=await pool.query("SELECT color_answer,daily_ten_key FROM extra_daily_answers WHERE puzzle_date=$1",[date]);const row=r.rows[0]||{};res.setHeader("Cache-Control","no-store");res.json({color:row.color_answer||null,dailyTenKey:row.daily_ten_key||null});}
+  catch(e){console.error("Extra daily settings:",e.message);res.status(503).json({error:"Daily game settings are unavailable."});}
+});
 app.get("/api/daily/info",async(req,res)=>{
   try{const date=londonDate(),wordLength=await getConfig(date);await getAnswer(date,"word",wordLength);await getAnswer(date,"math",0);res.setHeader("Cache-Control","no-store");res.json({date,wordLength});}
   catch(e){console.error("Daily info:",e.message);res.status(503).json({error:"Daily puzzles are temporarily unavailable."});}
@@ -183,6 +190,14 @@ app.get("/api/admin/puzzles",auth,async(req,res)=>{
     res.setHeader("Cache-Control","no-store");res.json({date,wordLength,word,math});
   }catch(e){console.error("Admin load:",e.message);res.status(503).json({error:"Could not load puzzle settings."});}
 });
+app.post("/api/admin/extra-games",auth,async(req,res)=>{
+  const date=String(req.body.date||""),color=String(req.body.color||"").toLowerCase(),key=String(req.body.dailyTenKey||"").toUpperCase().replace(/\\s/g,"");
+  if(!validDate(date))return res.status(400).json({error:"Choose today or a future date within one year."});
+  if(!["red","blue","green","purple","orange","yellow","pink","teal"].includes(color))return res.status(400).json({error:"Choose a valid Colordle colour."});
+  if(key&&!/^[ABC]{10}$/.test(key))return res.status(400).json({error:"Daily Ten answer key must be exactly 10 letters using A, B or C."});
+  try{await pool.query("INSERT INTO extra_daily_answers (puzzle_date,color_answer,daily_ten_key) VALUES ($1,$2,$3) ON CONFLICT (puzzle_date) DO UPDATE SET color_answer=EXCLUDED.color_answer,daily_ten_key=EXCLUDED.daily_ten_key,updated_at=NOW()",[date,color,key]);res.json({saved:true,date});}
+  catch(e){console.error("Save extra games:",e.message);res.status(503).json({error:"Could not save those game answers."});}
+});
 app.post("/api/admin/wordle",auth,async(req,res)=>{
   const date=String(req.body.date||""),wordLength=Number(req.body.wordLength),answer=String(req.body.answer||"").trim().toLowerCase();
   if(!validDate(date))return res.status(400).json({error:"Choose today or a future date within one year."});
@@ -219,6 +234,7 @@ app.post("/api/admin/reset-everything",auth,async(req,res)=>{
     await client.query("DELETE FROM site_settings");
     await client.query("DELETE FROM daily_puzzles");
     await client.query("DELETE FROM daily_config");
+    await client.query("DELETE FROM extra_daily_answers");
     await client.query("COMMIT");
     res.setHeader("Cache-Control","no-store");
     res.json({reset:true,preserved:"accounts and daily progress"});
