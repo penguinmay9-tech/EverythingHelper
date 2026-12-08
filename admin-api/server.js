@@ -164,14 +164,14 @@ app.post("/api/daily/guess",async(req,res)=>{
 app.post("/api/admin/login",async(req,res)=>{
   if(!ADMIN_PASSWORD_CONFIGURED)return res.status(503).json({error:"Admin access has not been configured."});
   const ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim(),now=Date.now();
-  const recent=(loginAttempts.get(ip)||[]).filter(t=>now-t<15*60*1000);
-  if(recent.length>=8)return res.status(429).json({error:"Too many attempts. Try again in 15 minutes."});
-  recent.push(now);loginAttempts.set(ip,recent);
+  const recent=(loginAttempts.get(ip)||[]).filter(t=>now-t<60*1000);
+  if(recent.length>=8)return res.status(429).json({error:"Please wait a minute before trying again."});
   const supplied=Buffer.from(String(req.body.password||""));
   const expected=ADMIN_PASSWORD_HASH;
   const candidate=await new Promise((resolve,reject)=>crypto.pbkdf2(supplied,ADMIN_PASSWORD_SALT,600000,32,"sha256",(err,key)=>err?reject(err):resolve(key)));
   const ok=candidate.length===expected.length&&crypto.timingSafeEqual(candidate,expected);
-  if(!ok)return res.status(401).json({error:"That password is not correct."});
+  if(!ok){recent.push(now);loginAttempts.set(ip,recent);return res.status(401).json({error:"That password is not correct."});}
+  loginAttempts.delete(ip);
   const token=crypto.randomBytes(32).toString("hex");sessions.set(token,now+6*60*60*1000);res.json({token,expiresIn:21600});
 });
 app.get("/api/admin/puzzles",auth,async(req,res)=>{
