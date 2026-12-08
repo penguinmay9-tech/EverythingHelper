@@ -16,6 +16,12 @@ The GitHub Actions workflow in `.github/workflows/pages.yml` publishes the root 
 Live website:
 https://penguinmay9-tech.github.io/EverythingHelper/
 
+## GitHub-only hosting
+- The site is static and runs directly in the browser; it does not need the Render API.
+- Daily Wordle and Mathle answers are generated locally from the Europe/London date. Guesses and progress are saved in the current browser.
+- The Admin button explains the static-hosting limitation. GitHub Pages cannot securely accept admin changes or store shared puzzle answers for all visitors without a backend.
+- Local profiles and saved progress stay on the same browser/device; they are not cloud accounts or cross-device sync.
+
 ## Included
 - 20 tools: calculators, to-do list, notes, planner, countdown timer, goal tracker, flashcards, quiz maker, spelling practice, vocabulary builder, text tools, password generator, random picker and converters.
 - Daily and unlimited Wordle and Mathle.
