@@ -237,6 +237,51 @@ body.dark .checkers-stat b{color:#edf4ff}
 @media(max-width:740px){.checkers-layout{grid-template-columns:1fr}.checkers-side{display:grid;grid-template-columns:1fr 1fr}.checkers-rules{grid-column:1/-1}.checkers-side button{width:100%}}
 @media(max-width:460px){.classic-grid{grid-template-columns:1fr}.checkers-side{grid-template-columns:1fr 1fr}.checkers-board-wrap{padding:5px}.checkers-title{font-size:26px}}
 
+
+/* Premium classic games refresh */
+.classic-games{margin:42px 0 48px}.classic-games>.head{margin-bottom:18px}.classic-games>.head h2{font-size:clamp(25px,3vw,32px);letter-spacing:-.8px}
+.classic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.classic-card{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:190px;overflow:hidden;padding:20px;border:1px solid #e0e8f4;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f7faff 100%);box-shadow:0 8px 26px #18345a0a;transition:transform .2s,border-color .2s,box-shadow .2s}
+.classic-card:before{content:"";position:absolute;z-index:-1;width:125px;height:125px;right:-42px;top:-48px;border-radius:50%;background:radial-gradient(circle,#dbeafe 0,transparent 72%)}
+.classic-card:hover{transform:translateY(-5px);border-color:#a9c5f7;box-shadow:0 17px 36px #18345a18}
+.classic-card h3{font-size:19px;letter-spacing:-.35px;margin:0 0 8px}.classic-card p{font-size:13.5px;line-height:1.55;color:#65748b;margin:0 0 17px;flex:1}.classic-card button{width:100%;min-height:43px;border-radius:12px;font-weight:800}
+#classicGamePanel{padding:clamp(14px,2.4vw,26px);border:1px solid #dce6f4;border-radius:23px;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:0 18px 48px #193d7412;scroll-margin-top:18px}
+#classicGamePanel>.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}#classicGamePanel>.panelhead h3{font-size:22px;letter-spacing:-.5px;margin:0}
+.classic-status{font-size:14px;color:#33445f;font-weight:750}.classic-board{gap:5px;padding:9px;border-radius:17px;background:#18304b;box-shadow:0 12px 30px #142a451c}
+.classic-cell{width:clamp(35px,7vw,58px);height:clamp(35px,7vw,58px);border:0;border-radius:10px;background:#f0f5fc;color:#17243a;box-shadow:inset 0 -2px 0 #d7e1ef;font-size:clamp(20px,4vw,32px);cursor:pointer}
+.classic-cell.dark-square{background:#7995b8;color:#fff;box-shadow:inset 0 -2px 0 #607b9d}.classic-cell.selected{outline:3px solid #f5c451;outline-offset:-4px;background:#c8dcff}
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:430px;margin:16px auto}
+.memory-card{min-height:76px;border:1px solid #d8e4f5;border-radius:15px;background:linear-gradient(145deg,#eaf2ff,#dbe8fb);font-size:26px;font-weight:850;color:#1d3b67;box-shadow:0 5px 14px #173b670d;cursor:pointer}.memory-card.revealed{background:#fff;border-color:#8db4f4}
+.checkers-app{color:#17243a}.checkers-topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:19px}
+.checkers-kicker{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#2563eb}.checkers-topbar h2{font-size:30px;letter-spacing:-1px;margin:3px 0}.checkers-topbar p{font-size:13px;color:#6b7b91;margin:0}
+.checkers-mode{display:grid;gap:5px;font-size:12px;font-weight:800;color:#52637a}.checkers-mode select{min-width:180px;border:1px solid #d6e1f0;border-radius:11px;padding:10px 12px;background:white;color:#1c2d45}
+.checkers-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}.checkers-board-wrap{min-width:0;max-width:610px;margin:0 auto;width:100%}
+.checkers-player{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f0f4fa;border:1px solid #e0e7f1;border-radius:13px;margin:7px 0}
+.checker-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-weight:900}.red-avatar{background:linear-gradient(145deg,#ff8a8a,#c92736);color:white}.black-avatar{background:linear-gradient(145deg,#52657e,#17243a);color:white}
+.checkers-player b,.checkers-player small{display:block}.checkers-player b{font-size:13px}.checkers-player small{font-size:11px;color:#6b7b91}.checker-player-tag{margin-left:auto;font-size:9px;letter-spacing:1px;font-weight:900;color:#60738c}
+.checkers-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:45px;padding:9px 12px;margin:9px 0;background:#edf4ff;border:1px solid #d9e7fb;border-radius:12px;font-size:13px;color:#203b61}
+.checker-turn-dot{width:10px;height:10px;display:inline-block;border-radius:50%;box-shadow:0 0 0 3px #ffffffa8}.checker-turn-dot.red{background:#d63240}.checker-turn-dot.black{background:#26384f}
+.checker-counts{display:flex;gap:12px;margin-left:auto;font-size:12px;color:#50627a;font-weight:850}
+.checkers-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:7px solid #1e3148;border-radius:9px;overflow:hidden;background:#1e3148;box-shadow:0 16px 35px #142a4525}
+.checker-square{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-radius:0;aspect-ratio:1;cursor:pointer}.checker-square.light{background:#f0dfc5}.checker-square.dark{background:#77916f}.checker-square.dark:hover{filter:brightness(1.08)}
+.checker-square.chosen{box-shadow:inset 0 0 0 4px #f7d66a;background:#a2ad65}.checker-square.forced{box-shadow:inset 0 0 0 4px #ffce54}.checker-square.legal{background:#a8b978}
+.checker-piece{position:relative;display:grid;place-items:center;width:76%;height:76%;border-radius:50%;box-shadow:inset 0 4px 3px #ffffff75,inset 0 -6px 5px #0004,0 3px 3px #17243a77;border:2px solid #ffffff85;transition:transform .13s}.checker-square:hover .checker-piece{transform:translateY(-2px)}
+.red-piece{background:radial-gradient(circle at 34% 25%,#ff9295,#d92f3e 57%,#971b2a)}.black-piece{background:radial-gradient(circle at 34% 25%,#8192a8,#34465d 57%,#172538)}
+.checker-piece.king{border:3px solid #f7d66a}.checker-piece.king span{font-size:clamp(15px,3vw,27px);color:#ffe7a0;text-shadow:0 2px 2px #3a2630}
+.checker-dot{position:absolute;width:20%;height:20%;border-radius:50%;background:#f7f8e6d9;box-shadow:0 1px 3px #0004;pointer-events:none}
+.checker-coordinate,.checker-file{position:absolute;font-size:clamp(7px,1vw,10px);font-weight:900;color:#3b503a;opacity:.8;pointer-events:none}.checker-coordinate{top:3px;left:4px}.checker-file{bottom:2px;right:4px}
+.checkers-sidebar{display:grid;gap:9px;padding:14px;border:1px solid #e0e8f2;border-radius:16px;background:#f7f9fc}.checkers-side-title{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;font-weight:900;color:#718198;margin:4px 0}
+.checkers-sidebar button{width:100%;min-height:41px;border-radius:11px}.checkers-log{max-height:170px;overflow:auto;padding:8px 10px;border:1px solid #e1e8f1;border-radius:11px;background:white;font-size:11px;color:#53647a}
+.checker-log-row{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid #edf1f6}.checker-log-row span{font-weight:900;color:#9aa8b9}
+.checkers-rules{padding:12px;border-radius:12px;background:#edf3fb;color:#4e6077;font-size:11px;line-height:1.6}.checkers-rules b{color:#263b57;font-size:12px}.checkers-rules ul{padding-left:17px;margin:6px 0 0}
+body.dark .classic-card{background:linear-gradient(145deg,#1c2b40,#172338);border-color:#334761}body.dark .classic-card p{color:#b5c3d5}body.dark #classicGamePanel{background:linear-gradient(145deg,#1b2b41,#142135);border-color:#354b68}
+body.dark #classicGamePanel>.panelhead h3,body.dark .checkers-app{color:#e7eef8}body.dark .checkers-player,body.dark .checkers-sidebar{background:#1c2b40;border-color:#364b65}
+body.dark .checkers-player b,body.dark .checkers-rules b{color:#e5edf8}body.dark .checkers-player small,body.dark .checker-player-tag,body.dark .checkers-side-title{color:#9eafc5}
+body.dark .checkers-mode{color:#b7c5d8}body.dark .checkers-mode select,body.dark .checkers-log{background:#111d2e;color:#e4ecf8;border-color:#344a65}
+body.dark .checkers-status{background:#1c3655;border-color:#34577e;color:#e1edff}body.dark .checkers-counts{color:#c2d2e6}body.dark .checkers-rules{background:#22354d;color:#bdcce0}body.dark .checker-log-row{border-color:#34465c}
+@media(max-width:760px){.classic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.checkers-layout{grid-template-columns:1fr}.checkers-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.checkers-side-title:nth-of-type(2),.checkers-log,.checkers-rules{grid-column:1/-1}.checkers-board-wrap{max-width:560px}}
+@media(max-width:480px){.classic-grid{grid-template-columns:1fr}.classic-card{min-height:160px;padding:17px}.checkers-topbar{align-items:flex-start;flex-direction:column}.checkers-mode,.checkers-mode select{width:100%}.checkers-sidebar{grid-template-columns:1fr}.checkers-side-title:nth-of-type(2),.checkers-log,.checkers-rules{grid-column:auto}.checkers-board{border-width:4px}.checkers-counts{width:100%;margin-left:19px}}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
@@ -739,102 +784,25 @@ showAccount('signup');
  function memory(){let vals=['🍎','🚀','🐱','⚽','🌈','🎸','🦋','🍕'],deck=[...vals,...vals].sort(()=>Math.random()-.5),first=null,lock=false,matches=0;open('🧠 Memory Match','<div class="classic-status">Find all 8 pairs</div><div class="memory-grid" id="mem"></div><button class="secondary" id="memAgain">Shuffle and restart</button>');function draw(){ $('mem').innerHTML=deck.map((v,i)=>'<button class="memory-card" data-m="'+i+'">?</button>').join('');root.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{let i=+x.dataset.m;if(lock||x.textContent!=='?')return;x.textContent=deck[i];x.classList.add('revealed');if(first===null){first=i;return}if(deck[first]===deck[i]){matches++;first=null;status('Pairs found: '+matches+'/8');if(matches===8)status('You found every pair!')}else{lock=true;let a=first;setTimeout(()=>{let aa=root.querySelector('[data-m="'+a+'"]'),bb=root.querySelector('[data-m="'+i+'"]');if(aa)aa.textContent='?';if(bb)bb.textContent='?';first=null;lock=false},700)}})}$('memAgain').onclick=memory;draw();}
  function reaction(){let waiting=false,started=0,timer=null;open('⚡ Reaction Test','<div class="classic-status" id="reactStatus">Press Start, then wait for the panel to turn green.</div><button class="primary" id="reactStart">Start</button><button class="secondary" id="reactArea" disabled style="display:block;width:100%;height:130px;margin-top:12px">Wait…</button>');$('reactStart').onclick=()=>{clearTimeout(timer);waiting=true;$('reactArea').disabled=false;$('reactArea').style.background='#d97706';$('reactArea').textContent='Wait for green…';status('Do not click yet!');timer=setTimeout(()=>{if(waiting){waiting=false;started=performance.now();$('reactArea').style.background='#16a34a';$('reactArea').textContent='CLICK NOW!'}},1000+Math.random()*3000)};$('reactArea').onclick=()=>{if(waiting){clearTimeout(timer);waiting=false;status('Too soon! Press Start to try again.')}else if(started){status('Your time: '+Math.round(performance.now()-started)+' ms');started=0}};cleanup=()=>clearTimeout(timer);}
  function number(){let answer=Math.floor(Math.random()*100)+1,tries=0;open('🔢 Number Guess','<p>Guess a number from 1 to 100.</p><div class="row"><input class="field" id="numGuess" type="number" min="1" max="100" placeholder="Your guess"><button class="primary" id="numTry">Guess</button></div><div class="classic-status" id="numStatus">You have unlimited guesses.</div><button class="secondary" id="numAgain">New number</button>');function fresh(){answer=Math.floor(Math.random()*100)+1;tries=0;status('You have unlimited guesses.');$('numGuess').value=''}$('numAgain').onclick=fresh;$('numTry').onclick=()=>{let n=Number($('numGuess').value);if(!Number.isInteger(n)||n<1||n>100){status('Enter a whole number from 1 to 100.');return}tries++;status(n===answer?'🎉 Correct! You got it in '+tries+' guesses.':n<answer?'Too low — try higher.':'Too high — try lower.')};}
- function boardGame(kind){
-  if(kind!=='checkers'){
-   let pieces=['♜','♞','♝','♛','♚','♝','♞','♜',...'♟'.repeat(8),...' '.repeat(32),...'♙'.repeat(8),'♖','♘','♗','♕','♔','♗','♘','♖'];
-   let selected=-1,turn='white';
-   open('♟️ Chess','<div class="classic-status">Chess board practice</div><div class="classic-board" id="boardGame" style="grid-template-columns:repeat(8,minmax(0,1fr))"></div><button class="secondary" id="boardReset">Reset board</button>');
-   function render(){ $('boardGame').innerHTML=pieces.map((p,i)=>'<button class="classic-cell '+(((Math.floor(i/8)+i%8)%2)?'dark-square ':'')+(selected===i?'selected':'')+'" data-square="'+i+'">'+(p.trim()?p:'')+'</button>').join('');root.querySelectorAll('[data-square]').forEach(x=>x.onclick=()=>{let i=+x.dataset.square;if(selected<0){if(!pieces[i].trim())return;selected=i;render();return}if(i!==selected){pieces[i]=pieces[selected];pieces[selected]='';turn=turn==='white'?'black':'white'}selected=-1;render()})}
-   $('boardReset').onclick=()=>boardGame(kind);render();return;
-  }
-  const RED='red',BLACK='black',SIZE=8;
-  let board=[],turn=RED,selected=null,legal=[],chainFrom=null,gameOver=false,moveCount=0,history=[];
-  const inside=(r,c)=>r>=0&&r<SIZE&&c>=0&&c<SIZE;
-  const other=p=>p===RED?BLACK:RED;
-  const dirs=p=>p.king?[-1,1]:(p.side===RED?[1]:[-1]);
-  function fresh(){
-   board=Array.from({length:64},()=>null);
-   for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2===1)board[r*8+c]={side:RED,king:false};
-   for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===1)board[r*8+c]={side:BLACK,king:false};
-   turn=RED;selected=null;legal=[];chainFrom=null;gameOver=false;moveCount=0;history=[];render();
-  }
-  function movesFrom(i,capturesOnly=false){
-   const p=board[i];if(!p)return[];
-   const r=Math.floor(i/8),c=i%8,out=[];
-   for(const dr of dirs(p))for(const dc of [-1,1]){
-    const nr=r+dr,nc=c+dc;if(!inside(nr,nc))continue;
-    const ni=nr*8+nc,target=board[ni];
-    if(!target&&!capturesOnly)out.push({from:i,to:ni,capture:null});
-    else if(target&&target.side!==p.side){
-     const jr=nr+dr,jc=nc+dc;
-     if(inside(jr,jc)&&!board[jr*8+jc])out.push({from:i,to:jr*8+jc,capture:ni});
-    }
-   }
-   return out;
-  }
-  function allMoves(side){
-   const captures=[];
-   for(let i=0;i<64;i++)if(board[i]?.side===side)captures.push(...movesFrom(i,true));
-   if(captures.length)return captures;
-   const normal=[];
-   for(let i=0;i<64;i++)if(board[i]?.side===side)normal.push(...movesFrom(i));
-   return normal;
-  }
-  function describeTurn(){
-   if(gameOver)return;
-   const count=board.filter(p=>p?.side===turn).length;
-   if(!count||!allMoves(turn).length){gameOver=true;status((turn===RED?'Black':'Red')+' wins!');return}
-   const forced=allMoves(turn).some(m=>m.capture!==null);status((turn===RED?'Red':'Black')+' to move'+(forced?' · Capture required':'')+' · Move '+(moveCount+1));
-  }
-  function render(){
-   const el=$('checkersBoard');if(!el)return;
-   const available=legal.map(m=>m.to);
-   el.innerHTML=board.map((p,i)=>{
-    const dark=(Math.floor(i/8)+i%8)%2===1;
-    const piece=p?'<span class="checker-piece '+p.side+(p.king?' king':'')+'">'+(p.king?'♛':'')+'</span>':'';
-    return '<button type="button" class="checkers-square '+(dark?'playable':'pale')+(selected===i?' chosen':'')+(available.includes(i)?' destination':'')+'" data-check-square="'+i+'" aria-label="Row '+(8-Math.floor(i/8))+', column '+(i%8+1)+(p?', '+p.side+(p.king?' king':''):' empty')+'">'+piece+(available.includes(i)?'<i></i>':'')+'</button>';
-   }).join('');
-   root.querySelectorAll('[data-check-square]').forEach(btn=>btn.onclick=()=>tap(+btn.dataset.checkSquare));
-   const red=board.filter(p=>p?.side===RED).length,black=board.filter(p=>p?.side===BLACK).length;
-   const count=$('checkersCount');if(count)count.textContent=String(red);const blackCount=$('checkersBlackCount');if(blackCount)blackCount.textContent=String(black);
-   const turnEl=$('checkersTurn');if(turnEl)turnEl.textContent=gameOver?'Game finished':(turn===RED?'🔴 Red':'⚫ Black')+' to move';
-   const movesEl=$('checkersMoves');if(movesEl)movesEl.textContent=String(moveCount);
-  }
-  function tap(i){
-   if(gameOver)return;
-   if(selected!==null&&legal.some(m=>m.to===i)){
-    const move=legal.find(m=>m.to===i),piece=board[move.from];
-    history.push({board:board.map(p=>p?{...p}:null),turn,moveCount});
-    board[move.to]=piece;board[move.from]=null;
-    if(move.capture!==null)board[move.capture]=null;
-    const row=Math.floor(move.to/8);
-    if((piece.side===RED&&row===7)||(piece.side===BLACK&&row===0))piece.king=true;
-    moveCount++;
-    if(move.capture!==null&&!piece.king){
-     const more=movesFrom(move.to,true);
-     if(more.length){selected=move.to;legal=more;chainFrom=move.to;status('Keep jumping with the same piece!');render();return}
-    }
-    selected=null;legal=[];chainFrom=null;turn=other(turn);
-    const noPieces=!board.some(p=>p?.side===turn);
-    if(noPieces){gameOver=true;status((turn===RED?'Black':'Red')+' wins! All opposing pieces captured.')}
-    else describeTurn();
-    render();return;
-   }
-   if(chainFrom!==null){status('Finish the multi-jump with the selected piece.');return}
-   if(board[i]?.side===turn){
-    const mandatory=allMoves(turn),moves=mandatory.filter(m=>m.from===i);
-    if(!moves.length){status('That piece has no legal move.');return}
-    selected=i;legal=moves;render();return;
-   }
-   selected=null;legal=[];render();
-  }
-  open('🔴 Checkers · Classic rules',
-   '<div class="checkers-app"><div class="checkers-top"><div><div class="checkers-kicker">TWO PLAYER • LOCAL GAME</div><div class="checkers-title">Checkers</div><div class="checkers-sub">Capture every opponent piece or block all their moves.</div></div><div class="checkers-turn" id="checkersTurn">Red to move</div></div>'+
-   '<div class="checkers-layout"><div class="checkers-board-wrap"><div class="checkers-coordinates"><div class="checkers-files">A&nbsp;&nbsp; B&nbsp;&nbsp; C&nbsp;&nbsp; D&nbsp;&nbsp; E&nbsp;&nbsp; F&nbsp;&nbsp; G&nbsp;&nbsp; H</div><div class="checkers-board" id="checkersBoard" role="group" aria-label="Checkers board"></div></div><div class="checkers-coordinates-bottom">A&nbsp;&nbsp; B&nbsp;&nbsp; C&nbsp;&nbsp; D&nbsp;&nbsp; E&nbsp;&nbsp; F&nbsp;&nbsp; G&nbsp;&nbsp; H</div></div>'+
-   '<aside class="checkers-side"><div class="checkers-player red-player"><span class="player-disc"></span><div><b>Red</b><small>Moves down the board</small></div><strong id="checkersCount">12</strong></div><div class="checkers-player black-player"><span class="player-disc"></span><div><b>Black</b><small>Moves up the board</small></div><strong id="checkersBlackCount">12</strong></div><div class="checkers-stat"><span>Moves played</span><b id="checkersMoves">0</b></div><div class="checkers-rules"><b>How to play</b><p>Move diagonally. Captures are compulsory. Jump over an opponent to capture it. Keep jumping when another capture is available. Reach the far edge to become a king.</p></div><button class="primary checkers-new" id="checkersAgain">↻ New game</button><button class="secondary checkers-undo" id="checkersUndo">↶ Undo move</button></aside></div><div class="checkers-footer">Select one of your pieces, then tap a highlighted square.</div></div>');
-  $('checkersAgain').onclick=fresh;
-  $('checkersUndo').onclick=()=>{if(!history.length)return;const prev=history.pop();board=prev.board;turn=prev.turn;moveCount=prev.moveCount;selected=null;legal=[];chainFrom=null;gameOver=false;describeTurn();render()};
-  fresh();
+ function checkersGame(){
+  let board=[],turn='r',selected=-1,forced=-1,finished=false,mode='cpu',busy=false,history=[],moveLog=[];
+  const names={r:'Red',b:'Black'};
+  function fresh(){board=Array(64).fill(null);for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2===1)board[r*8+c]='b';for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===1)board[r*8+c]='r';turn='r';selected=-1;forced=-1;finished=false;busy=false;history=[];moveLog=[];}
+  function side(p){return p?p.toLowerCase():null}
+  function dirs(p){const d=[];if(p==='r'||p==='R')d.push([-1,-1],[-1,1]);if(p==='b'||p==='B')d.push([1,-1],[1,1]);if(p==='R'||p==='B')d.push([1,-1],[1,1]);return d}
+  function movesFor(i,capturesOnly=false){const p=board[i];if(!p)return [];const r=Math.floor(i/8),c=i%8,out=[];for(const [dr,dc] of dirs(p)){const nr=r+dr,nc=c+dc;if(nr<0||nr>=8||nc<0||nc>=8)continue;const to=nr*8+nc;if(!board[to]&&!capturesOnly)out.push({from:i,to,capture:-1});else if(board[to]&&side(board[to])!==side(p)){const jr=nr+dr,jc=nc+dc;if(jr>=0&&jr<8&&jc>=0&&jc<8&&!board[jr*8+jc])out.push({from:i,to:jr*8+jc,capture:to});}}return out;}
+  function allMoves(player=turn){const captures=[];for(let i=0;i<64;i++)if(side(board[i])===player)captures.push(...movesFor(i,true));if(captures.length)return captures;const steps=[];for(let i=0;i<64;i++)if(side(board[i])===player)steps.push(...movesFor(i,false));return steps;}
+  function legalFor(i){if(forced>=0)return i===forced?movesFor(i,true):[];return allMoves().filter(m=>m.from===i)}
+  function save(){history.push({board:board.slice(),turn,forced,finished,moveLog:moveLog.slice()});if(history.length>120)history.shift()}
+  function checkEnd(){if(!board.some(p=>side(p)==='r')||!allMoves('r').length){finished=true;return 'Black wins!'}if(!board.some(p=>side(p)==='b')||!allMoves('b').length){finished=true;return 'Red wins!'}return ''}
+  function apply(m){const p=board[m.from];board[m.to]=p;board[m.from]=null;if(m.capture>=0)board[m.capture]=null;const row=Math.floor(m.to/8),crowned=(p==='r'&&row===0)||(p==='b'&&row===7);if(crowned)board[m.to]=p.toUpperCase();moveLog.push((p===p.toUpperCase()?'K':'')+(Math.floor(m.from/8)+1)+','+(m.from%8+1)+' → '+(row+1)+','+(m.to%8+1)+(m.capture>=0?' ×':'')+(crowned?' ♛':''));selected=-1;if(m.capture>=0&&!crowned&&movesFor(m.to,true).length){forced=m.to;selected=m.to;return;}forced=-1;turn=turn==='r'?'b':'r';const result=checkEnd();if(result)finished=true;}
+  function status(){const e=$('checkersStatus');if(!e)return;const red=board.filter(p=>side(p)==='r').length,black=board.filter(p=>side(p)==='b').length;e.innerHTML='<span class="checker-turn-dot '+(turn==='r'?'red':'black')+'"></span><strong>'+(finished?(turn==='r'?'Black wins!':'Red wins!'):(forced>=0?'Continue your jump — another capture is available':names[turn]+' to move'))+'</strong><span class="checker-counts"><span>🔴 '+red+'</span><span>⚫ '+black+'</span></span>';}
+  function draw(){const el=$('checkersBoard');if(!el)return;const hints=selected>=0?legalFor(selected).map(m=>m.to):[];el.innerHTML=Array.from({length:64},(_,i)=>{const r=Math.floor(i/8),c=i%8,p=board[i],dark=(r+c)%2===1,piece=p?'<span class="checker-piece '+(side(p)==='r'?'red-piece':'black-piece')+(p===p.toUpperCase()?' king':'')+'">'+(p===p.toUpperCase()?'<span>♛</span>':'')+'</span>':'';return '<button type="button" class="checker-square '+(dark?'dark':'light')+(selected===i?' chosen':'')+(hints.includes(i)?' legal':'')+(forced===i?' forced':'')+'" data-checker-square="'+i+'" aria-label="Row '+(r+1)+', column '+(c+1)+(p?', '+names[side(p)]+' piece':'')+'">'+piece+(hints.includes(i)?'<i class="checker-dot"></i>':'')+(c===0?'<small class="checker-coordinate">'+(8-r)+'</small>':'')+(r===7?'<small class="checker-file">'+String.fromCharCode(97+c)+'</small>':'')+'</button>'}).join('');el.querySelectorAll('[data-checker-square]').forEach(btn=>btn.onclick=()=>tap(Number(btn.dataset.checkerSquare)));status();const log=$('checkersLog');if(log)log.innerHTML=moveLog.length?moveLog.slice(-8).map((m,i)=>'<div class="checker-log-row"><span>'+(Math.max(1,moveLog.length-7)+i)+'.</span>'+m+'</div>').join(''):'<p class="muted">Moves will appear here.</p>';$('checkersUndo').disabled=!history.length||busy;}
+  function tap(i){if(finished||busy||(mode==='cpu'&&turn==='b'))return;if(selected>=0){const m=legalFor(selected).find(x=>x.to===i);if(m){save();apply(m);draw();if(!finished&&mode==='cpu'&&turn==='b')cpuTurn();return;}}if(forced>=0){selected=forced;draw();return;}if(side(board[i])===turn){selected=i;draw();return;}selected=-1;draw();}
+  function cpuTurn(){if(finished||turn!=='b')return;busy=true;draw();const play=()=>{if(finished||turn!=='b'){busy=false;draw();return;}const moves=forced>=0?movesFor(forced,true):allMoves('b');if(!moves.length){finished=true;busy=false;draw();return;}moves.sort((a,b)=>((b.capture>=0?100:0)+(Math.floor(b.to/8)===7?20:0)+Math.random()*4)-((a.capture>=0?100:0)+(Math.floor(a.to/8)===7?20:0)+Math.random()*4));save();apply(moves[0]);draw();if(!finished&&turn==='b')setTimeout(play,320);else{busy=false;draw();}};setTimeout(play,450);}
+  function undo(){if(busy||!history.length)return;const n=mode==='cpu'?Math.min(2,history.length):1;for(let i=0;i<n;i++){const s=history.pop();board=s.board;turn=s.turn;forced=s.forced;finished=s.finished;moveLog=s.moveLog;}selected=-1;draw();}
+  function renderApp(){open('🔴 Checkers','<div class="checkers-app"><div class="checkers-topbar"><div><div class="checkers-kicker">CLASSIC BOARD GAME</div><h2>Checkers</h2><p>Plan your jumps. Crown your pieces. Own the board.</p></div><label class="checkers-mode">Game mode <select id="checkersMode"><option value="cpu">Play vs computer</option><option value="two">Two players</option></select></label></div><div class="checkers-layout"><div class="checkers-board-wrap"><div class="checkers-player"><span class="checker-avatar red-avatar">R</span><div><b>Red</b><small id="redPlayerLabel">You</small></div><span class="checker-player-tag">YOU</span></div><div id="checkersStatus" class="checkers-status"></div><div id="checkersBoard" class="checkers-board" role="group" aria-label="Checkers board"></div><div class="checkers-player black-player"><span class="checker-avatar black-avatar">B</span><div><b>Black</b><small id="blackPlayerLabel">Computer</small></div><span class="checker-player-tag">OPPONENT</span></div></div><aside class="checkers-sidebar"><div class="checkers-side-title">Game controls</div><button class="primary" id="checkersNew">＋ New game</button><button class="secondary" id="checkersUndo">↶ Undo move</button><div class="checkers-side-title">Move history</div><div id="checkersLog" class="checkers-log"></div><div class="checkers-rules"><b>How to play</b><ul><li>Move diagonally on dark squares.</li><li>Jump over an opponent to capture.</li><li>Captures are compulsory.</li><li>Reach the far side to become a king.</li><li>Chain jumps when another capture is available.</li></ul></div></aside></div></div>');$('checkersMode').value=mode;$('redPlayerLabel').textContent='You';$('blackPlayerLabel').textContent=mode==='cpu'?'Computer':'Player 2';$('checkersMode').onchange=()=>{mode=$('checkersMode').value;fresh();renderApp();};$('checkersNew').onclick=()=>{fresh();draw();};$('checkersUndo').onclick=undo;draw();}
+  fresh();renderApp();
  }
 
  async function officialChess(){
@@ -897,7 +865,7 @@ showAccount('signup');
   document.head.appendChild(script);
  }
 
- document.querySelectorAll('[data-classic]').forEach(b=>b.addEventListener('click',()=>({connect,ttt:startTTT,memory,reaction,number,chess:()=>officialChess(),checkers:()=>boardGame('checkers')}[b.dataset.classic])()));
+ document.querySelectorAll('[data-classic]').forEach(b=>b.addEventListener('click',()=>({connect,ttt:startTTT,memory,reaction,number,chess:()=>officialChess(),checkers:checkersGame}[b.dataset.classic])()));
 })();
 </script>
 </body></html>
