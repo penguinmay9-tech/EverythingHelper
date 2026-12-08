@@ -115,6 +115,28 @@ body.dark .chess-avatar,body.dark .chess-rating{background:#304b43;color:#e5f1e8
 body.dark .chess-status{color:#e5f1e8}
 @media(max-width:720px){.chess-layout{grid-template-columns:1fr}.chess-play{padding:8px}.chess-actions{width:100%}.chess-actions label{flex:1}.chess-actions select{flex:1;min-width:0}.chess-side{min-height:230px}.chess-moves{max-height:220px}}
 
+
+/* Keep the chess frame and board inside the available screen width */
+.chess-pro{width:100%;max-width:1100px;margin-left:auto;margin-right:auto;min-width:0;overflow:hidden}
+.chess-pro .chess-layout{width:100%;grid-template-columns:minmax(0, min(1fr, 650px)) minmax(190px, 280px);gap:14px;min-width:0}
+.chess-pro .chess-play,.chess-pro .chess-side{min-width:0;max-width:100%}
+.chess-pro .chess-board{width:100%;max-width: min(100%, 650px);margin-left:auto;margin-right:auto;aspect-ratio:1;box-sizing:border-box}
+.chess-pro .chess-square{min-width:0;min-height:0}
+@media(max-width:850px){
+ .chess-pro .chess-layout{grid-template-columns:minmax(0,1fr);max-width: min(100%, 650px);margin:0 auto}
+ .chess-pro .chess-play{width:100%;padding:clamp(5px,2vw,12px)}
+ .chess-pro .chess-board{width:100%;max-width: min(100%, calc(100vw - 54px))}
+ .chess-pro .chess-side{width:100%}
+}
+@media(max-width:420px){
+ .chess-pro .chess-toolbar{gap:10px}
+ .chess-pro .chess-actions{min-width:0}
+ .chess-pro .chess-actions label{min-width:0}
+ .chess-pro .chess-actions select{max-width:100%}
+ .chess-pro .chess-play{padding:4px}
+ .chess-pro .chess-board{max-width:calc(100vw - 42px)}
+}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
