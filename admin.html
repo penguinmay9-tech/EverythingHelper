@@ -60,6 +60,12 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <div class="grid"><button class="secondary" id="loadSiteButton">Load saved website settings</button><button id="saveSiteButton">Publish website changes</button></div>
 <div id="siteStatus" class="status hidden" role="status"></div>
 </div>
+<div class="card" style="border-color:#f3c5c5">
+<h2>Restore EverythingHelper to normal</h2>
+<p>This removes custom website styling and custom daily Wordle/Mathle answers for all dates. It keeps accounts and saved player progress.</p>
+<button id="resetEverythingButton" style="background:#b91c1c">Reset Everything to Normal</button>
+<div id="resetStatus" class="status hidden" role="status"></div>
+</div>
 <div id="adminStatus" class="status hidden" role="status"></div>
 <p class="small">Saving a new answer resets attempts for that puzzle date.</p>
 </div>
@@ -139,6 +145,17 @@ $("saveMathButton").addEventListener("click",async()=>{
  const button=$("saveMathButton");button.disabled=true;
  try{const result=await request("/api/admin/mathle",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,answer:$("mathAnswer").value})});showStatus("adminStatus","Mathle saved for "+result.date+".")}
  catch(e){showStatus("adminStatus",e.message,true)}finally{button.disabled=false}
+});
+$("resetEverythingButton").addEventListener("click",async()=>{
+ if(!confirm("Reset EverythingHelper to its normal defaults? This removes custom website settings and custom daily puzzle answers for all dates. Accounts and saved player progress will be kept."))return;
+ const button=$("resetEverythingButton");button.disabled=true;
+ try{
+  await request("/api/admin/reset-everything",{method:"POST",body:"{}"});
+  await loadDate();
+  await loadSiteSettings();
+  showStatus("resetStatus","EverythingHelper has been restored to its normal defaults. Accounts and saved player progress were kept.");
+ }catch(e){showStatus("resetStatus",e.message,true)}
+ finally{button.disabled=false}
 });
 $("logoutButton").addEventListener("click",()=>{token="";$("adminArea").classList.add("hidden");$("loginCard").classList.remove("hidden");$("password").value="";$("adminStatus").classList.add("hidden")});
 </script>
