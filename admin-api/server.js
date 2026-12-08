@@ -210,5 +210,22 @@ app.post("/api/admin/mathle",auth,async(req,res)=>{
   }catch(e){try{await client.query("ROLLBACK");}catch{}console.error("Admin Mathle save:",e.message);res.status(503).json({error:"Could not save the Mathle puzzle."});}
   finally{client.release();}
 });
+app.post("/api/admin/reset-everything",auth,async(req,res)=>{
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    // Remove owner customisations and puzzle overrides, but preserve player attempts/accounts.
+    await client.query("DELETE FROM site_settings");
+    await client.query("DELETE FROM daily_puzzles");
+    await client.query("DELETE FROM daily_config");
+    await client.query("COMMIT");
+    res.setHeader("Cache-Control","no-store");
+    res.json({reset:true,preserved:"accounts and daily progress"});
+  }catch(e){
+    try{await client.query("ROLLBACK");}catch{}
+    console.error("Reset EverythingHelper:",e.message);
+    res.status(503).json({error:"Could not reset EverythingHelper. Nothing was changed."});
+  }finally{client.release();}
+});
 app.use((err,req,res,next)=>{console.error("Request error:",err.message);res.status(400).json({error:"Invalid request."});});
 initializeDatabase().then(()=>app.listen(PORT,"0.0.0.0",()=>console.log("EverythingHelper daily puzzle API is running."))).catch(err=>{console.error("Database setup failed:",err.message);process.exit(1);});
