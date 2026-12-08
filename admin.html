@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EverythingHelper Admin</title>
+<style>
+:root{color-scheme:light;--ink:#18243a;--muted:#64748b;--line:#dce4ef;--blue:#2563eb;--bg:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(760px,calc(100% - 28px));margin:42px auto}
+header{margin-bottom:22px}h1{font-size:30px;line-height:1.15;margin:0 0 7px}h2{font-size:20px;margin:0 0 14px}p{color:var(--muted);margin:5px 0 0}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #18345a0b}
+label{display:block;font-weight:650;margin:12px 0 6px}input,select{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:white;color:var(--ink)}
+button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 16px;font:650 15px system-ui;cursor:pointer;margin-top:14px}button.secondary{background:#e8eef8;color:#23324c}button:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hidden{display:none!important}.status{padding:11px 13px;border-radius:10px;background:#eff6ff;color:#1e40af;margin-top:14px;white-space:pre-wrap}.status.error{background:#fff1f2;color:#9f1239}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.small{font-size:13px;color:var(--muted)}a{color:var(--blue)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}main{margin:24px auto}.card{padding:17px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="topline"><div><h1>EverythingHelper Admin</h1><p>Manage the daily Wordle and Mathle puzzles.</p></div><a href="./">Open website</a></div></header>
+<section class="card" id="loginCard">
+<h2>Owner sign in</h2>
+<p>Use the admin password you configured in Render.</p>
+<label for="password">Admin password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Enter your admin password">
+<button id="loginButton">Sign in</button>
+<div id="loginStatus" class="status hidden" role="status"></div>
+</section>
+<section id="adminArea" class="hidden">
+<div class="card">
+<div class="topline"><div><h2>Daily puzzle settings</h2><p>Choose a date, then load or update its answers.</p></div><button class="secondary" id="logoutButton">Sign out</button></div>
+<label for="puzzleDate">Puzzle date</label><input id="puzzleDate" type="date">
+<button id="loadButton" class="secondary">Load date</button>
+<div class="grid">
+<div>
+<h2 style="margin-top:22px">Wordle</h2>
+<label for="wordLength">Word length</label>
+<select id="wordLength"><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+<label for="wordAnswer">Answer</label><input id="wordAnswer" autocomplete="off" autocapitalize="none" placeholder="e.g. apple">
+<button id="saveWordButton">Save Wordle</button>
+</div>
+<div>
+<h2 style="margin-top:22px">Mathle</h2>
+<label for="mathAnswer">Correct equation</label><input id="mathAnswer" autocomplete="off" placeholder="e.g. 3+2=5">
+<button id="saveMathButton">Save Mathle</button>
+</div>
+</div>
+<div id="adminStatus" class="status hidden" role="status"></div>
+<p class="small">Saving a new answer resets attempts for that puzzle date.</p>
+</div>
+</section>
+</main>
+<script>
+const API = "https://everythinghelper-admin-api.onrender.com";
+const $ = id => document.getElementById(id);
+let token = "";
+function londonToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function showStatus(id,message,error=false){const el=$(id);el.textContent=message;el.classList.remove("hidden","error");if(error)el.classList.add("error")}
+async function request(path,options={}) {
+ const headers={"Content-Type":"application/json",...(options.headers||{})};
+ if(token)headers.Authorization="Bearer "+token;
+ const response=await fetch(API+path,{...options,headers});
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+").");
+ return data;
+}
+$("puzzleDate").value=londonToday();
+$("loginButton").addEventListener("click",async()=>{
+ const button=$("loginButton");button.disabled=true;$("loginStatus").classList.add("hidden");
+ try{
+  const result=await request("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("password").value})});
+  token=result.token;$("password").value="";$("loginCard").classList.add("hidden");$("adminArea").classList.remove("hidden");
+  await loadDate();
+ }catch(error){showStatus("loginStatus",error.message,true)}
+ finally{button.disabled=false}
+});
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginButton").click()});
+async function loadDate(){
+ const date=$("puzzleDate").value;if(!date)throw new Error("Choose a date first.");
+ const data=await request("/api/admin/puzzles?date="+encodeURIComponent(date));
+ $("wordLength").value=String(data.wordLength);$("wordAnswer").value=data.word;$("mathAnswer").value=data.math;
+ showStatus("adminStatus","Loaded puzzles for "+date+".");
+}
+$("loadButton").addEventListener("click",async()=>{try{await loadDate()}catch(e){showStatus("adminStatus",e.message,true)}});
+$("saveWordButton").addEventListener("click",async()=>{
+ const button=$("saveWordButton");button.disabled=true;
+ try{const result=await request("/api/admin/wordle",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,wordLength:Number($("wordLength").value),answer:$("wordAnswer").value})});showStatus("adminStatus","Wordle saved for "+result.date+".")}
+ catch(e){showStatus("adminStatus",e.message,true)}finally{button.disabled=false}
+});
+$("saveMathButton").addEventListener("click",async()=>{
+ const button=$("saveMathButton");button.disabled=true;
+ try{const result=await request("/api/admin/mathle",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,answer:$("mathAnswer").value})});showStatus("adminStatus","Mathle saved for "+result.date+".")}
+ catch(e){showStatus("adminStatus",e.message,true)}finally{button.disabled=false}
+});
+$("logoutButton").addEventListener("click",()=>{token="";$("adminArea").classList.add("hidden");$("loginCard").classList.remove("hidden");$("password").value="";$("adminStatus").classList.add("hidden")});
+</script>
+</body>
+</html>
