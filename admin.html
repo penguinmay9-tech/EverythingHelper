@@ -29,7 +29,7 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 </section>
 <section id="adminArea" class="hidden">
 <div class="card">
-<div class="topline"><div><h2>Games & daily puzzle settings</h2><p>Choose a date to manage Wordle and Mathle. ColorDle and Daily Ten generate their daily challenges automatically.</p></div><button class="secondary" id="logoutButton">Sign out</button></div>
+<div class="topline"><div><h2>Games & daily puzzle settings</h2><p>Choose a date to manage the answers for all four daily games.</p></div><button class="secondary" id="logoutButton">Sign out</button></div>
 <label for="puzzleDate">Puzzle date</label><input id="puzzleDate" type="date">
 <button id="loadButton" class="secondary">Load date</button>
 <div class="grid">
@@ -44,6 +44,14 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <h2 style="margin-top:22px">Mathle</h2>
 <label for="mathAnswer">Correct equation</label><input id="mathAnswer" autocomplete="off" placeholder="e.g. 3+2=5">
 <button id="saveMathButton">Save Mathle</button>
+</div>
+<div>
+<h2 style="margin-top:22px">Colordle</h2>
+<label for="colorAnswer">Mystery colour</label><select id="colorAnswer"><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option><option value="purple">Purple</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="pink">Pink</option><option value="teal">Teal</option></select>
+<h2 style="margin-top:22px">Daily Ten</h2>
+<label for="dailyTenKey">Answer key (10 letters: A, B or C)</label><input id="dailyTenKey" maxlength="10" autocomplete="off" placeholder="e.g. BACCBACABC">
+<p class="small">Set the correct option for each of the ten questions, in the order they appear.</p>
+<button id="saveExtrasButton">Save Colordle & Daily Ten</button>
 </div>
 </div>
 <div class="card">
@@ -75,7 +83,7 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 
 <div class="card" style="border:2px solid #ef4444;background:#fffafa">
 <h2>Restore EverythingHelper to normal</h2>
-<p>Reset custom website styling and custom daily Wordle/Mathle answers. Your accounts and saved player progress will be kept.</p>
+<p>Reset custom website styling and custom daily game answers. Your accounts and saved player progress will be kept.</p>
 <button id="resetEverythingButton" style="background:#b91c1c;width:100%">Reset Everything to Normal</button>
 <div id="resetStatus" class="status hidden" role="status"></div>
 </div>
@@ -110,6 +118,7 @@ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginButton")
 async function loadDate(){
  const date=$("puzzleDate").value;if(!date)throw new Error("Choose a date first.");
  const data=await request("/api/admin/puzzles?date="+encodeURIComponent(date));
+ $("colorAnswer").value=data.color||"red";$("dailyTenKey").value=data.dailyTenKey||"";
  $("wordLength").value=String(data.wordLength);$("wordAnswer").value=data.word;$("mathAnswer").value=data.math;
  showStatus("adminStatus","Loaded puzzles for "+date+".");
 }
@@ -154,6 +163,11 @@ $("saveSiteButton").addEventListener("click",async()=>{
 $("saveWordButton").addEventListener("click",async()=>{
  const button=$("saveWordButton");button.disabled=true;
  try{const result=await request("/api/admin/wordle",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,wordLength:Number($("wordLength").value),answer:$("wordAnswer").value})});showStatus("adminStatus","Wordle saved for "+result.date+".")}
+ catch(e){showStatus("adminStatus",e.message,true)}finally{button.disabled=false}
+});
+$("saveExtrasButton").addEventListener("click",async()=>{
+ const button=$("saveExtrasButton");button.disabled=true;
+ try{const result=await request("/api/admin/extra-games",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,color:$("colorAnswer").value,dailyTenKey:$("dailyTenKey").value})});showStatus("adminStatus","Colordle and Daily Ten answers saved for "+result.date+".")}
  catch(e){showStatus("adminStatus",e.message,true)}finally{button.disabled=false}
 });
 $("saveMathButton").addEventListener("click",async()=>{
