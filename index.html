@@ -70,9 +70,9 @@ body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
 <div class="gamecard"><h3>🟩 Wordle</h3><p>Daily Wordle uses the length set by the owner. Choose 4–12 letters below for unlimited practice.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
 <div class="gamecard"><h3>➗ Mathle</h3><p>Guess the hidden five-character arithmetic equation in five tries. Use digits, +, − and =.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited Mathle</button></div></div>
 </div><div class="gamegrid extra-games">
-<div class="gamecard"><h3>✊ Rock Paper Scissors</h3><p>Play against the computer. First to five wins!</p><div class="gameModes"><button class="mode" data-rps="rock">✊ Rock</button><button class="mode" data-rps="paper">✋ Paper</button><button class="mode" data-rps="scissors">✌️ Scissors</button></div><p class="status" id="rpsStatus" aria-live="polite">Choose your move to start.</p><p class="pill" id="rpsScore">You 0 — 0 Computer</p><button class="secondary" id="rpsReset">Reset score</button></div>
-<div class="gamecard"><h3>🔢 Number Guess</h3><p>Guess the secret number from 1 to 100. You get seven guesses.</p><div class="row"><input class="field" id="numberGuess" type="number" min="1" max="100" placeholder="Enter a number" style="max-width:180px"><button class="primary" id="numberSubmit">Guess</button><button class="secondary" id="numberReset">New number</button></div><p class="status" id="numberStatus" aria-live="polite">You have 7 guesses. Good luck!</p><p class="pill" id="numberCount">Guesses left: 7</p></div>
-<div class="gamecard"><h3>🧠 Memory Match</h3><p>Find all matching pairs. Try to remember where each symbol is hiding.</p><div class="memory-grid" id="memoryGrid"></div><p class="status" id="memoryStatus" aria-live="polite">Find the matching pairs!</p><button class="secondary" id="memoryReset">Shuffle cards</button></div>
+<div class="gamecard"><h3>✊ Maths Rock Paper Scissors</h3><p>Solve a quick mental-maths question before each round. First to five wins!</p><p class="pill" id="rpsQuestion">Loading a maths question…</p><div class="row"><input class="field" id="rpsAnswer" type="number" placeholder="Your answer" style="max-width:150px"><button class="secondary" id="rpsCheck">Check answer</button></div><div class="gameModes"><button class="mode" data-rps="rock">✊ Rock</button><button class="mode" data-rps="paper">✋ Paper</button><button class="mode" data-rps="scissors">✌️ Scissors</button></div><p class="status" id="rpsStatus" aria-live="polite">Answer the question to unlock your move.</p><p class="pill" id="rpsScore">You 0 — 0 Computer</p><button class="secondary" id="rpsReset">Reset score</button></div>
+<div class="gamecard"><h3>🔢 Number Detective</h3><p>Use higher/lower clues and a halfway strategy to find the hidden number from 1 to 100.</p><p class="pill" id="numberTip">Learning tip: guessing near the middle helps you narrow the range quickly.</p><div class="row"><input class="field" id="numberGuess" type="number" min="1" max="100" placeholder="Enter a number" style="max-width:180px"><button class="primary" id="numberSubmit">Guess</button><button class="secondary" id="numberReset">New number</button></div><p class="status" id="numberStatus" aria-live="polite">You have 7 guesses. Good luck!</p><p class="pill" id="numberCount">Guesses left: 7</p></div>
+<div class="gamecard"><h3>🧠 Learning Match</h3><p>Match each maths question to its answer. Read the feedback to practise multiplication, fractions and percentages.</p><div class="memory-grid" id="memoryGrid"></div><p class="status" id="memoryStatus" aria-live="polite">Find the matching pairs!</p><button class="secondary" id="memoryReset">Shuffle cards</button></div>
 </div><div class="gamepanel panel hidden" id="gamePanel"></div>
 </section>
 <footer class="foot">EverythingHelper · Progress saved in this browser.</footer>
@@ -462,20 +462,23 @@ restoreSavedGame();
 
 // Extra games.
 (function(){
- let rpsYou=0,rpsCpu=0,secret=1+Math.floor(Math.random()*100),guesses=7,finished=false;
+ let rpsYou=0,rpsCpu=0,rpsUnlocked=false,rpsQuestion={a:6,b:7,answer:42};
  const $id=id=>document.getElementById(id),rpsStatus=$id('rpsStatus'),rpsScore=$id('rpsScore');
+ function nextRpsQuestion(){const a=2+Math.floor(Math.random()*12),b=2+Math.floor(Math.random()*12);rpsQuestion={a,b,answer:a*b};rpsUnlocked=false;$id('rpsQuestion').textContent='Quick challenge: '+a+' × '+b+' = ?';$id('rpsAnswer').value='';document.querySelectorAll('[data-rps]').forEach(b=>b.disabled=true);}
  function updateRps(){rpsScore.textContent='You '+rpsYou+' — '+rpsCpu+' Computer';}
+ $id('rpsCheck').addEventListener('click',()=>{if(Number($id('rpsAnswer').value)===rpsQuestion.answer){rpsUnlocked=true;rpsStatus.textContent='Correct! '+rpsQuestion.a+' groups of '+rpsQuestion.b+' make '+rpsQuestion.answer+'. Choose your move.';document.querySelectorAll('[data-rps]').forEach(b=>b.disabled=false);}else{rpsStatus.textContent='Not quite. Try breaking '+rpsQuestion.a+' × '+rpsQuestion.b+' into smaller groups.';}});
  document.querySelectorAll('[data-rps]').forEach(button=>button.addEventListener('click',()=>{
+  if(!rpsUnlocked)return;
   const you=button.dataset.rps,choices=['rock','paper','scissors'],cpu=choices[Math.floor(Math.random()*3)];
   const win=you!==cpu&&((you==='rock'&&cpu==='scissors')||(you==='paper'&&cpu==='rock')||(you==='scissors'&&cpu==='paper'));
   if(win)rpsYou++;else if(you!==cpu)rpsCpu++;
   rpsStatus.textContent='You chose '+you+'. Computer chose '+cpu+'. '+(you===cpu?'Draw!':win?'You win this round!':'Computer wins this round!')+(rpsYou>=5?' You won the match!':rpsCpu>=5?' Computer won the match!':'');
-  if(rpsYou>=5||rpsCpu>=5){rpsYou=0;rpsCpu=0;}
-  updateRps();
+  if(rpsYou>=5||rpsCpu>=5){rpsStatus.textContent+=' Score reset for another match.';rpsYou=0;rpsCpu=0;}
+  updateRps();nextRpsQuestion();
  }));
- $id('rpsReset').addEventListener('click',()=>{rpsYou=0;rpsCpu=0;rpsStatus.textContent='Score reset. Choose your move!';updateRps()});
+ $id('rpsReset').addEventListener('click',()=>{rpsYou=0;rpsCpu=0;rpsStatus.textContent='Score reset. Answer the maths question to play!';updateRps();nextRpsQuestion()});
  function updateNumber(){$id('numberCount').textContent='Guesses left: '+guesses;}
- function resetNumber(){secret=1+Math.floor(Math.random()*100);guesses=7;finished=false;$id('numberGuess').value='';$id('numberStatus').textContent='New number picked! You have 7 guesses.';updateNumber();}
+ function resetNumber(){secret=1+Math.floor(Math.random()*100);guesses=7;finished=false;$id('numberGuess').value='';$id('numberStatus').textContent='New number picked! You have 7 guesses.';$id('numberTip').textContent='Learning tip: keep a lower and upper limit, then try the number halfway between them.';updateNumber();}
  function submitNumber(){
   if(finished)return;
   const input=$id('numberGuess'),n=Number(input.value);
@@ -483,34 +486,36 @@ restoreSavedGame();
   guesses--;
   if(n===secret){$id('numberStatus').textContent='🎉 Correct! You found the number in '+(8-guesses)+' guesses.';finished=true;}
   else if(guesses===0){$id('numberStatus').textContent='Game over! The number was '+secret+'.';finished=true;}
-  else $id('numberStatus').textContent=n<secret?'Too low! Try a higher number.':'Too high! Try a lower number.';
+  else $id('numberStatus').textContent=n<secret?'Too low! The answer is higher. Raise your lower limit to '+(n+1)+'.':'Too high! The answer is lower. Lower your upper limit to '+(n-1)+'.';$id('numberTip').textContent='Strategy: your next guess near the middle of the remaining range can eliminate about half the possibilities.';
   updateNumber();input.value='';input.focus();
  }
  $id('numberSubmit').addEventListener('click',submitNumber);
  $id('numberGuess').addEventListener('keydown',e=>{if(e.key==='Enter')submitNumber()});
  $id('numberReset').addEventListener('click',resetNumber);
- const symbols=['🍎','🚀','🐱','⚽','🌟','🎈','🍕','🎮'];let cards=[],open=[],matched=0,locked=false;
+ const pairs=[['6 × 7','42'],['1/2','50%'],['9 × 8','72'],['1/4','25%'],['3 × 5','15'],['3/4','75%'],['12 × 4','48'],['10% of 80','8']];
+ let cards=[],open=[],matched=0,locked=false;
  function shuffleMemory(){
-  cards=[...symbols,...symbols].sort(()=>Math.random()-.5);open=[];matched=0;locked=false;
+  cards=pairs.flatMap((pair,p)=>[{text:pair[0],pair:p},{text:pair[1],pair:p}]).sort(()=>Math.random()-.5);open=[];matched=0;locked=false;
   const grid=$id('memoryGrid');grid.innerHTML='';
-  cards.forEach((symbol,i)=>{const b=document.createElement('button');b.className='memory-card';b.type='button';b.textContent='?';b.setAttribute('aria-label','Hidden card '+(i+1));b.addEventListener('click',()=>flip(i,b));grid.appendChild(b)});
-  $id('memoryStatus').textContent='Find all 8 matching pairs!';
+  cards.forEach((card,i)=>{const b=document.createElement('button');b.className='memory-card';b.type='button';b.textContent='?';b.setAttribute('aria-label','Hidden learning card '+(i+1));b.addEventListener('click',()=>flip(i,b));grid.appendChild(b)});
+  $id('memoryStatus').textContent='Match each question or fraction to its equivalent answer!';
  }
  function flip(i,b){
   if(locked||open.some(x=>x.i===i)||b.classList.contains('matched'))return;
-  b.textContent=cards[i];b.classList.add('revealed');b.setAttribute('aria-label',cards[i]);open.push({i,b});
+  b.textContent=cards[i].text;b.classList.add('revealed');b.setAttribute('aria-label',cards[i].text);open.push({i,b});
   if(open.length===2){
-   if(cards[open[0].i]===cards[open[1].i]){
+   if(cards[open[0].i].pair===cards[open[1].i].pair){
+    const pair=pairs[cards[open[0].i].pair];
     open.forEach(x=>{x.b.classList.remove('revealed');x.b.classList.add('matched');x.b.disabled=true});
-    matched++;open=[];$id('memoryStatus').textContent=matched===8?'🏆 Brilliant! You found every pair!':'Pairs found: '+matched+' / 8';
+    matched++;open=[];$id('memoryStatus').textContent='✓ '+pair[0]+' = '+pair[1]+'. '+(matched===8?'🏆 Brilliant! You matched every fact!':'Pairs found: '+matched+' / 8');
    }else{
-    locked=true;const pair=open.slice();$id('memoryStatus').textContent='Not a match — try to remember them!';
-    setTimeout(()=>{pair.forEach(x=>{x.b.textContent='?';x.b.classList.remove('revealed');x.b.setAttribute('aria-label','Hidden card')});open=[];locked=false},750);
+    locked=true;const pair=open.slice();$id('memoryStatus').textContent='Not a match. Think about the calculation or equivalent percentage, then try again.';
+    setTimeout(()=>{pair.forEach(x=>{x.b.textContent='?';x.b.classList.remove('revealed');x.b.setAttribute('aria-label','Hidden card')});open=[];locked=false},1100);
    }
   }
  }
  $id('memoryReset').addEventListener('click',shuffleMemory);
- shuffleMemory();updateRps();updateNumber();
+ shuffleMemory();updateRps();updateNumber();nextRpsQuestion();
 })();
 
 // Keep an already-open Daily Wordle in sync when the owner changes its answer.
