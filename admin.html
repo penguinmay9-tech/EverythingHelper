@@ -18,7 +18,7 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 </head>
 <body>
 <main>
-<header><div class="topline"><div><h1>EverythingHelper Admin</h1><p>Manage the daily Wordle and Mathle puzzles.</p></div><a href="./">Open website</a></div></header>
+<header><div class="topline"><div><h1>EverythingHelper Admin</h1><p>Manage games, daily puzzles and your website.</p></div><a href="./">Open website</a></div></header>
 <section class="card" id="loginCard">
 <h2>Owner sign in</h2>
 <p>Use the admin password you configured in Render.</p>
@@ -29,7 +29,7 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 </section>
 <section id="adminArea" class="hidden">
 <div class="card">
-<div class="topline"><div><h2>Daily puzzle settings</h2><p>Choose a date, then load or update its answers.</p></div><button class="secondary" id="logoutButton">Sign out</button></div>
+<div class="topline"><div><h2>Games & daily puzzle settings</h2><p>Choose a date to manage Wordle and Mathle. ColorDle and Daily Ten generate their daily challenges automatically.</p></div><button class="secondary" id="logoutButton">Sign out</button></div>
 <label for="puzzleDate">Puzzle date</label><input id="puzzleDate" type="date">
 <button id="loadButton" class="secondary">Load date</button>
 <div class="grid">
@@ -48,7 +48,7 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 </div>
 <div class="card">
 <h2>Website editor</h2>
-<p>Edit the public website. Published settings are saved online for every visitor.</p>
+<p>Edit the public website, including whether the Games section is visible. Published settings are saved online for every visitor.</p>
 <label for="siteTitle">Website name</label><input id="siteTitle" maxlength="50" placeholder="EverythingHelper">
 <label for="heroTitle">Main heading</label><input id="heroTitle" maxlength="100" placeholder="Everything you need, in one handy place.">
 <label for="heroDescription">Main description</label><input id="heroDescription" maxlength="180" placeholder="A short description of your website">
@@ -56,7 +56,7 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <div><label for="accentColor">Accent colour</label><input id="accentColor" type="color" value="#2563eb"></div>
 <div><label for="backgroundColor">Page background</label><input id="backgroundColor" type="color" value="#f5f8fd"></div>
 </div>
-<label><input id="showGames" type="checkbox" checked style="width:auto;margin-right:8px">Show Games section on the website</label>
+<label><input id="showGames" type="checkbox" checked style="width:auto;margin-right:8px">Show Games section (Wordle, Mathle, ColorDle and Daily Ten)</label>
 <div class="grid"><button class="secondary" id="loadSiteButton">Load saved website settings</button><button id="saveSiteButton">Publish website changes</button></div>
 <div id="siteStatus" class="status hidden" role="status"></div>
 </div>
