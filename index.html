@@ -420,5 +420,31 @@ async function submitGuess(){
 function saveStats(won){let s=read('stats_'+game.mode,{played:0,wins:0,streak:0});s.played++;if(won){s.wins++;s.streak++}else s.streak=0;save('stats_'+game.mode,s)}
 window.addEventListener('keydown',e=>{if(e.target&&e.target.closest('input,textarea,select,[contenteditable="true"]'))return;if(!game||game.done||$('gamePanel').classList.contains('hidden')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'){e.preventDefault();submitGuess()}else if(e.key==='Backspace'){e.preventDefault();typeKey('BACKSPACE')}else if(game.type==='word'&&/^[a-zA-Z]$/.test(e.key)){e.preventDefault();typeKey(e.key.toLowerCase())}else if(game.type==='math'&&/^[0-9+=-]$/.test(e.key)){e.preventDefault();typeKey(e.key)}});
 restoreSavedGame();
+
+// Keep an already-open Daily Wordle in sync when the owner changes its answer.
+// Saving a new answer clears the server attempts; this refresh also clears old tile/key colours.
+setInterval(async()=>{
+ const current=game;
+ if(!current||!current.dailyServer||current.busy||$('gamePanel').classList.contains('hidden'))return;
+ try{
+  const state=await dailyRequest('/api/daily/state?type='+current.type+'&playerId='+encodeURIComponent(current.playerId));
+  if(game!==current||current.busy)return;
+  const rows=(state.guesses||[]).map(g=>({word:g.word,colors:g.colors}));
+  if(JSON.stringify(rows)!==JSON.stringify(current.rows)){
+   current.rows=rows;
+   current.keys={};
+   rows.forEach(row=>row.colors.forEach((color,i)=>{
+    const key=row.word[i],old=current.keys[key];
+    if(color==='correct'||(color==='present'&&old!=='correct')||!old)current.keys[key]=color;
+   }));
+   current.current='';
+   current.done=!!state.completed;
+   current.target=state.answer||null;
+   current.message=rows.length===0?'The owner changed the answer. A fresh puzzle is ready!':'Daily progress refreshed.';
+   renderGame();
+  }
+ }catch{}
+},4000);
+
 showAccount('signup');
 </script></body></html>
