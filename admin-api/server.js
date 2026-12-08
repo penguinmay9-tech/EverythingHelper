@@ -4,6 +4,8 @@ const { Pool } = require("pg");
 const crypto = require("crypto");
 
 const app = express();
+// Trust the single Render proxy so login throttling uses the actual client IP.
+app.set("trust proxy", 1);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5 });
 const PORT = Number(process.env.PORT || 10000);
 const ADMIN_PASSWORD_CONFIGURED = Boolean(process.env.ADMIN_PASSWORD);
@@ -171,7 +173,7 @@ app.post("/api/daily/guess",async(req,res)=>{
 
 app.post("/api/admin/login",async(req,res)=>{
   if(!ADMIN_PASSWORD_CONFIGURED)return res.status(503).json({error:"Admin access has not been configured."});
-  const ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim(),now=Date.now();
+  const ip=String(req.ip||req.socket.remoteAddress||"unknown"),now=Date.now();
   const recent=(loginAttempts.get(ip)||[]).filter(t=>now-t<60*1000);
   if(recent.length>=8)return res.status(429).json({error:"Please wait a minute before trying again."});
   const supplied=Buffer.from(String(req.body.password||""));
