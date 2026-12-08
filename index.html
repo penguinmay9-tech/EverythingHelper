@@ -137,6 +137,35 @@ body.dark .chess-status{color:#e5f1e8}
  .chess-pro .chess-board{max-width:calc(100vw - 42px)}
 }
 
+
+/* 2026 refresh: clearer hierarchy, richer game cards and consistent interactions */
+:root{--blue:#2563eb;--bg:#f4f7fc;--line:#e3eaf4}
+body{background:radial-gradient(ellipse at 8% 0%,#e6efff 0,transparent 32%),linear-gradient(180deg,#f8faff 0%,#f2f6fc 100%);font-size:15.5px}
+.top{box-shadow:0 5px 24px #17345d0a}.topin{max-width:1180px;min-height:68px}
+.brand{letter-spacing:-.65px;font-size:23px}main{max-width:1180px;padding-top:18px}
+.hero{position:relative;overflow:hidden;padding:clamp(28px,5vw,52px);border:1px solid #d8e5ff;border-radius:25px;background:radial-gradient(circle at 88% 18%,#d8e7ff 0,transparent 28%),linear-gradient(120deg,#e9f1ff,#fff 78%);box-shadow:0 16px 42px #21477a0c}
+.hero:after{content:"✦";position:absolute;right:7%;top:12%;font-size:clamp(65px,10vw,120px);color:#2563eb12;pointer-events:none}
+.hero small{letter-spacing:1.8px}.hero h1{max-width:720px;font-size:clamp(34px,5vw,54px);letter-spacing:-1.8px}.hero p{max-width:620px;font-size:16px}
+.account-banner{border-radius:16px;box-shadow:0 7px 22px #183d7808}.head{margin-top:34px}.head h2{font-size:24px;letter-spacing:-.5px}
+.quickgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.quickcard{min-height:78px;border-radius:16px;padding:15px;box-shadow:0 6px 18px #183d7808}.quickcard span{flex-basis:46px;height:46px;border-radius:14px}
+.gamegrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.gamecard{position:relative;display:flex;flex-direction:column;min-height:178px;padding:19px;border-radius:18px;box-shadow:0 8px 24px #183d7809;transition:transform .18s,border-color .18s,box-shadow .18s}
+.gamecard:hover{transform:translateY(-4px);border-color:#b8cefa;box-shadow:0 15px 32px #183d7817}.gamecard h3{font-size:19px;letter-spacing:-.35px}.gamecard p{font-size:13.5px;line-height:1.55;flex:1}
+.gameModes{margin-top:8px}.mode{border-radius:11px;padding:10px 12px;transition:background .15s,transform .15s}.mode:hover{transform:translateY(-1px);background:#dce9ff}
+.classic-grid{gap:14px}.classic-card{border-radius:17px;padding:18px;box-shadow:0 7px 22px #183d7808;transition:transform .18s,border-color .18s,box-shadow .18s}.classic-card:hover{transform:translateY(-3px);border-color:#b8cefa;box-shadow:0 14px 28px #183d7812}.classic-card h3{font-size:17px}
+.tool{border-radius:16px;min-height:132px;padding:17px;box-shadow:0 6px 20px #183d7808}.tool:hover{transform:translateY(-3px);box-shadow:0 14px 28px #183d7814}.ico{width:42px;height:42px;border-radius:13px}
+.search,.field,textarea,select{border-radius:12px}.panel{border-radius:18px;box-shadow:0 12px 32px #193d740c}
+.primary,.secondary,.btn,.close{border-radius:11px;transition:transform .15s,box-shadow .15s,background .15s}.primary:hover,.secondary:hover,.btn:hover{transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #79a8ff;outline-offset:3px}
+.nav{align-items:center}.foot{padding-top:40px}.admin-toggle{border-radius:14px;padding:13px 18px}.admin-panel{border-radius:19px;box-shadow:0 22px 60px #10234540}
+@media(max-width:980px){.gamegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.topin{align-items:flex-start;gap:10px;flex-direction:column;padding-top:12px;padding-bottom:12px}.nav{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr}.nav button{padding:8px 6px;font-size:13px}.hero{padding:26px 20px;border-radius:19px}.hero h1{font-size:35px}.gamegrid,.classic-grid{grid-template-columns:1fr}.gamecard{min-height:150px}.quickgrid{grid-template-columns:1fr 1fr}.quickcard{min-height:72px}.quickcard small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+body.dark{background:radial-gradient(ellipse at 8% 0%,#1c3152 0,transparent 35%),linear-gradient(180deg,#0b1220,#111b2d)}
+body.dark .hero{background:radial-gradient(circle at 88% 18%,#263f65 0,transparent 28%),linear-gradient(120deg,#1b3153,#172438);border-color:#2d4770}
+body.dark .gamecard,body.dark .classic-card,body.dark .quickcard,body.dark .tool{box-shadow:0 10px 26px #0003}
+body.dark .gamecard:hover,body.dark .classic-card:hover,body.dark .quickcard:hover,body.dark .tool:hover{border-color:#5276a8;box-shadow:0 15px 32px #0005}
+body.dark .mode:hover{background:#2b4a73}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
@@ -190,17 +219,7 @@ body.dark .chess-status{color:#e5f1e8}
 <div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
 <div class="grid" id="toolGrid"></div><div id="toolPanel"></div>
 </section>
-<section id="gamesSection" class="games">
- <div class="head"><div><h2>Daily games</h2><div class="muted">Play today's puzzle or practise as much as you like.</div></div></div>
- <div class="gamegrid">
-  <article class="gamecard"><h3>🟩 Wordle</h3><p>Find the hidden word in six guesses.</p><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited</button></div></article>
-  <article class="gamecard"><h3>➗ Mathle</h3><p>Work out the hidden five-character equation.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited</button></div></article>
-  <article class="gamecard"><h3>🎨 ColorDle</h3><p>Guess the mystery colour from its name and shade.</p><div class="gameModes"><button class="mode" id="colorDaily">Daily ColorDle</button><button class="mode" id="colorUnlimited">Unlimited</button></div></article>
-  <article class="gamecard"><h3>🔟 Daily Ten</h3><p>Ten quick questions covering maths, words and general knowledge.</p><div class="gameModes"><button class="mode" id="dailyTenStart">Play today's ten</button></div></article>
- </div>
- <div id="gamePanel" class="panel gamepanel hidden"></div>
- <div id="extraGamePanel" class="panel gamepanel hidden"></div>
-</section>
+
 
 <footer class="foot">EverythingHelper · Progress saved in this browser.</footer>
 <div class="admin-panel hidden" id="adminPanel"><div class="panelhead"><h3>🔐 Admin panel</h3><button class="close" id="adminClose">✕ Close</button></div><div id="adminContent"></div></div>
