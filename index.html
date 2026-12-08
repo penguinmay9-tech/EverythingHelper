@@ -282,6 +282,32 @@ body.dark .checkers-status{background:#1c3655;border-color:#34577e;color:#e1edff
 @media(max-width:760px){.classic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.checkers-layout{grid-template-columns:1fr}.checkers-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.checkers-side-title:nth-of-type(2),.checkers-log,.checkers-rules{grid-column:1/-1}.checkers-board-wrap{max-width:560px}}
 @media(max-width:480px){.classic-grid{grid-template-columns:1fr}.classic-card{min-height:160px;padding:17px}.checkers-topbar{align-items:flex-start;flex-direction:column}.checkers-mode,.checkers-mode select{width:100%}.checkers-sidebar{grid-template-columns:1fr}.checkers-side-title:nth-of-type(2),.checkers-log,.checkers-rules{grid-column:auto}.checkers-board{border-width:4px}.checkers-counts{width:100%;margin-left:19px}}
 
+
+/* Compact mini-game cards and a cleaner modern layout */
+.games{margin:26px 0 30px}
+.gamegrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gamecard{padding:12px;border-radius:13px;min-width:0;box-shadow:0 5px 18px #183d7809;transition:transform .16s,box-shadow .16s,border-color .16s}
+.gamecard:hover,.classic-card:hover{transform:translateY(-3px);border-color:#b7ceff;box-shadow:0 10px 26px #183d7815}
+.gamecard h3{font-size:15px;margin-bottom:3px}
+.gamecard p{font-size:12px;line-height:1.4;margin-bottom:9px}
+.gameModes{gap:6px}
+.mode{font-size:12px;padding:7px 9px;border-radius:8px}
+.classic-games{margin:25px 0 32px}
+.classic-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.classic-card{padding:12px;border-radius:13px;min-width:0;box-shadow:0 5px 18px #183d7809;transition:transform .16s,box-shadow .16s,border-color .16s}
+.classic-card h3{font-size:15px;line-height:1.3;margin-bottom:4px}
+.classic-card p{font-size:12px;line-height:1.4;margin-bottom:9px;min-height:34px}
+.classic-card .primary{font-size:12px;padding:7px 9px;border-radius:8px}
+.quickgrid{gap:9px}
+.quickcard{padding:11px;border-radius:12px}
+.quickcard span{flex-basis:36px;height:36px;font-size:19px}
+#toolsSection .tool{border-radius:13px;box-shadow:0 5px 18px #183d7808}
+#toolsSection .tool:hover{box-shadow:0 10px 26px #183d7815}
+.head{margin-top:23px}
+@media(max-width:900px){.gamegrid,.classic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.gamegrid,.classic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.classic-card p{min-height:0}}
+@media(max-width:390px){.gamegrid,.classic-grid{grid-template-columns:1fr}}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
