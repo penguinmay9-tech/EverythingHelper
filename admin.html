@@ -100,10 +100,11 @@ async function loadDate(){
 $("loadButton").addEventListener("click",async()=>{try{await loadDate()}catch(e){showStatus("adminStatus",e.message,true)}});
 $("wordLength").addEventListener("change",async()=>{
  const length=Number($("wordLength").value),button=$("saveWordButton");
+ const previousAnswer=$("wordAnswer").value.trim().toLowerCase();
  $("wordAnswer").value="";showStatus("adminStatus","Finding a new "+length+"-letter answer…");
  try{
   const date=encodeURIComponent($("puzzleDate").value);
-  const exclude=encodeURIComponent($("wordAnswer").value);
+  const exclude=encodeURIComponent(previousAnswer);
   const suggestion=await request("/api/admin/word-suggestion?length="+length+"&date="+date+"&exclude="+exclude);
   $("wordAnswer").value=suggestion.word;
   showStatus("adminStatus","New "+length+"-letter answer selected: "+suggestion.word.toUpperCase()+". Save Wordle to publish it.");
