@@ -155,6 +155,14 @@ async function request(path,options={}) {
  if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+").");
  return data;
 }
+const featureGroups=[
+ ["Main sections",[["section:account","Account banner"],["section:hero","Main welcome banner"],["section:quickstart","Quick start"],["section:daily-games","Daily games"],["section:classic-games","Classic games"],["section:tools","Tools library"],["section:footer","Footer"]]],
+ ["Quick start buttons",[["quick:calc","Calculator"],["quick:todo","To-do list"],["quick:notes","Notes"],["quick:flash","Flashcards"]]],
+ ["Daily games",[["daily:wordle","Wordle"],["daily:mathle","Mathle"],["daily:colordle","ColorDle"],["daily:dailyten","Daily Ten"]]],
+ ["Classic games",[["classic:connect","Connect Four"],["classic:ttt","Tic-Tac-Toe"],["classic:memory","Memory Match"],["classic:reaction","Reaction Test"],["classic:number","Number Guess"],["classic:chess","Chess"],["classic:checkers","Checkers"]]],
+ ["Everyday tools",[["tool:calc","Calculator"],["tool:percent","Percentage Calculator"],["tool:grades","Grade Calculator"],["tool:unit","Unit Converter"],["tool:todo","To-do List"],["tool:notes","Notes"],["tool:planner","Daily Planner"],["tool:timer","Countdown Timer"],["tool:goals","Goal Tracker"],["tool:flash","Flashcards"],["tool:quiz","Quiz Maker"],["tool:spell","Spelling Practice"],["tool:vocab","Vocabulary Builder"],["tool:count","Word Counter"],["tool:format","Text Formatter"],["tool:reading","Reading Time Estimator"],["tool:password","Password Generator"],["tool:random","Random Number Picker"],["tool:decision","Decision Maker"],["tool:measure","Measurement Converter"]]]
+];
+$("featureControls").innerHTML=featureGroups.map(([title,items])=>'<div style="margin-top:13px"><b>'+title+'</b><div class="grid">'+items.map(([key,label])=>'<label><input type="checkbox" data-feature-key="'+key+'" checked style="width:auto;margin-right:8px">'+label+'</label>').join("")+'</div></div>').join("");
 $("puzzleDate").value=londonToday();
 $("loginButton").addEventListener("click",async()=>{
  const button=$("loginButton");button.disabled=true;$("loginStatus").classList.add("hidden");
