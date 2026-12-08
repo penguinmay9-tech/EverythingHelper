@@ -16,6 +16,8 @@ services:
           property: connectionString
       - key: ADMIN_PASSWORD
         sync: false
+      - key: GITHUB_TOKEN
+        sync: false
       - key: SITE_ORIGIN
         value: https://penguinmay9-tech.github.io
 
