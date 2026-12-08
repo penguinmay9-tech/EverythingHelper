@@ -308,6 +308,26 @@ body.dark .checkers-status{background:#1c3655;border-color:#34577e;color:#e1edff
 @media(max-width:620px){.gamegrid,.classic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.classic-card p{min-height:0}}
 @media(max-width:390px){.gamegrid,.classic-grid{grid-template-columns:1fr}}
 
+
+/* Make practical helpers the main focus; keep games secondary */
+.quickgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#toolsSection{margin:34px 0 42px;scroll-margin-top:20px}
+#toolsSection>.head{margin-bottom:16px}
+#toolsSection .grid{gap:13px}
+#gamesSection{margin:24px 0 20px;padding:18px;background:#edf3fc;border:1px solid #e0e9f7;border-radius:18px}
+#gamesSection>.head h2,#classicGames>.head h2{font-size:20px}
+#gamesSection .gamecard{min-height:130px;padding:13px;border-radius:13px;box-shadow:none}
+#gamesSection .gamecard h3{font-size:16px}
+#gamesSection .gamecard p{font-size:12px}
+#gamesSection .mode{font-size:12px;padding:7px 9px}
+#classicGames{margin:22px 0 30px;padding:18px;background:#f0f3f8;border:1px solid #e5eaf1;border-radius:18px}
+#classicGames .classic-card{min-height:130px;padding:13px;border-radius:13px;box-shadow:none}
+#classicGames .classic-card h3{font-size:15px}
+#classicGames .classic-card p{font-size:12px}
+body.dark #gamesSection,body.dark #classicGames{background:#152238;border-color:#34445f}
+@media(max-width:700px){.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#gamesSection,#classicGames{padding:12px}.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
@@ -319,19 +339,29 @@ body.dark .checkers-status{background:#1c3655;border-color:#34577e;color:#e1edff
  </div>
  <div class="panel hidden" id="accountPanel"></div>
 </section>
-<section class="hero"><small>YOUR EVERYDAY HELPER</small><h1 id="heroTitle">Everything you need,<br>in one handy place.</h1><p id="heroDescription">Calculators, study helpers, planners and word games — all in one simple website.</p></section>
+<section class="hero"><small>YOUR EVERYDAY HELPER</small><h1 id="heroTitle">Everything you need,<br>in one handy place.</h1><p id="heroDescription">Useful tools for school, writing, planning and everyday tasks — all in one simple website.</p></section>
 <section class="quickstart" aria-label="Quick start">
- <div class="head"><div><h2>Quick start</h2><div class="muted">Jump straight into your most-used helpers.</div></div></div>
+ <div class="head"><div><h2>Quick start</h2><div class="muted">Get straight to the tools that help you get things done.</div></div></div>
  <div class="quickgrid">
   <button class="quickcard" data-quick-tool="calc"><span>🧮</span><b>Calculator</b><small>Work out a sum</small></button>
   <button class="quickcard" data-quick-tool="todo"><span>☑️</span><b>To-do list</b><small>Organise your tasks</small></button>
   <button class="quickcard" data-quick-tool="notes"><span>📝</span><b>Notes</b><small>Save an idea</small></button>
   <button class="quickcard" data-quick-tool="flash"><span>🗂️</span><b>Flashcards</b><small>Test what you know</small></button>
+  <button class="quickcard" data-quick-tool="spell"><span>🔤</span><b>Spelling practice</b><small>Practise tricky words</small></button>
+  <button class="quickcard" data-quick-tool="quiz"><span>❔</span><b>Quiz maker</b><small>Make a revision quiz</small></button>
 
  </div>
 </section>
+<section id="toolsSection">
+<div class="head"><div><h2>Helpful tools</h2><div class="muted">Tools for learning, writing, organising and everyday tasks.</div></div><input id="search" class="search" placeholder="Search tools…"></div>
+<div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
+<div class="grid" id="toolGrid"></div><div id="toolPanel"></div>
+</section>
+
+
+
 <section id="gamesSection" class="games">
- <div class="head"><div><h2>Daily games</h2><div class="muted">A fresh challenge every day, plus unlimited practice.</div></div></div>
+ <div class="head"><div><h2>Mini-games</h2><div class="muted">A few extra games for when you want a break.</div></div></div>
  <div class="gamegrid">
   <article class="gamecard" data-game-card="wordle"><h3>🟩 Wordle</h3><p>Guess the hidden word in six tries.</p><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited</button></div></article>
   <article class="gamecard" data-game-card="mathle"><h3>➗ Mathle</h3><p>Find the hidden maths equation.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited</button></div></article>
@@ -344,7 +374,7 @@ body.dark .checkers-status{background:#1c3655;border-color:#34577e;color:#e1edff
 </section>
 
 <section class="classic-games" id="classicGames">
- <div class="head"><div><h2>Classic games</h2><div class="muted">Play quick games whenever you like.</div></div></div>
+ <div class="head"><div><h2>More games</h2><div class="muted">Optional games and challenges.</div></div></div>
  <div class="classic-grid">
   <article class="classic-card"><h3>🔴 Connect Four</h3><p>Get four in a row. Two players take turns.</p><button class="primary" data-classic="connect">Play Connect Four</button></article>
   <article class="classic-card"><h3>⭕ Tic-Tac-Toe</h3><p>Get three in a row before the other player.</p><button class="primary" data-classic="ttt">Play Tic-Tac-Toe</button></article>
@@ -356,13 +386,6 @@ body.dark .checkers-status{background:#1c3655;border-color:#34577e;color:#e1edff
  </div>
  <div id="classicGamePanel" class="panel hidden"></div>
 </section>
-<section id="toolsSection">
-<div class="head"><div><h2>Explore your tools</h2><div class="muted">20 practical tools for school and everyday life.</div></div><input id="search" class="search" placeholder="Search tools…"></div>
-<div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
-<div class="grid" id="toolGrid"></div><div id="toolPanel"></div>
-</section>
-
-
 <footer class="foot">EverythingHelper · Progress saved in this browser.</footer>
 <div class="admin-panel hidden" id="adminPanel"><div class="panelhead"><h3>🔐 Admin panel</h3><button class="close" id="adminClose">✕ Close</button></div><div id="adminContent"></div></div>
 <button class="admin-toggle" id="adminToggle" type="button">Admin</button>
