@@ -784,7 +784,7 @@ showAccount('signup');
    if(gameOver)return;
    const count=board.filter(p=>p?.side===turn).length;
    if(!count||!allMoves(turn).length){gameOver=true;status((turn===RED?'Black':'Red')+' wins!');return}
-   status((turn===RED?'Red':'Black')+' to move'+(legal.length?' · Capture required':'')+' · Move '+(moveCount+1));
+   const forced=allMoves(turn).some(m=>m.capture!==null);status((turn===RED?'Red':'Black')+' to move'+(forced?' · Capture required':'')+' · Move '+(moveCount+1));
   }
   function render(){
    const el=$('checkersBoard');if(!el)return;
@@ -796,7 +796,7 @@ showAccount('signup');
    }).join('');
    root.querySelectorAll('[data-check-square]').forEach(btn=>btn.onclick=()=>tap(+btn.dataset.checkSquare));
    const red=board.filter(p=>p?.side===RED).length,black=board.filter(p=>p?.side===BLACK).length;
-   const count=$('checkersCount');if(count)count.textContent='🔴 '+red+'   ·   ⚫ '+black;
+   const count=$('checkersCount');if(count)count.textContent=String(red);const blackCount=$('checkersBlackCount');if(blackCount)blackCount.textContent=String(black);
    const turnEl=$('checkersTurn');if(turnEl)turnEl.textContent=gameOver?'Game finished':(turn===RED?'🔴 Red':'⚫ Black')+' to move';
    const movesEl=$('checkersMoves');if(movesEl)movesEl.textContent=String(moveCount);
   }
@@ -831,7 +831,7 @@ showAccount('signup');
   open('🔴 Checkers · Classic rules',
    '<div class="checkers-app"><div class="checkers-top"><div><div class="checkers-kicker">TWO PLAYER • LOCAL GAME</div><div class="checkers-title">Checkers</div><div class="checkers-sub">Capture every opponent piece or block all their moves.</div></div><div class="checkers-turn" id="checkersTurn">Red to move</div></div>'+
    '<div class="checkers-layout"><div class="checkers-board-wrap"><div class="checkers-coordinates"><div class="checkers-files">A&nbsp;&nbsp; B&nbsp;&nbsp; C&nbsp;&nbsp; D&nbsp;&nbsp; E&nbsp;&nbsp; F&nbsp;&nbsp; G&nbsp;&nbsp; H</div><div class="checkers-board" id="checkersBoard" role="group" aria-label="Checkers board"></div></div><div class="checkers-coordinates-bottom">A&nbsp;&nbsp; B&nbsp;&nbsp; C&nbsp;&nbsp; D&nbsp;&nbsp; E&nbsp;&nbsp; F&nbsp;&nbsp; G&nbsp;&nbsp; H</div></div>'+
-   '<aside class="checkers-side"><div class="checkers-player red-player"><span class="player-disc"></span><div><b>Red</b><small>Moves down the board</small></div><strong id="checkersCount">12</strong></div><div class="checkers-player black-player"><span class="player-disc"></span><div><b>Black</b><small>Moves up the board</small></div><strong>12</strong></div><div class="checkers-stat"><span>Moves played</span><b id="checkersMoves">0</b></div><div class="checkers-rules"><b>How to play</b><p>Move diagonally. Captures are compulsory. Jump over an opponent to capture it. Keep jumping when another capture is available. Reach the far edge to become a king.</p></div><button class="primary checkers-new" id="checkersAgain">↻ New game</button><button class="secondary checkers-undo" id="checkersUndo">↶ Undo move</button></aside></div><div class="checkers-footer">Select one of your pieces, then tap a highlighted square.</div></div>');
+   '<aside class="checkers-side"><div class="checkers-player red-player"><span class="player-disc"></span><div><b>Red</b><small>Moves down the board</small></div><strong id="checkersCount">12</strong></div><div class="checkers-player black-player"><span class="player-disc"></span><div><b>Black</b><small>Moves up the board</small></div><strong id="checkersBlackCount">12</strong></div><div class="checkers-stat"><span>Moves played</span><b id="checkersMoves">0</b></div><div class="checkers-rules"><b>How to play</b><p>Move diagonally. Captures are compulsory. Jump over an opponent to capture it. Keep jumping when another capture is available. Reach the far edge to become a king.</p></div><button class="primary checkers-new" id="checkersAgain">↻ New game</button><button class="secondary checkers-undo" id="checkersUndo">↶ Undo move</button></aside></div><div class="checkers-footer">Select one of your pieces, then tap a highlighted square.</div></div>');
   $('checkersAgain').onclick=fresh;
   $('checkersUndo').onclick=()=>{if(!history.length)return;const prev=history.pop();board=prev.board;turn=prev.turn;moveCount=prev.moveCount;selected=null;legal=[];chainFrom=null;gameOver=false;describeTurn();render()};
   fresh();
