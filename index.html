@@ -361,6 +361,7 @@ async function applyPublishedSiteSettings(){
    if(hero){hero.style.backgroundColor=s.backgroundColor;hero.style.backgroundImage="none";}
   }
   publishedHiddenItems=new Set(Array.isArray(s.hiddenItems)?s.hiddenItems:[]);
+  if(typeof toolGrid==="function")toolGrid();
   const hide=(selector,key)=>{const el=document.querySelector(selector);if(el)el.classList.toggle("hidden",publishedHiddenItems.has(key));};
   hide(".account-wrap","section:account");hide(".hero","section:hero");hide(".quickstart","section:quickstart");hide("#classicGames","section:classic-games");hide("#toolsSection","section:tools");hide(".foot","section:footer");
   document.querySelectorAll("[data-quick-tool]").forEach(el=>el.classList.toggle("hidden",publishedHiddenItems.has("quick:"+el.dataset.quickTool)));
