@@ -100,6 +100,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #8ab4ff;outline-offset:3p
 </div>
 <label><input id="showGames" type="checkbox" checked style="width:auto;margin-right:8px">Show Games section (Wordle, Mathle, ColorDle and Daily Ten)</label>
 <div style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px">
+ <h2>Hide or disable website features</h2><p>Untick a feature to hide it from visitors. You can turn it back on any time.</p><div id="featureControls"></div>
+</div>
+<div style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px">
  <h2>Game controls</h2><p>Choose which games visitors can see. Wordle and Mathle daily answers are managed above.</p>
  <div class="grid">
   <label><input id="gameWordle" type="checkbox" checked style="width:auto;margin-right:8px">Wordle</label>
@@ -197,13 +200,16 @@ async function loadSiteSettings(){
  $("gameMathle").checked=games.mathle!==false;
  $("gameColordle").checked=games.colordle!==false;
  $("gameDailyTen").checked=games.dailyten!==false;
+ const hidden=new Set(s.hiddenItems||[]);
+ document.querySelectorAll("[data-feature-key]").forEach(el=>{el.checked=!hidden.has(el.dataset.featureKey)});
  showStatus("siteStatus","Loaded saved website settings.");
 }
 $("loadSiteButton").addEventListener("click",async()=>{try{await loadSiteSettings()}catch(e){showStatus("siteStatus",e.message,true)}});
 $("saveSiteButton").addEventListener("click",async()=>{
  const b=$("saveSiteButton");b.disabled=true;
  try{
-  const settings={siteTitle:$("siteTitle").value,heroTitle:$("heroTitle").value,heroDescription:$("heroDescription").value,accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked,games:{wordle:$("gameWordle").checked,mathle:$("gameMathle").checked,colordle:$("gameColordle").checked,dailyten:$("gameDailyTen").checked}};
+  const hiddenItems=[...document.querySelectorAll("[data-feature-key]:not(:checked)")].map(el=>el.dataset.featureKey);
+  const settings={siteTitle:$("siteTitle").value,heroTitle:$("heroTitle").value,heroDescription:$("heroDescription").value,accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked,games:{wordle:$("gameWordle").checked,mathle:$("gameMathle").checked,colordle:$("gameColordle").checked,dailyten:$("gameDailyTen").checked},hiddenItems};
   await request("/api/admin/site-settings",{method:"PUT",body:JSON.stringify(settings)});
   showStatus("siteStatus","Published! Refresh the public website to see your changes.");
  }catch(e){showStatus("siteStatus",e.message,true)}finally{b.disabled=false}
