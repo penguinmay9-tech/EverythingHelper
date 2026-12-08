@@ -64,6 +64,57 @@ body.dark .classic-card{background:#19263a;color:var(--ink);border-color:var(--l
 .chess-app{margin-top:12px}.chess-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.chess-toolbar label{font-weight:750;display:flex;align-items:center;gap:8px}.chess-toolbar select{width:auto;min-width:170px}.chess-layout{display:grid;grid-template-columns:minmax(260px,520px) minmax(180px,1fr);gap:16px;align-items:start}.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:5px solid #263b32;border-radius:5px;overflow:hidden}.chess-square{border:0;border-radius:0;aspect-ratio:1;display:grid;place-items:center;padding:0;font-family:"Segoe UI Symbol",serif;font-size:clamp(22px,5vw,52px);line-height:1}.chess-square.light{background:#eeeed2;color:#202020}.chess-square.dark{background:#769656;color:#202020}.chess-square.selected{background:#f6f669}.chess-square.target{box-shadow:inset 0 0 0 5px #d5e7a2}.chess-side{border:1px solid var(--line);border-radius:12px;padding:12px;min-height:180px}.chess-moves{max-height:280px;overflow:auto;margin:10px 0;font-size:14px}.chess-moves div{display:grid;grid-template-columns:32px 1fr 1fr;padding:4px;border-bottom:1px solid var(--line)}.chess-moves span{color:var(--muted)}.chess-side button{margin:4px 4px 0 0}
 body.dark .chess-side{background:#19263a;border-color:var(--line)}body.dark .chess-square.light{background:#eeeed2;color:#202020}body.dark .chess-square.dark{background:#769656;color:#202020}
 @media(max-width:650px){.chess-layout{grid-template-columns:1fr}.chess-side{min-height:120px}}
+
+/* Chess play experience refresh */
+.chess-pro{max-width:1040px;margin:0 auto;padding:8px 0 18px}
+.chess-pro .chess-toolbar{align-items:center;margin:0 0 18px;padding:0 2px}
+.chess-brand{font-size:24px;letter-spacing:-.6px;color:#263b32}
+.chess-subtitle{font-size:13px;color:var(--muted)}
+.chess-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.chess-actions label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800}
+.chess-actions select{min-width:178px;padding:9px;border-radius:9px}
+.chess-layout{grid-template-columns:minmax(300px, min(66%, 650px)) minmax(220px,1fr);gap:18px}
+.chess-play{min-width:0;background:#e8edf0;border-radius:14px;padding:12px}
+.chess-board{border:0;border-radius:3px;box-shadow:0 5px 18px #152b2630}
+.chess-square{position:relative;overflow:hidden}
+.chess-square.light{background:#eeeed2}
+.chess-square.dark{background:#769656}
+.chess-square.selected{background:#f6f669}
+.chess-square.last-move.light{background:#f5f682}
+.chess-square.last-move.dark{background:#baca44}
+.chess-square.target:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#253d2e66}
+.chess-square.target:has(+ .chess-square){ }
+.chess-square.in-check{background:#e45b54!important;box-shadow:inset 0 0 0 4px #a51f1f}
+.chess-coord{position:absolute;font:800 clamp(9px,1.3vw,13px)/1 system-ui;pointer-events:none}
+.chess-coord.rank{left:4px;top:3px}
+.chess-coord.file{right:4px;bottom:3px}
+.chess-square.light .chess-coord{color:#769656}
+.chess-square.dark .chess-coord{color:#eeeed2}
+.chess-player{display:flex;align-items:center;gap:10px;padding:5px 2px 10px;text-align:left}
+.chess-player:last-of-type{padding:10px 2px 3px}
+.chess-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#d4dfd5;font-size:20px}
+.chess-player b,.chess-player small{display:block}
+.chess-player small{font-size:11px;color:#64746a}
+.chess-rating{margin-left:auto;font-size:11px;font-weight:900;color:#40554a;background:#d6e0d7;border-radius:6px;padding:4px 7px}
+.chess-status{color:#253b31;font-weight:850;margin:10px 0 0;min-height:25px}
+.chess-side{background:white;border:0;border-radius:14px;box-shadow:0 5px 22px #183d780d;min-height:100%;padding:14px}
+.chess-tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);padding:0 2px 11px}
+.chess-tabs b{color:#239b65}
+.chess-tabs span{color:var(--muted);font-size:13px}
+.chess-moves{max-height:390px;min-height:170px;margin:10px 0}
+.chess-move-row{display:grid!important;grid-template-columns:30px 1fr 1fr!important;gap:8px;padding:7px 6px!important;border:0!important;border-radius:6px}
+.chess-move-row:nth-child(odd){background:#f1f4f2}
+.chess-move-row span{color:#7a8790}
+.chess-controls{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.chess-tip{font-size:12px;line-height:1.5;color:var(--muted);margin-top:16px}
+body.dark .chess-brand{color:#e7f0e8}
+body.dark .chess-play{background:#243344}
+body.dark .chess-side{background:#19263a}
+body.dark .chess-move-row:nth-child(odd){background:#24354a}
+body.dark .chess-avatar,body.dark .chess-rating{background:#304b43;color:#e5f1e8}
+body.dark .chess-status{color:#e5f1e8}
+@media(max-width:720px){.chess-layout{grid-template-columns:1fr}.chess-play{padding:8px}.chess-actions{width:100%}.chess-actions label{flex:1}.chess-actions select{flex:1;min-width:0}.chess-side{min-height:230px}.chess-moves{max-height:220px}}
+
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
@@ -579,48 +630,60 @@ showAccount('signup');
  function boardGame(kind){let check=kind==='checkers',pieces=check?['⚫','','⚫','','⚫','','⚫','','','⚫','','⚫','','⚫','','','', '', '', '', '', '', '', '', '','🔴','','🔴','','🔴','','','🔴','','🔴','','🔴','']:['♜','♞','♝','♛','♚','♝','♞','♜',...'♟'.repeat(8),...' '.repeat(32),...'♙'.repeat(8),'♖','♘','♗','♕','♔','♗','♘','♖'];let selected=-1,turn=check?'🔴':'white';open(check?'🔴 Checkers':'♟️ Chess','<div class="classic-status">'+(check?'Red moves first. Move one diagonal square forward.':'White moves first. Select a piece, then a destination. This is a casual board; full legal-move and check rules are not enforced.')+'</div><div class="classic-board" id="boardGame" style="grid-template-columns:repeat(8, minmax(30px,42px))"></div><button class="secondary" id="boardReset">Reset board</button>');function render(){ $('boardGame').innerHTML=pieces.map((p,i)=>'<button class="classic-cell '+((Math.floor(i/8)+i%8)%2?'dark-square ':'')+(selected===i?'selected':'')+'" data-square="'+i+'">'+(p||'')+'</button>').join('');root.querySelectorAll('[data-square]').forEach(x=>x.onclick=()=>{let i=+x.dataset.square;if(selected<0){if(!pieces[i])return;if(check&&!pieces[i].includes(turn==='🔴'?'🔴':'⚫'))return;selected=i;render();return}if(i===selected){selected=-1;render();return}if(!pieces[i]||pieces[i]!==pieces[selected]){if(check){let dr=Math.floor(i/8)-Math.floor(selected/8),dc=Math.abs(i%8-selected%8);if(Math.abs(dc)===1&&dr===(turn==='🔴'?-1:1)){pieces[i]=pieces[selected];pieces[selected]='';turn=turn==='🔴'?'⚫':'🔴';status(turn+' turn')}}else{pieces[i]=pieces[selected];pieces[selected]='';turn=turn==='white'?'black':'white';status(turn+' turn')} }selected=-1;render()})} $('boardReset').onclick=()=>boardGame(kind);render();}
 
  async function officialChess(){
-  open('♟️ Chess','<div class="chess-app"><div class="chess-toolbar"><label>Play against computer <select id="chessLevel"><option value="1">Level 1 · Beginner</option><option value="2">Level 2 · Easy</option><option value="3" selected>Level 3 · Club</option><option value="4">Level 4 · Strong</option><option value="5">Level 5 · Expert</option></select></label><button class="secondary" id="chessNew">New game</button></div><div class="chess-layout"><div><div class="chess-board" id="officialBoard" aria-label="Chess board"></div><div class="classic-status" id="chessStatus">Loading chess rules…</div></div><aside class="chess-side"><b>Moves</b><div id="chessMoves" class="chess-moves">White plays first.</div><p class="muted">Choose a white piece, then a highlighted square. The computer plays Black.</p><button class="secondary" id="chessUndo">Undo move</button><button class="secondary" id="chessFlip">Flip board</button></aside></div></div>');
+  open('♟️ Chess','<div class="chess-app chess-pro"><div class="chess-toolbar"><div><strong class="chess-brand">♟ Chess</strong><div class="chess-subtitle">Play a full game against the computer</div></div><div class="chess-actions"><label>AI strength <select id="chessLevel"><option value="1">1 · New to chess</option><option value="2">2 · Beginner</option><option value="3">3 · Casual</option><option value="4">4 · Easy</option><option value="5" selected>5 · Intermediate</option><option value="6">6 · Skilled</option><option value="7">7 · Advanced</option><option value="8">8 · Expert</option><option value="9">9 · Master</option><option value="10">10 · Maximum</option></select></label><button class="primary" id="chessNew">＋ New game</button></div></div><div class="chess-layout"><div class="chess-play"><div class="chess-player"><span class="chess-avatar">🤖</span><div><b>Computer</b><small id="computerLevel">Level 5 · Intermediate</small></div><span class="chess-rating">AI</span></div><div class="chess-board" id="officialBoard" aria-label="Chess board"></div><div class="chess-player"><span class="chess-avatar">🙂</span><div><b>You</b><small>Playing White</small></div><span class="chess-rating">YOU</span></div><div class="classic-status chess-status" id="chessStatus">Loading chess rules…</div></div><aside class="chess-side"><div class="chess-tabs"><b>Game</b><span>Moves</span></div><div id="chessMoves" class="chess-moves">White plays first.</div><div class="chess-controls"><button class="secondary" id="chessUndo">↶ Undo</button><button class="secondary" id="chessFlip">⇅ Flip board</button></div><p class="chess-tip">Select one of your pieces, then choose a highlighted square. The computer plays Black. All moves follow standard chess rules.</p></aside></div></div>');
   const boardEl=$('officialBoard'),statusEl=$('chessStatus'),movesEl=$('chessMoves');
   const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js';
   script.onerror=()=>{statusEl.textContent='Could not load the chess rules library. Check your internet connection and try again.'};
   script.onload=()=>{
-   let game=new Chess(),selected=null,flipped=false,busy=false,history=[];
+   let game=new Chess(),selected=null,flipped=false,busy=false,lastMove=null;
    const glyphs={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}};
-   const files='abcdefgh';
-   function finishText(){if(game.in_checkmate())return 'Checkmate — '+(game.turn()==='w'?'Black':'White')+' wins!';if(game.in_stalemate())return 'Draw — stalemate.';if(game.in_threefold_repetition())return 'Draw — threefold repetition.';if(game.insufficient_material())return 'Draw — insufficient material.';if(game.in_draw())return 'Draw.';return (game.turn()==='w'?'White':'Black')+' to move'+(game.in_check()?' · Check':'');}
+   const files='abcdefgh',values={p:100,n:320,b:335,r:500,q:900,k:20000};
+   const levelNames=['New to chess','Beginner','Casual','Easy','Intermediate','Skilled','Advanced','Expert','Master','Maximum'];
+   function finishText(){if(game.in_checkmate())return 'Checkmate — '+(game.turn()==='w'?'Computer':'You')+' win!';if(game.in_stalemate())return 'Draw — stalemate.';if(game.in_threefold_repetition())return 'Draw — threefold repetition.';if(game.insufficient_material())return 'Draw — insufficient material.';if(game.in_draw())return 'Draw.';return (game.turn()==='w'?'Your turn':'Computer thinking')+(game.in_check()?' · Check':'');}
    function render(){
-    const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+    const order=[0,1,2,3,4,5,6,7],rows=flipped?order.slice().reverse():order,cols=flipped?order.slice().reverse():order;
     const legal=selected?game.moves({square:selected,verbose:true}):[];
-    boardEl.innerHTML=rows.map(r=>cols.map(c=>{const sq=files[c]+(8-r),p=game.get(sq),light=(r+c)%2===0,active=selected===sq,target=legal.some(m=>m.to===sq);return '<button class="chess-square '+(light?'light':'dark')+(active?' selected':'')+(target?' target':'')+'" data-sq="'+sq+'" aria-label="'+sq+(p?' '+p.color+' '+p.type:'')+'">'+(p?glyphs[p.color][p.type]:'')+'</button>'}).join('')).join('');
+    boardEl.innerHTML=rows.map(r=>cols.map(c=>{const sq=files[c]+(8-r),p=game.get(sq),light=(r+c)%2===1,active=selected===sq,target=legal.some(m=>m.to===sq),last=lastMove&&(lastMove.from===sq||lastMove.to===sq),checked=p&&p.type==='k'&&p.color===game.turn()&&game.in_check();return '<button class="chess-square '+(light?'light':'dark')+(active?' selected':'')+(target?' target':'')+(last?' last-move':'')+(checked?' in-check':'')+'" data-sq="'+sq+'" aria-label="'+sq+(p?' '+p.color+' '+p.type:'')+'">'+(p?glyphs[p.color][p.type]:'')+(c=== (flipped?7:0)?'<i class="chess-coord rank">'+(8-r)+'</i>':'')+(r===(flipped?0:7)?'<i class="chess-coord file">'+files[c]+'</i>':'')+'</button>'}).join('')).join('');
     boardEl.querySelectorAll('[data-sq]').forEach(btn=>btn.onclick=()=>tap(btn.dataset.sq));
-    const hist=game.history();movesEl.innerHTML=hist.length?Array.from({length:Math.ceil(hist.length/2)},(_,i)=>'<div><span>'+(i+1)+'.</span> '+(hist[i*2]||'')+' <b>'+(hist[i*2+1]||'')+'</b></div>').join(''):'White plays first.';
+    const hist=game.history();movesEl.innerHTML=hist.length?Array.from({length:Math.ceil(hist.length/2)},(_,i)=>'<div class="chess-move-row"><span>'+(i+1)+'.</span><b>'+(hist[i*2]||'')+'</b><b>'+(hist[i*2+1]||'')+'</b></div>').join(''):'<p class="muted">Your moves will appear here.</p>';
+    movesEl.scrollTop=movesEl.scrollHeight;
     statusEl.textContent=busy?'Computer is thinking…':finishText();
     $('chessUndo').disabled=hist.length===0||busy;
+    $('computerLevel').textContent='Level '+$('chessLevel').value+' · '+levelNames[Number($('chessLevel').value)-1];
    }
    function tap(sq){
     if(busy||game.game_over()||game.turn()!=='w')return;
     const piece=game.get(sq);
-    if(selected){let moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);if(moves.length){let promotion=moves.find(m=>m.promotion==='q');game.move({from:selected,to:sq,promotion:promotion?'q':undefined});selected=null;render();if(!game.game_over())setTimeout(aiMove,120);return}}
+    if(selected){const moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);if(moves.length){const chosen=moves.find(m=>m.promotion==='q')||moves[0];const played=game.move({from:selected,to:sq,promotion:chosen.promotion||'q'});lastMove=played;selected=null;render();if(!game.game_over())aiMove();return;}}
     selected=piece&&piece.color==='w'?sq:null;render();
    }
-   const values={p:100,n:320,b:335,r:500,q:900,k:20000};
-   function evaluate(){let score=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=game.get(files[c]+(8-r));if(!p)continue;let center=3.5-(Math.abs(3.5-r)+Math.abs(3.5-c))/2;let val=values[p.type]+(p.type==='p'?(p.color==='w'?r:7-r)*7:Math.round(center*5));score+=(p.color==='b'?val:-val)}return score}
+   function evaluate(){
+    let score=0;
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=game.get(files[c]+(8-r));if(!p)continue;const center=3.5-(Math.abs(3.5-r)+Math.abs(3.5-c))/2;let val=values[p.type];if(p.type==='p')val+=(p.color==='w'?r:7-r)*8;if(['n','b'].includes(p.type))val+=center*9;if(p.type==='k'&&game.history().length>25)val+=center*4;score+=(p.color==='b'?val:-val);}
+    return score;
+   }
    function search(depth,alpha,beta){
-    if(game.in_checkmate())return game.turn()==='b'?-99999:99999;
+    if(game.in_checkmate())return game.turn()==='b'?-100000:100000;
     if(game.game_over()||depth===0)return evaluate();
-    let moves=game.moves({verbose:true});moves.sort((a,b)=>(b.captured?values[b.captured]:0)-(a.captured?values[a.captured]:0));
-    if(game.turn()==='b'){let best=-Infinity;for(const m of moves){game.move(m);best=Math.max(best,search(depth-1,alpha,beta));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break}return best}
-    let best=Infinity;for(const m of moves){game.move(m);best=Math.min(best,search(depth-1,alpha,beta));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break}return best;
+    const moves=game.moves({verbose:true}).sort((a,b)=>(b.captured?values[b.captured]:0)-(a.captured?values[a.captured]:0));
+    if(game.turn()==='b'){let best=-Infinity;for(const m of moves){game.move(m);best=Math.max(best,search(depth-1,alpha,beta));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}
+    let best=Infinity;for(const m of moves){game.move(m);best=Math.min(best,search(depth-1,alpha,beta));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break;}return best;
    }
    function aiMove(){
-    if(game.game_over())return;busy=true;render();setTimeout(()=>{const level=Number($('chessLevel').value),depth=level<=2?1:level<=4?2:3;let moves=game.moves({verbose:true}),best=-Infinity,choices=[];
-     for(const m of moves){game.move(m);let score=search(depth-1,-Infinity,Infinity);game.undo();score+=Math.random()*((6-level)*28);if(score>best){best=score;choices=[m]}else if(score===best)choices.push(m)}
-     if(choices.length)game.move(choices[Math.floor(Math.random()*choices.length)]);busy=false;render();
-    },80);
+    if(game.game_over())return;busy=true;render();
+    setTimeout(()=>{
+     const level=Number($('chessLevel').value),depth=level<=3?1:level<=7?2:3,noise=(10-level)*24;
+     const moves=game.moves({verbose:true}).sort((a,b)=>(b.captured?values[b.captured]:0)-(a.captured?values[a.captured]:0));
+     let best=-Infinity,choices=[];
+     for(const m of moves){game.move(m);let score=search(depth-1,-Infinity,Infinity);game.undo();score+=(Math.random()-.5)*noise;if(score>best){best=score;choices=[m]}else if(score===best)choices.push(m);}
+     if(choices.length){const chosen=choices[Math.floor(Math.random()*choices.length)];lastMove=game.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||'q'});}
+     busy=false;render();
+    },100);
    }
-   $('chessNew').onclick=()=>{game=new Chess();selected=null;busy=false;render()};
-   $('chessUndo').onclick=()=>{if(busy)return;game.undo();if(game.turn()==='b')game.undo();selected=null;render()};
-   $('chessFlip').onclick=()=>{flipped=!flipped;render()};
+   $('chessNew').onclick=()=>{game=new Chess();selected=null;busy=false;lastMove=null;render();};
+   $('chessUndo').onclick=()=>{if(busy)return;game.undo();if(game.turn()==='b')game.undo();lastMove=null;selected=null;render();};
+   $('chessFlip').onclick=()=>{flipped=!flipped;render();};
+   $('chessLevel').onchange=render;
    render();
   };
   document.head.appendChild(script);
