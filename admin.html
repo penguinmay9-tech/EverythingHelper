@@ -14,6 +14,30 @@ label{display:block;font-weight:650;margin:12px 0 6px}input,select{width:100%;pa
 button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 16px;font:650 15px system-ui;cursor:pointer;margin-top:14px}button.secondary{background:#e8eef8;color:#23324c}button:disabled{opacity:.55;cursor:wait}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hidden{display:none!important}.status{padding:11px 13px;border-radius:10px;background:#eff6ff;color:#1e40af;margin-top:14px;white-space:pre-wrap}.status.error{background:#fff1f2;color:#9f1239}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.small{font-size:13px;color:var(--muted)}a{color:var(--blue)}
 @media(max-width:560px){.grid{grid-template-columns:1fr}main{margin:24px auto}.card{padding:17px}}
+
+:root{color-scheme:light;--ink:#17243a;--muted:#64748b;--line:#e1e8f2;--blue:#2563eb;--bg:#f4f7fc}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 8% 0%,#e5efff 0,transparent 34%),linear-gradient(180deg,#f8faff,#f1f5fb);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(1120px,calc(100% - 36px));margin:30px auto 70px}header{padding:10px 2px 18px;margin-bottom:10px}header h1{font-size:clamp(30px,4vw,42px);letter-spacing:-1.3px;margin:0}header p{font-size:14px}
+header a{font-weight:750;text-decoration:none;background:#eaf1ff;padding:10px 14px;border-radius:11px}
+.card{border:1px solid var(--line);border-radius:20px;padding:23px;margin:16px 0;box-shadow:0 12px 32px #18345a0b}
+#loginCard{max-width:540px;margin:34px auto;padding:28px}#loginCard h2{font-size:23px;letter-spacing:-.5px}
+.admin-dashboard{margin:10px 0 22px}.dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:12px 0 18px}
+.dashboard-heading h2{font-size:27px;letter-spacing:-.8px;margin:5px 0}.dashboard-heading p{margin:0;max-width:650px}
+.eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:900;color:var(--blue)}.secure-label{white-space:nowrap;background:#eaf8ef;color:#167548;border:1px solid #c9ead6;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0;box-shadow:0 6px 18px #18345a08}
+.metric span,.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:27px;line-height:1.2;margin:7px 0;color:#17243a}.metric strong.online{color:#16834f}
+.admin-nav{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0 24px}.admin-nav a{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #dce6f5;background:#fff;border-radius:11px;color:#24344f;text-decoration:none;font-size:13px;font-weight:800}.admin-nav a:hover{border-color:#a9c5fa;background:#f0f5ff}
+#puzzleSettings>.topline{margin-bottom:12px}#puzzleSettings>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:12px}#puzzleSettings>.grid>div{min-width:0;border:1px solid var(--line);background:#f8faff;border-radius:15px;padding:16px}
+#puzzleSettings h2{font-size:18px}#websiteSettings{background:#fbfcff}
+label{font-size:13px;font-weight:750;color:#33445f;margin:13px 0 6px}input,select{border:1px solid #d3deec;border-radius:11px;padding:12px 13px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:#78a5f5;box-shadow:0 0 0 3px #2563eb1a}input[type=checkbox]{accent-color:#2563eb}input[type=color]{height:46px;padding:4px}
+button{border-radius:11px;padding:11px 15px;font-weight:800;transition:transform .15s,box-shadow .15s}button:hover{transform:translateY(-1px);box-shadow:0 6px 15px #18345a12}
+button:focus-visible,a:focus-visible{outline:3px solid #8ab4ff;outline-offset:3px}button.secondary{background:#edf3fc;color:#263752}
+.status{border:1px solid #d8e5fa;border-radius:12px;background:#eff6ff;color:#1e40af}.status.error{border-color:#fecdd3;background:#fff1f2;color:#9f1239}
+#resetSettings{border:1px solid #fecaca!important;background:#fffafa!important}#resetSettings h2{color:#991b1b}.small{font-size:12px}
+@media(max-width:800px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#puzzleSettings>.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){main{width:calc(100% - 24px);margin:18px auto 50px}.card{padding:16px;border-radius:16px}#loginCard{padding:20px}.dashboard-heading{align-items:flex-start;flex-direction:column}.dashboard-heading h2{font-size:24px}.metric-grid{gap:8px}.metric{padding:12px}.metric strong{font-size:23px}#puzzleSettings>.grid{grid-template-columns:1fr}.topline{align-items:flex-start}.admin-nav a{flex:1;justify-content:center}}
+
 </style>
 </head>
 <body>
@@ -28,7 +52,17 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <div id="loginStatus" class="status hidden" role="status"></div>
 </section>
 <section id="adminArea" class="hidden">
-<div class="card">
+<div class="admin-dashboard">
+ <div class="dashboard-heading"><div><span class="eyebrow">OWNER CONTROL CENTRE</span><h2>Your website at a glance</h2><p>Manage daily challenges, customise the public site and check the service connection.</p></div><span class="secure-label">🔒 Private admin area</span></div>
+ <div class="metric-grid">
+  <div class="metric"><span>Everyday tools</span><strong>20</strong><small>Ready for visitors</small></div>
+  <div class="metric"><span>Games</span><strong>11</strong><small>Daily and classic games</small></div>
+  <div class="metric"><span>Daily challenges</span><strong>4</strong><small>Wordle, Mathle, Colordle, Daily Ten</small></div>
+  <div class="metric"><span>Admin API</span><strong id="backendStatus">Checking…</strong><small id="backendDetail">Checking the live connection</small></div>
+ </div>
+ <nav class="admin-nav" aria-label="Admin sections"><a href="#puzzleSettings">🎮 Daily puzzles</a><a href="#websiteSettings">🎨 Website editor</a><a href="#resetSettings">↺ Restore defaults</a></nav>
+</div>
+<div class="card" id="puzzleSettings">
 <div class="topline"><div><h2>Games & daily puzzle settings</h2><p>Choose a date to manage the answers for all four daily games.</p></div><button class="secondary" id="logoutButton">Sign out</button></div>
 <label for="puzzleDate">Puzzle date</label><input id="puzzleDate" type="date">
 <button id="loadButton" class="secondary">Load date</button>
@@ -54,7 +88,7 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <button id="saveExtrasButton">Save Colordle & Daily Ten</button>
 </div>
 </div>
-<div class="card">
+<div class="card" id="websiteSettings">
 <h2>Website editor</h2>
 <p>Edit the public website, including whether the Games section is visible. Published settings are saved online for every visitor.</p>
 <label for="siteTitle">Website name</label><input id="siteTitle" maxlength="50" placeholder="EverythingHelper">
@@ -81,7 +115,7 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <p class="small">Saving a new answer resets attempts for that puzzle date.</p>
 </div>
 
-<div class="card" style="border:2px solid #ef4444;background:#fffafa">
+<div class="card" id="resetSettings" style="border:2px solid #ef4444;background:#fffafa">
 <h2>Restore EverythingHelper to normal</h2>
 <p>Reset custom website styling and custom daily game answers. Your accounts and saved player progress will be kept.</p>
 <button id="resetEverythingButton" style="background:#b91c1c;width:100%">Reset Everything to Normal</button>
@@ -91,6 +125,21 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 </main>
 <script>
 const API = "https://everythinghelper-admin-api.onrender.com";
+
+async function checkBackendStatus(){
+ const label=$("backendStatus"),detail=$("backendDetail");
+ if(!label||!detail)return;
+ try{
+  const response=await fetch(API+"/health",{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok||!data.ok)throw new Error("Health check failed");
+  label.textContent="Online";label.classList.add("online");detail.textContent="Admin API is responding";
+ }catch{
+  label.textContent="Offline";label.classList.remove("online");detail.textContent="Could not reach the admin API";
+ }
+}
+checkBackendStatus();
+
 const $ = id => document.getElementById(id);
 let token = "";
 function londonToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
