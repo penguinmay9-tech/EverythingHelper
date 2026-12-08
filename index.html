@@ -36,6 +36,7 @@ body.dark .admin-toggle{background:#dce8ff;color:#172b4d}
 body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
 @media(max-width:650px){.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.quickcard{padding:11px;gap:9px}.quickcard span{flex-basis:36px;height:36px}}
 
+.extra-games{margin-top:14px}.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}.memory-card{min-height:58px;border:1px solid var(--line);border-radius:10px;background:#edf3ff;color:#1d4ed8;font-size:23px;font-weight:850}.memory-card.revealed,.memory-card.matched{background:#dbeafe;border-color:#93bafc}.memory-card:disabled{opacity:1;cursor:default}@media(max-width:620px){.memory-card{min-height:48px}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
@@ -68,6 +69,10 @@ body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
 <div class="gamegrid">
 <div class="gamecard"><h3>🟩 Wordle</h3><p>Daily Wordle uses the length set by the owner. Choose 4–12 letters below for unlimited practice.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
 <div class="gamecard"><h3>➗ Mathle</h3><p>Guess the hidden five-character arithmetic equation in five tries. Use digits, +, − and =.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited Mathle</button></div></div>
+</div><div class="gamegrid extra-games">
+<div class="gamecard"><h3>✊ Rock Paper Scissors</h3><p>Play against the computer. First to five wins!</p><div class="gameModes"><button class="mode" data-rps="rock">✊ Rock</button><button class="mode" data-rps="paper">✋ Paper</button><button class="mode" data-rps="scissors">✌️ Scissors</button></div><p class="status" id="rpsStatus" aria-live="polite">Choose your move to start.</p><p class="pill" id="rpsScore">You 0 — 0 Computer</p><button class="secondary" id="rpsReset">Reset score</button></div>
+<div class="gamecard"><h3>🔢 Number Guess</h3><p>Guess the secret number from 1 to 100. You get seven guesses.</p><div class="row"><input class="field" id="numberGuess" type="number" min="1" max="100" placeholder="Enter a number" style="max-width:180px"><button class="primary" id="numberSubmit">Guess</button><button class="secondary" id="numberReset">New number</button></div><p class="status" id="numberStatus" aria-live="polite">You have 7 guesses. Good luck!</p><p class="pill" id="numberCount">Guesses left: 7</p></div>
+<div class="gamecard"><h3>🧠 Memory Match</h3><p>Find all matching pairs. Try to remember where each symbol is hiding.</p><div class="memory-grid" id="memoryGrid"></div><p class="status" id="memoryStatus" aria-live="polite">Find the matching pairs!</p><button class="secondary" id="memoryReset">Shuffle cards</button></div>
 </div><div class="gamepanel panel hidden" id="gamePanel"></div>
 </section>
 <footer class="foot">EverythingHelper · Progress saved in this browser.</footer>
@@ -454,6 +459,59 @@ async function submitGuess(){
 function saveStats(won){let s=read('stats_'+game.mode,{played:0,wins:0,streak:0});s.played++;if(won){s.wins++;s.streak++}else s.streak=0;save('stats_'+game.mode,s)}
 window.addEventListener('keydown',e=>{if(e.target&&e.target.closest('input,textarea,select,[contenteditable="true"]'))return;if(!game||game.done||$('gamePanel').classList.contains('hidden')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'){e.preventDefault();submitGuess()}else if(e.key==='Backspace'){e.preventDefault();typeKey('BACKSPACE')}else if(game.type==='word'&&/^[a-zA-Z]$/.test(e.key)){e.preventDefault();typeKey(e.key.toLowerCase())}else if(game.type==='math'&&/^[0-9+=-]$/.test(e.key)){e.preventDefault();typeKey(e.key)}});
 restoreSavedGame();
+
+// Extra games.
+(function(){
+ let rpsYou=0,rpsCpu=0,secret=1+Math.floor(Math.random()*100),guesses=7,finished=false;
+ const $id=id=>document.getElementById(id),rpsStatus=$id('rpsStatus'),rpsScore=$id('rpsScore');
+ function updateRps(){rpsScore.textContent='You '+rpsYou+' — '+rpsCpu+' Computer';}
+ document.querySelectorAll('[data-rps]').forEach(button=>button.addEventListener('click',()=>{
+  const you=button.dataset.rps,choices=['rock','paper','scissors'],cpu=choices[Math.floor(Math.random()*3)];
+  const win=you!==cpu&&((you==='rock'&&cpu==='scissors')||(you==='paper'&&cpu==='rock')||(you==='scissors'&&cpu==='paper'));
+  if(win)rpsYou++;else if(you!==cpu)rpsCpu++;
+  rpsStatus.textContent='You chose '+you+'. Computer chose '+cpu+'. '+(you===cpu?'Draw!':win?'You win this round!':'Computer wins this round!')+(rpsYou>=5?' You won the match!':rpsCpu>=5?' Computer won the match!':'');
+  if(rpsYou>=5||rpsCpu>=5){rpsYou=0;rpsCpu=0;}
+  updateRps();
+ }));
+ $id('rpsReset').addEventListener('click',()=>{rpsYou=0;rpsCpu=0;rpsStatus.textContent='Score reset. Choose your move!';updateRps()});
+ function updateNumber(){$id('numberCount').textContent='Guesses left: '+guesses;}
+ function resetNumber(){secret=1+Math.floor(Math.random()*100);guesses=7;finished=false;$id('numberGuess').value='';$id('numberStatus').textContent='New number picked! You have 7 guesses.';updateNumber();}
+ function submitNumber(){
+  if(finished)return;
+  const input=$id('numberGuess'),n=Number(input.value);
+  if(!input.value||!Number.isInteger(n)||n<1||n>100){$id('numberStatus').textContent='Enter a whole number from 1 to 100.';return;}
+  guesses--;
+  if(n===secret){$id('numberStatus').textContent='🎉 Correct! You found the number in '+(8-guesses)+' guesses.';finished=true;}
+  else if(guesses===0){$id('numberStatus').textContent='Game over! The number was '+secret+'.';finished=true;}
+  else $id('numberStatus').textContent=n<secret?'Too low! Try a higher number.':'Too high! Try a lower number.';
+  updateNumber();input.value='';input.focus();
+ }
+ $id('numberSubmit').addEventListener('click',submitNumber);
+ $id('numberGuess').addEventListener('keydown',e=>{if(e.key==='Enter')submitNumber()});
+ $id('numberReset').addEventListener('click',resetNumber);
+ const symbols=['🍎','🚀','🐱','⚽','🌟','🎈','🍕','🎮'];let cards=[],open=[],matched=0,locked=false;
+ function shuffleMemory(){
+  cards=[...symbols,...symbols].sort(()=>Math.random()-.5);open=[];matched=0;locked=false;
+  const grid=$id('memoryGrid');grid.innerHTML='';
+  cards.forEach((symbol,i)=>{const b=document.createElement('button');b.className='memory-card';b.type='button';b.textContent='?';b.setAttribute('aria-label','Hidden card '+(i+1));b.addEventListener('click',()=>flip(i,b));grid.appendChild(b)});
+  $id('memoryStatus').textContent='Find all 8 matching pairs!';
+ }
+ function flip(i,b){
+  if(locked||open.some(x=>x.i===i)||b.classList.contains('matched'))return;
+  b.textContent=cards[i];b.classList.add('revealed');b.setAttribute('aria-label',cards[i]);open.push({i,b});
+  if(open.length===2){
+   if(cards[open[0].i]===cards[open[1].i]){
+    open.forEach(x=>{x.b.classList.remove('revealed');x.b.classList.add('matched');x.b.disabled=true});
+    matched++;open=[];$id('memoryStatus').textContent=matched===8?'🏆 Brilliant! You found every pair!':'Pairs found: '+matched+' / 8';
+   }else{
+    locked=true;const pair=open.slice();$id('memoryStatus').textContent='Not a match — try to remember them!';
+    setTimeout(()=>{pair.forEach(x=>{x.b.textContent='?';x.b.classList.remove('revealed');x.b.setAttribute('aria-label','Hidden card')});open=[];locked=false},750);
+   }
+  }
+ }
+ $id('memoryReset').addEventListener('click',shuffleMemory);
+ shuffleMemory();updateRps();updateNumber();
+})();
 
 // Keep an already-open Daily Wordle in sync when the owner changes its answer.
 // Saving a new answer clears the server attempts; this refresh also clears old tile/key colours.
