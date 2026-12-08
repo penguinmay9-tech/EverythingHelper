@@ -492,13 +492,16 @@ restoreSavedGame();
  const questions=[
   ['What is 8 × 7?',['54','56','64'],1],['What is 25% of 80?',['10','20','25'],1],['Which planet is known as the Red Planet?',['Mars','Venus','Jupiter'],0],['How many sides has a hexagon?',['5','6','8'],1],['What is the opposite of ancient?',['Modern','Old','Historic'],0],['Which word is spelt correctly?',['Definately','Definitely','Definitly'],1],['What is 3/4 as a percentage?',['25%','50%','75%'],2],['Which is a mammal?',['Shark','Dolphin','Trout'],1],['How many minutes are in 2 hours?',['100','120','140'],1],['What is the capital of France?',['Rome','Paris','Madrid'],1],['What is 144 ÷ 12?',['11','12','14'],1],['Which gas do plants absorb?',['Oxygen','Carbon dioxide','Hydrogen'],1]
  ];
- function openColor(){
-  const target=colors[seed%colors.length],key='eh_colordle_'+date;let state=read('colordle',{}),attempts=state[date]||[];
+ async function openColor(){
+  let configured=null;try{configured=await fetch('https://everythinghelper-admin-api.onrender.com/api/daily/extra-settings?date='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch{}
+  const target=colors.find(c=>c.name===configured?.color)||colors[seed%colors.length],key='eh_colordle_'+date;let state=read('colordle',{}),attempts=state[date]||[];
   panel.classList.remove('hidden');panel.innerHTML='<div class="panelhead"><h3>🎨 Colordle · '+date+'</h3><button class="close" id="extraClose">✕ Close</button></div><p class="muted">Guess the colour in six tries. The clue gets more helpful after each guess.</p><div id="colorSwatches" class="row"></div><div class="row"><select id="colorGuess" class="field" style="max-width:220px">'+colors.map(c=>'<option value="'+c.name+'">'+c.name[0].toUpperCase()+c.name.slice(1)+'</option>').join('')+'</select><button class="primary" id="colorSubmit">Guess colour</button></div><div class="status" id="colorStatus"></div>';
   const draw=()=>{$('colorSwatches').innerHTML=attempts.map(a=>'<span style="display:inline-block;padding:8px 12px;border-radius:9px;background:'+colors.find(c=>c.name===a)?.hex+';color:white;font-weight:800">'+a+'</span>').join('');$('colorStatus').textContent=attempts.includes(target.name)?'🎉 Correct! The colour was '+target.name+'.':attempts.length>=6?'Game over. The answer was '+target.name+'.':'Clue: '+(attempts.length>=3?target.hint:'You have '+(6-attempts.length)+' guesses left.');$('colorSubmit').disabled=attempts.includes(target.name)||attempts.length>=6;};
   $('extraClose').onclick=()=>panel.classList.add('hidden');$('colorSubmit').onclick=()=>{const guess=$('colorGuess').value;if(attempts.includes(guess))return;attempts.push(guess);state[date]=attempts;save('colordle',state);draw()};draw();panel.scrollIntoView({behavior:'smooth'});
  }
- function openTen(){
+ async function openTen(){
+  let configured=null;try{configured=await fetch('https://everythinghelper-admin-api.onrender.com/api/daily/extra-settings?date='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch{}
+  const customKey=String(configured?.dailyTenKey||'');
   const key='dailyten_'+date;let state=read(key,null);if(!state)state={index:0,score:0,answers:[]};
   panel.classList.remove('hidden');
   function draw(){
