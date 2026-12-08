@@ -18,6 +18,8 @@ services:
         sync: false
       - key: GITHUB_TOKEN
         sync: false
+      - key: OPENAI_API_KEY
+        sync: false
       - key: SITE_ORIGIN
         value: https://penguinmay9-tech.github.io
 
