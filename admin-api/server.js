@@ -112,7 +112,8 @@ app.put("/api/admin/site-settings",auth,async(req,res)=>{
     accentColor:/^#[0-9a-f]{6}$/i.test(String(body.accentColor||""))?String(body.accentColor):"#2563eb",
     backgroundColor:/^#[0-9a-f]{6}$/i.test(String(body.backgroundColor||""))?String(body.backgroundColor):"#f5f8fd",
     showGames:body.showGames!==false,
-    games:{wordle:body.games?.wordle!==false,mathle:body.games?.mathle!==false,colordle:body.games?.colordle!==false,dailyten:body.games?.dailyten!==false}
+    games:{wordle:body.games?.wordle!==false,mathle:body.games?.mathle!==false,colordle:body.games?.colordle!==false,dailyten:body.games?.dailyten!==false},
+    hiddenItems:Array.isArray(body.hiddenItems)?[...new Set(body.hiddenItems.filter(x=>typeof x==="string"&&/^(section|quick|daily|classic|tool):[a-z0-9-]{1,30}$/.test(x)))].slice(0,100):[]
   };
   try{
     await pool.query("INSERT INTO site_settings (id,settings) VALUES (1,$1::jsonb) ON CONFLICT (id) DO UPDATE SET settings=EXCLUDED.settings,updated_at=NOW()",[JSON.stringify(clean)]);
