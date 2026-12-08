@@ -88,7 +88,7 @@ app.use((req,res,next)=>{
   if(req.method==="OPTIONS")return res.sendStatus(204);
   next();
 });
-app.use(express.json({limit:"12kb"}));
+app.use(express.json({limit:"1100kb"}));
 app.get("/health",(req,res)=>res.json({ok:true}));
 
 
@@ -227,5 +227,54 @@ app.post("/api/admin/reset-everything",auth,async(req,res)=>{
     res.status(503).json({error:"Could not reset EverythingHelper. Nothing was changed."});
   }finally{client.release();}
 });
+
+const GITHUB_REPO = "penguinmay9-tech/EverythingHelper";
+const GITHUB_BRANCH = "main";
+const EDITABLE_SITE_FILES = new Set(["index.html","README.md"]);
+async function githubRequest(path,options={}){
+  const token=process.env.GITHUB_TOKEN;
+  if(!token)throw new Error("Super Admin is not connected yet. The owner needs to add the GitHub token in Render environment variables.");
+  const response=await fetch("https://api.github.com/repos/"+GITHUB_REPO+"/contents/"+encodeURIComponent(path),{
+    ...options,
+    headers:{
+      "Accept":"application/vnd.github+json",
+      "Authorization":"Bearer "+token,
+      "X-GitHub-Api-Version":"2022-11-28",
+      "Content-Type":"application/json",
+      ...(options.headers||{})
+    }
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){
+    if(response.status===409||response.status===422)throw new Error("GitHub says this file changed or could not be saved. Reload the file and try again.");
+    if(response.status===401||response.status===403)throw new Error("GitHub permission failed. Check the GITHUB_TOKEN setting in Render.");
+    if(response.status===404)throw new Error("GitHub could not find that file.");
+    throw new Error("GitHub request failed ("+response.status+").");
+  }
+  return data;
+}
+app.get("/api/admin/code-file",auth,async(req,res)=>{
+  const path=String(req.query.path||"");
+  if(!EDITABLE_SITE_FILES.has(path))return res.status(400).json({error:"That file is not available in the safe website editor."});
+  try{
+    const file=await githubRequest(path+"?ref="+GITHUB_BRANCH);
+    const content=Buffer.from(file.content||"","base64").toString("utf8");
+    res.setHeader("Cache-Control","no-store");
+    res.json({path,content,sha:file.sha});
+  }catch(e){console.error("Code editor load:",e.message);res.status(503).json({error:e.message||"Could not load that file."});}
+});
+app.put("/api/admin/code-file",auth,async(req,res)=>{
+  const path=String(req.body.path||""),content=String(req.body.content??""),sha=String(req.body.sha||"");
+  if(!EDITABLE_SITE_FILES.has(path))return res.status(400).json({error:"That file is not available in the safe website editor."});
+  if(!sha||content.length>1000000)return res.status(400).json({error:"Load the file first. Files must be smaller than 1 MB."});
+  try{
+    const saved=await githubRequest(path,{
+      method:"PUT",
+      body:JSON.stringify({message:"Update "+path+" from EverythingHelper Super Admin",content:Buffer.from(content,"utf8").toString("base64"),sha,branch:GITHUB_BRANCH})
+    });
+    res.json({saved:true,sha:saved.content.sha,commit:saved.commit.sha});
+  }catch(e){console.error("Code editor save:",e.message);res.status(503).json({error:e.message||"Could not publish that file."});}
+});
+
 app.use((err,req,res,next)=>{console.error("Request error:",err.message);res.status(400).json({error:"Invalid request."});});
 initializeDatabase().then(()=>app.listen(PORT,"0.0.0.0",()=>console.log("EverythingHelper daily puzzle API is running."))).catch(err=>{console.error("Database setup failed:",err.message);process.exit(1);});
