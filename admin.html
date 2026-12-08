@@ -57,6 +57,15 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <div><label for="backgroundColor">Page background</label><input id="backgroundColor" type="color" value="#f5f8fd"></div>
 </div>
 <label><input id="showGames" type="checkbox" checked style="width:auto;margin-right:8px">Show Games section (Wordle, Mathle, ColorDle and Daily Ten)</label>
+<div style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px">
+ <h2>Game controls</h2><p>Choose which games visitors can see. Wordle and Mathle daily answers are managed above.</p>
+ <div class="grid">
+  <label><input id="gameWordle" type="checkbox" checked style="width:auto;margin-right:8px">Wordle</label>
+  <label><input id="gameMathle" type="checkbox" checked style="width:auto;margin-right:8px">Mathle</label>
+  <label><input id="gameColordle" type="checkbox" checked style="width:auto;margin-right:8px">Colordle</label>
+  <label><input id="gameDailyTen" type="checkbox" checked style="width:auto;margin-right:8px">Daily Ten</label>
+ </div>
+</div>
 <div class="grid"><button class="secondary" id="loadSiteButton">Load saved website settings</button><button id="saveSiteButton">Publish website changes</button></div>
 <div id="siteStatus" class="status hidden" role="status"></div>
 </div>
@@ -125,13 +134,18 @@ async function loadSiteSettings(){
  $("accentColor").value=s.accentColor||"#2563eb";
  $("backgroundColor").value=s.backgroundColor||"#f5f8fd";
  $("showGames").checked=s.showGames!==false;
+ const games=s.games||{};
+ $("gameWordle").checked=games.wordle!==false;
+ $("gameMathle").checked=games.mathle!==false;
+ $("gameColordle").checked=games.colordle!==false;
+ $("gameDailyTen").checked=games.dailyten!==false;
  showStatus("siteStatus","Loaded saved website settings.");
 }
 $("loadSiteButton").addEventListener("click",async()=>{try{await loadSiteSettings()}catch(e){showStatus("siteStatus",e.message,true)}});
 $("saveSiteButton").addEventListener("click",async()=>{
  const b=$("saveSiteButton");b.disabled=true;
  try{
-  const settings={siteTitle:$("siteTitle").value,heroTitle:$("heroTitle").value,heroDescription:$("heroDescription").value,accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked};
+  const settings={siteTitle:$("siteTitle").value,heroTitle:$("heroTitle").value,heroDescription:$("heroDescription").value,accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked,games:{wordle:$("gameWordle").checked,mathle:$("gameMathle").checked,colordle:$("gameColordle").checked,dailyten:$("gameDailyTen").checked}};
   await request("/api/admin/site-settings",{method:"PUT",body:JSON.stringify(settings)});
   showStatus("siteStatus","Published! Refresh the public website to see your changes.");
  }catch(e){showStatus("siteStatus",e.message,true)}finally{b.disabled=false}
