@@ -147,8 +147,7 @@ function adminLoginView(){
   '<p class="muted">Your games and progress are saved locally in this browser.</p>';
 }
 $('adminToggle').onclick=()=>{
- $('adminPanel').classList.remove('hidden');
- adminLoginView();
+ window.location.href='admin.html';
 };
 $('adminClose').onclick=()=>$('adminPanel').classList.add('hidden');
 
@@ -304,6 +303,12 @@ function restoreSavedGame(){
  game=saved;mountGamePanel();
 }
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
+$('wordLengthSelect').addEventListener('change',()=>{
+ const length=Number($('wordLengthSelect').value);
+ if(game&&game.type==='word'){
+  startGame(game.mode,length);
+ }
+});
 
 function typeKey(k){
  if(!game||game.done||game.busy)return;
