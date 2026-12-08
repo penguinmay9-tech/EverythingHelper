@@ -234,7 +234,7 @@ const EDITABLE_SITE_FILES = new Set(["index.html","README.md"]);
 async function githubRequest(path,options={}){
   const token=process.env.GITHUB_TOKEN;
   if(!token)throw new Error("Super Admin is not connected yet. The owner needs to add the GitHub token in Render environment variables.");
-  const response=await fetch("https://api.github.com/repos/"+GITHUB_REPO+"/contents/"+encodeURIComponent(path),{
+  const response=await fetch("https://api.github.com/repos/"+GITHUB_REPO+"/contents/"+path,{
     ...options,
     headers:{
       "Accept":"application/vnd.github+json",
