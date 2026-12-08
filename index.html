@@ -39,7 +39,7 @@ body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
 .extra-games{margin-top:14px}.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}.memory-card{min-height:58px;border:1px solid var(--line);border-radius:10px;background:#edf3ff;color:#1d4ed8;font-size:23px;font-weight:850}.memory-card.revealed,.memory-card.matched{background:#dbeafe;border-color:#93bafc}.memory-card:disabled{opacity:1;cursor:default}@media(max-width:620px){.memory-card{min-height:48px}}
 </style></head>
 <body>
-<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
+<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
 <main>
 <section class="account-wrap">
  <div class="account-banner" id="accountBanner">
@@ -56,8 +56,7 @@ body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
   <button class="quickcard" data-quick-tool="todo"><span>☑️</span><b>To-do list</b><small>Organise your tasks</small></button>
   <button class="quickcard" data-quick-tool="notes"><span>📝</span><b>Notes</b><small>Save an idea</small></button>
   <button class="quickcard" data-quick-tool="flash"><span>🗂️</span><b>Flashcards</b><small>Test what you know</small></button>
-  <button class="quickcard" data-quick-game="daily-word"><span>🟩</span><b>Daily Wordle</b><small>Today's word puzzle</small></button>
-  <button class="quickcard" data-quick-game="daily-math"><span>➗</span><b>Daily Mathle</b><small>Today's maths puzzle</small></button>
+
  </div>
 </section>
 <section id="toolsSection">
@@ -65,16 +64,7 @@ body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
 <div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
 <div class="grid" id="toolGrid"></div><div id="toolPanel"></div>
 </section>
-<section class="games" id="gamesSection"><div class="head"><div><h2>🎮 Games</h2><div class="muted">Daily puzzles and unlimited practice.</div></div></div>
-<div class="gamegrid">
-<div class="gamecard"><h3>🟩 Wordle</h3><p>Daily Wordle uses the length set by the owner. Choose 4–12 letters below for unlimited practice.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
-<div class="gamecard"><h3>➗ Mathle</h3><p>Guess the hidden five-character arithmetic equation in five tries. Use digits, +, − and =.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited Mathle</button></div></div>
-</div><div class="gamegrid extra-games">
-<div class="gamecard"><h3>✊ Maths Rock Paper Scissors</h3><p>Solve a quick mental-maths question before each round. First to five wins!</p><p class="pill" id="rpsQuestion">Loading a maths question…</p><div class="row"><input class="field" id="rpsAnswer" type="number" placeholder="Your answer" style="max-width:150px"><button class="secondary" id="rpsCheck">Check answer</button></div><div class="gameModes"><button class="mode" data-rps="rock">✊ Rock</button><button class="mode" data-rps="paper">✋ Paper</button><button class="mode" data-rps="scissors">✌️ Scissors</button></div><p class="status" id="rpsStatus" aria-live="polite">Answer the question to unlock your move.</p><p class="pill" id="rpsScore">You 0 — 0 Computer</p><button class="secondary" id="rpsReset">Reset score</button></div>
-<div class="gamecard"><h3>🔢 Number Detective</h3><p>Use higher/lower clues and a halfway strategy to find the hidden number from 1 to 100.</p><p class="pill" id="numberTip">Learning tip: guessing near the middle helps you narrow the range quickly.</p><div class="row"><input class="field" id="numberGuess" type="number" min="1" max="100" placeholder="Enter a number" style="max-width:180px"><button class="primary" id="numberSubmit">Guess</button><button class="secondary" id="numberReset">New number</button></div><p class="status" id="numberStatus" aria-live="polite">You have 7 guesses. Good luck!</p><p class="pill" id="numberCount">Guesses left: 7</p></div>
-<div class="gamecard"><h3>🧠 Learning Match</h3><p>Match each maths question to its answer. Read the feedback to practise multiplication, fractions and percentages.</p><div class="memory-grid" id="memoryGrid"></div><p class="status" id="memoryStatus" aria-live="polite">Find the matching pairs!</p><button class="secondary" id="memoryReset">Shuffle cards</button></div>
-</div><div class="gamepanel panel hidden" id="gamePanel"></div>
-</section>
+
 <footer class="foot">EverythingHelper · Progress saved in this browser.</footer>
 <div class="admin-panel hidden" id="adminPanel"><div class="panelhead"><h3>🔐 Admin panel</h3><button class="close" id="adminClose">✕ Close</button></div><div id="adminContent"></div></div>
 <button class="admin-toggle" id="adminToggle" type="button">Admin</button>
@@ -97,7 +87,7 @@ async function applyPublishedSiteSettings(){
    const hero=$("heroTitle")?.closest(".hero");
    if(hero){hero.style.backgroundColor=s.backgroundColor;hero.style.backgroundImage="none";}
   }
-  $("gamesSection").classList.toggle("hidden",s.showGames===false);
+  const gamesSection=$("gamesSection");if(gamesSection)gamesSection.classList.toggle("hidden",s.showGames===false);
  }catch(e){/* The site continues using its built-in design if settings cannot load. */}
 }
 applyPublishedSiteSettings();
@@ -561,10 +551,7 @@ showAccount('signup');
   const id=button.getAttribute('data-quick-tool');
   if(typeof openTool==='function')openTool(id);
  }));
- document.querySelectorAll('[data-quick-game]').forEach(button=>button.addEventListener('click',()=>{
-  const mode=button.getAttribute('data-quick-game');
-  if(typeof startGame==='function')startGame(mode);
- }));
+ 
 })();
 </script>
 </body></html>
