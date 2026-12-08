@@ -20,8 +20,8 @@
 .quickcard span{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#edf3ff;font-size:22px}
 .quickcard b,.quickcard small{display:block}.quickcard small{color:var(--muted);font-size:12px;margin-top:2px}
 .quickstart{margin:4px 0 25px}
-body.dark{--ink:#e8eefb;--muted:#aab6cb;--line:#2b3b55;--bg:#101827;background:var(--bg);color:var(--ink)}
-body.dark .top{background:#111d2eee;border-color:var(--line)}
+body.dark{color-scheme:dark;--ink:#f0f4ff;--muted:#b4c1d8;--line:#34445f;--bg:#0b1220;background:radial-gradient(ellipse at 15% -10%,#1b3154 0,transparent 42%),linear-gradient(160deg,#0b1220,#111b2d 60%,#0d1728);color:var(--ink)}
+body.dark .top{background:#0e1929eF;border-color:#34445f;box-shadow:0 8px 28px #0005}body.dark .hero{box-shadow:0 16px 40px #0003}body.dark .tool,body.dark .quickcard,body.dark .gamecard,body.dark .panel,body.dark .admin-panel{box-shadow:0 10px 30px #0003}body.dark .btn,body.dark .filter,body.dark .secondary{background:#22324b;color:#eaf1ff;border-color:#405573}body.dark .btn.active,body.dark .filter.active{background:#254a7c;color:#dceaff;border-color:#4d80c1}body.dark .primary{background:#3978ef;border-color:#3978ef;color:white}body.dark .field,body.dark textarea,body.dark select{background:#111e31;color:#f0f4ff;border-color:#40516b}body.dark .daily-question{background:#17263b}body.dark .item{background:#17263b}body.dark .memory-card{background:#203957;color:#e7f0ff;border-color:#405c80}body.dark .memory-card.revealed,body.dark .memory-card.matched{background:#294d78}body.dark .tile{background:#142238;color:#f5f7ff}body.dark .tile.filled{border-color:#8193ad}
 body.dark .btn,body.dark .filter,body.dark .secondary,body.dark .tool,body.dark .quickcard,body.dark .gamecard,body.dark .panel,body.dark .admin-panel,body.dark .account-banner,body.dark .field,body.dark textarea,body.dark select,body.dark .item{background:#19263a;color:var(--ink);border-color:var(--line)}
 body.dark .hero{background:linear-gradient(120deg,#1b3153,#172438);border-color:#2b4772}
 body.dark .quickcard span,body.dark .ico{background:#243958}
@@ -503,8 +503,8 @@ restoreSavedGame();
   panel.classList.remove('hidden');
   function draw(){
    if(state.index>=10){panel.innerHTML='<div class="panelhead"><h3>🔟 Daily Ten · '+date+'</h3><button class="close" id="extraClose">✕ Close</button></div><div class="large">You scored '+state.score+' / 10</div><p>Come back tomorrow for a new set!</p>';save(key,state);$('extraClose').onclick=()=>panel.classList.add('hidden');return}
-   const q=questions[(seed+state.index*5)%questions.length];panel.innerHTML='<div class="panelhead"><h3>🔟 Daily Ten · Question '+(state.index+1)+'/10</h3><button class="close" id="extraClose">✕ Close</button></div><p class="muted">One point for each correct answer.</p><h3>'+q[0]+'</h3><div class="items">'+q[1].map((v,i)=>'<button class="secondary" data-ten="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('')+'</div><div class="status">Score: '+state.score+' / '+state.index+'</div>';
-   $('extraClose').onclick=()=>panel.classList.add('hidden');panel.querySelectorAll('[data-ten]').forEach(b=>b.onclick=()=>{const correct=+b.dataset.ten===q[2];if(correct)state.score++;state.answers.push(+b.dataset.ten);state.index++;save(key,state);draw()});
+   const q=questions[(seed+state.index*5)%questions.length];const correctIndex=/^[ABC]{10}$/.test(customKey)?'ABC'.indexOf(customKey[state.index]):q[2];panel.innerHTML='<div class="panelhead"><h3>🔟 Daily Ten · Question '+(state.index+1)+'/10</h3><button class="close" id="extraClose">✕ Close</button></div><p class="muted">One point for each correct answer.</p><h3>'+q[0]+'</h3><div class="items">'+q[1].map((v,i)=>'<button class="secondary" data-ten="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('')+'</div><div class="status">Score: '+state.score+' / '+state.index+'</div>';
+   $('extraClose').onclick=()=>panel.classList.add('hidden');panel.querySelectorAll('[data-ten]').forEach(b=>b.onclick=()=>{const correct=+b.dataset.ten===correctIndex;if(correct)state.score++;state.answers.push(+b.dataset.ten);state.index++;save(key,state);draw()});
   }
   draw();panel.scrollIntoView({behavior:'smooth'});
  }
