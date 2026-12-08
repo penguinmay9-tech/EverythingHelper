@@ -59,6 +59,11 @@ body.dark .gamecard,body.dark .daily-question{background:#19263a;color:var(--ink
 .classic-status{text-align:center;min-height:24px;font-weight:750;margin:8px}
 body.dark .classic-card{background:#19263a;color:var(--ink);border-color:var(--line)}
 @media(max-width:700px){.classic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:470px){.classic-grid{grid-template-columns:1fr}}
+
+/* Chess.com-inspired play layout */
+.chess-app{margin-top:12px}.chess-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.chess-toolbar label{font-weight:750;display:flex;align-items:center;gap:8px}.chess-toolbar select{width:auto;min-width:170px}.chess-layout{display:grid;grid-template-columns:minmax(260px,520px) minmax(180px,1fr);gap:16px;align-items:start}.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:5px solid #263b32;border-radius:5px;overflow:hidden}.chess-square{border:0;border-radius:0;aspect-ratio:1;display:grid;place-items:center;padding:0;font-family:"Segoe UI Symbol",serif;font-size:clamp(22px,5vw,52px);line-height:1}.chess-square.light{background:#eeeed2;color:#202020}.chess-square.dark{background:#769656;color:#202020}.chess-square.selected{background:#f6f669}.chess-square.target{box-shadow:inset 0 0 0 5px #d5e7a2}.chess-side{border:1px solid var(--line);border-radius:12px;padding:12px;min-height:180px}.chess-moves{max-height:280px;overflow:auto;margin:10px 0;font-size:14px}.chess-moves div{display:grid;grid-template-columns:32px 1fr 1fr;padding:4px;border-bottom:1px solid var(--line)}.chess-moves span{color:var(--muted)}.chess-side button{margin:4px 4px 0 0}
+body.dark .chess-side{background:#19263a;border-color:var(--line)}body.dark .chess-square.light{background:#eeeed2;color:#202020}body.dark .chess-square.dark{background:#769656;color:#202020}
+@media(max-width:650px){.chess-layout{grid-template-columns:1fr}.chess-side{min-height:120px}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
@@ -572,6 +577,54 @@ showAccount('signup');
  function reaction(){let waiting=false,started=0,timer=null;open('⚡ Reaction Test','<div class="classic-status" id="reactStatus">Press Start, then wait for the panel to turn green.</div><button class="primary" id="reactStart">Start</button><button class="secondary" id="reactArea" disabled style="display:block;width:100%;height:130px;margin-top:12px">Wait…</button>');$('reactStart').onclick=()=>{clearTimeout(timer);waiting=true;$('reactArea').disabled=false;$('reactArea').style.background='#d97706';$('reactArea').textContent='Wait for green…';status('Do not click yet!');timer=setTimeout(()=>{if(waiting){waiting=false;started=performance.now();$('reactArea').style.background='#16a34a';$('reactArea').textContent='CLICK NOW!'}},1000+Math.random()*3000)};$('reactArea').onclick=()=>{if(waiting){clearTimeout(timer);waiting=false;status('Too soon! Press Start to try again.')}else if(started){status('Your time: '+Math.round(performance.now()-started)+' ms');started=0}};cleanup=()=>clearTimeout(timer);}
  function number(){let answer=Math.floor(Math.random()*100)+1,tries=0;open('🔢 Number Guess','<p>Guess a number from 1 to 100.</p><div class="row"><input class="field" id="numGuess" type="number" min="1" max="100" placeholder="Your guess"><button class="primary" id="numTry">Guess</button></div><div class="classic-status" id="numStatus">You have unlimited guesses.</div><button class="secondary" id="numAgain">New number</button>');function fresh(){answer=Math.floor(Math.random()*100)+1;tries=0;status('You have unlimited guesses.');$('numGuess').value=''}$('numAgain').onclick=fresh;$('numTry').onclick=()=>{let n=Number($('numGuess').value);if(!Number.isInteger(n)||n<1||n>100){status('Enter a whole number from 1 to 100.');return}tries++;status(n===answer?'🎉 Correct! You got it in '+tries+' guesses.':n<answer?'Too low — try higher.':'Too high — try lower.')};}
  function boardGame(kind){let check=kind==='checkers',pieces=check?['⚫','','⚫','','⚫','','⚫','','','⚫','','⚫','','⚫','','','', '', '', '', '', '', '', '', '','🔴','','🔴','','🔴','','','🔴','','🔴','','🔴','']:['♜','♞','♝','♛','♚','♝','♞','♜',...'♟'.repeat(8),...' '.repeat(32),...'♙'.repeat(8),'♖','♘','♗','♕','♔','♗','♘','♖'];let selected=-1,turn=check?'🔴':'white';open(check?'🔴 Checkers':'♟️ Chess','<div class="classic-status">'+(check?'Red moves first. Move one diagonal square forward.':'White moves first. Select a piece, then a destination. This is a casual board; full legal-move and check rules are not enforced.')+'</div><div class="classic-board" id="boardGame" style="grid-template-columns:repeat(8, minmax(30px,42px))"></div><button class="secondary" id="boardReset">Reset board</button>');function render(){ $('boardGame').innerHTML=pieces.map((p,i)=>'<button class="classic-cell '+((Math.floor(i/8)+i%8)%2?'dark-square ':'')+(selected===i?'selected':'')+'" data-square="'+i+'">'+(p||'')+'</button>').join('');root.querySelectorAll('[data-square]').forEach(x=>x.onclick=()=>{let i=+x.dataset.square;if(selected<0){if(!pieces[i])return;if(check&&!pieces[i].includes(turn==='🔴'?'🔴':'⚫'))return;selected=i;render();return}if(i===selected){selected=-1;render();return}if(!pieces[i]||pieces[i]!==pieces[selected]){if(check){let dr=Math.floor(i/8)-Math.floor(selected/8),dc=Math.abs(i%8-selected%8);if(Math.abs(dc)===1&&dr===(turn==='🔴'?-1:1)){pieces[i]=pieces[selected];pieces[selected]='';turn=turn==='🔴'?'⚫':'🔴';status(turn+' turn')}}else{pieces[i]=pieces[selected];pieces[selected]='';turn=turn==='white'?'black':'white';status(turn+' turn')} }selected=-1;render()})} $('boardReset').onclick=()=>boardGame(kind);render();}
- document.querySelectorAll('[data-classic]').forEach(b=>b.addEventListener('click',()=>({connect,ttt:startTTT,memory,reaction,number,chess:()=>boardGame('chess'),checkers:()=>boardGame('checkers')}[b.dataset.classic])()));
+
+ async function officialChess(){
+  open('♟️ Chess','<div class="chess-app"><div class="chess-toolbar"><label>Play against computer <select id="chessLevel"><option value="1">Level 1 · Beginner</option><option value="2">Level 2 · Easy</option><option value="3" selected>Level 3 · Club</option><option value="4">Level 4 · Strong</option><option value="5">Level 5 · Expert</option></select></label><button class="secondary" id="chessNew">New game</button></div><div class="chess-layout"><div><div class="chess-board" id="officialBoard" aria-label="Chess board"></div><div class="classic-status" id="chessStatus">Loading chess rules…</div></div><aside class="chess-side"><b>Moves</b><div id="chessMoves" class="chess-moves">White plays first.</div><p class="muted">Choose a white piece, then a highlighted square. The computer plays Black.</p><button class="secondary" id="chessUndo">Undo move</button><button class="secondary" id="chessFlip">Flip board</button></aside></div></div>');
+  const boardEl=$('officialBoard'),statusEl=$('chessStatus'),movesEl=$('chessMoves');
+  const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js';
+  script.onerror=()=>{statusEl.textContent='Could not load the chess rules library. Check your internet connection and try again.'};
+  script.onload=()=>{
+   let game=new Chess(),selected=null,flipped=false,busy=false,history=[];
+   const glyphs={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}};
+   const files='abcdefgh';
+   function finishText(){if(game.in_checkmate())return 'Checkmate — '+(game.turn()==='w'?'Black':'White')+' wins!';if(game.in_stalemate())return 'Draw — stalemate.';if(game.in_threefold_repetition())return 'Draw — threefold repetition.';if(game.insufficient_material())return 'Draw — insufficient material.';if(game.in_draw())return 'Draw.';return (game.turn()==='w'?'White':'Black')+' to move'+(game.in_check()?' · Check':'');}
+   function render(){
+    const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+    const legal=selected?game.moves({square:selected,verbose:true}):[];
+    boardEl.innerHTML=rows.map(r=>cols.map(c=>{const sq=files[c]+(8-r),p=game.get(sq),light=(r+c)%2===0,active=selected===sq,target=legal.some(m=>m.to===sq);return '<button class="chess-square '+(light?'light':'dark')+(active?' selected':'')+(target?' target':'')+'" data-sq="'+sq+'" aria-label="'+sq+(p?' '+p.color+' '+p.type:'')+'">'+(p?glyphs[p.color][p.type]:'')+'</button>'}).join('')).join('');
+    boardEl.querySelectorAll('[data-sq]').forEach(btn=>btn.onclick=()=>tap(btn.dataset.sq));
+    const hist=game.history();movesEl.innerHTML=hist.length?Array.from({length:Math.ceil(hist.length/2)},(_,i)=>'<div><span>'+(i+1)+'.</span> '+(hist[i*2]||'')+' <b>'+(hist[i*2+1]||'')+'</b></div>').join(''):'White plays first.';
+    statusEl.textContent=busy?'Computer is thinking…':finishText();
+    $('chessUndo').disabled=hist.length===0||busy;
+   }
+   function tap(sq){
+    if(busy||game.game_over()||game.turn()!=='w')return;
+    const piece=game.get(sq);
+    if(selected){let moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);if(moves.length){let promotion=moves.find(m=>m.promotion==='q');game.move({from:selected,to:sq,promotion:promotion?'q':undefined});selected=null;render();if(!game.game_over())setTimeout(aiMove,120);return}}
+    selected=piece&&piece.color==='w'?sq:null;render();
+   }
+   const values={p:100,n:320,b:335,r:500,q:900,k:20000};
+   function evaluate(){let score=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=game.get(files[c]+(8-r));if(!p)continue;let center=3.5-(Math.abs(3.5-r)+Math.abs(3.5-c))/2;let val=values[p.type]+(p.type==='p'?(p.color==='w'?r:7-r)*7:Math.round(center*5));score+=(p.color==='b'?val:-val)}return score}
+   function search(depth,alpha,beta){
+    if(game.in_checkmate())return game.turn()==='b'?-99999:99999;
+    if(game.game_over()||depth===0)return evaluate();
+    let moves=game.moves({verbose:true});moves.sort((a,b)=>(b.captured?values[b.captured]:0)-(a.captured?values[a.captured]:0));
+    if(game.turn()==='b'){let best=-Infinity;for(const m of moves){game.move(m);best=Math.max(best,search(depth-1,alpha,beta));game.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break}return best}
+    let best=Infinity;for(const m of moves){game.move(m);best=Math.min(best,search(depth-1,alpha,beta));game.undo();beta=Math.min(beta,best);if(beta<=alpha)break}return best;
+   }
+   function aiMove(){
+    if(game.game_over())return;busy=true;render();setTimeout(()=>{const level=Number($('chessLevel').value),depth=level<=2?1:level<=4?2:3;let moves=game.moves({verbose:true}),best=-Infinity,choices=[];
+     for(const m of moves){game.move(m);let score=search(depth-1,-Infinity,Infinity);game.undo();score+=Math.random()*((6-level)*28);if(score>best){best=score;choices=[m]}else if(score===best)choices.push(m)}
+     if(choices.length)game.move(choices[Math.floor(Math.random()*choices.length)]);busy=false;render();
+    },80);
+   }
+   $('chessNew').onclick=()=>{game=new Chess();selected=null;busy=false;render()};
+   $('chessUndo').onclick=()=>{if(busy)return;game.undo();if(game.turn()==='b')game.undo();selected=null;render()};
+   $('chessFlip').onclick=()=>{flipped=!flipped;render()};
+   render();
+  };
+  document.head.appendChild(script);
+ }
+\n document.querySelectorAll('[data-classic]').forEach(b=>b.addEventListener('click',()=>({connect,ttt:startTTT,memory,reaction,number,chess:()=>officialChess(),checkers:()=>boardGame('checkers')}[b.dataset.classic])()));
 })();
 </script>\n</body></html>
