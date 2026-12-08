@@ -187,7 +187,8 @@ app.get("/api/admin/puzzles",auth,async(req,res)=>{
     const date=String(req.query.date||londonDate());
     if(!validDate(date))return res.status(400).json({error:"Choose today or a future date within one year."});
     const wordLength=await getConfig(date),word=await getAnswer(date,"word",wordLength),math=await getAnswer(date,"math",0);
-    res.setHeader("Cache-Control","no-store");res.json({date,wordLength,word,math});
+    const extras=await pool.query("SELECT color_answer,daily_ten_key FROM extra_daily_answers WHERE puzzle_date=$1",[date]);const extra=extras.rows[0]||{};
+    res.setHeader("Cache-Control","no-store");res.json({date,wordLength,word,math,color:extra.color_answer||"red",dailyTenKey:extra.daily_ten_key||""});
   }catch(e){console.error("Admin load:",e.message);res.status(503).json({error:"Could not load puzzle settings."});}
 });
 app.post("/api/admin/extra-games",auth,async(req,res)=>{
