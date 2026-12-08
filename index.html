@@ -28,7 +28,7 @@
 </section>
 <section class="games" id="gamesSection"><div class="head"><div><h2>🎮 Games</h2><div class="muted">Daily puzzles and unlimited practice.</div></div></div>
 <div class="gamegrid">
-<div class="gamecard"><h3>🟩 Wordle</h3><p>Daily Wordle uses the length chosen by the admin. Pick 4–12 letters below for unlimited practice.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
+<div class="gamecard"><h3>🟩 Wordle</h3><p>Daily Wordle uses the selected word length. Pick 4–12 letters below for unlimited practice.</p><div class="row"><div class="fieldbox" style="max-width:190px"><label for="wordLengthSelect">Word length</label><select class="field" id="wordLengthSelect"><option value="4">4 letters</option><option value="5" selected>5 letters</option><option value="6">6 letters</option><option value="7">7 letters</option><option value="8">8 letters</option><option value="9">9 letters</option><option value="10">10 letters</option><option value="11">11 letters</option><option value="12">12 letters</option></select></div></div><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited Wordle</button></div></div>
 <div class="gamecard"><h3>➗ Mathle</h3><p>Guess the hidden five-character arithmetic equation in five tries. Use digits, +, − and =.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited Mathle</button></div></div>
 </div><div class="gamepanel panel hidden" id="gamePanel"></div>
 </section>
@@ -39,22 +39,6 @@
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PUZZLE_API='https://everythinghelper-admin-api.onrender.com';
-function getDailyPlayerId(){
- let id=localStorage.getItem('eh_daily_player_id');
- if(!id){
-  id=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
-  localStorage.setItem('eh_daily_player_id',id);
- }
- return id;
-}
-async function puzzleApi(path,options={}){
- const headers=Object.assign({'Content-Type':'application/json'},options.headers||{});
- const response=await fetch(PUZZLE_API+path,Object.assign({},options,{headers,cache:'no-store'}));
- const data=await response.json().catch(()=>({error:'The puzzle service returned an unreadable response.'}));
- if(!response.ok)throw new Error(data.error||('Puzzle service error ('+response.status+').'));
- return data;
-}
 function getProfiles(){try{return JSON.parse(localStorage.getItem('eh_profiles')||'{}')}catch{return {}}}
 let currentUser=localStorage.getItem('eh_active_user')||'';
 if(currentUser&&!getProfiles()[currentUser]){currentUser='';localStorage.removeItem('eh_active_user')}
@@ -142,73 +126,15 @@ $('accountOpen').onclick=()=>{
 };
 updateAccountBanner();
 
-function adminToken(){return sessionStorage.getItem('eh_admin_token')||''}
-async function adminRequest(path,options={}){
- const headers=Object.assign({},options.headers||{});
- if(adminToken())headers.Authorization='Bearer '+adminToken();
- return puzzleApi(path,Object.assign({},options,{headers}));
-}
-function adminStatus(message){const node=$('adminStatus');if(node)node.textContent=message}
 function adminLoginView(){
- $('adminContent').innerHTML='<p class="muted">Sign in to manage the daily puzzles shared by everyone.</p><div class="fieldbox"><label for="adminPassword">Admin password</label><input class="field" id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter admin password"></div><div class="row"><button class="primary" id="adminLogin">Log in</button></div><div class="admin-status" id="adminStatus"></div>';
- $('adminLogin').onclick=async()=>{
-  const password=$('adminPassword').value;
-  adminStatus('Checking…');$('adminLogin').disabled=true;
-  try{
-   const result=await puzzleApi('/api/admin/login',{method:'POST',body:JSON.stringify({password})});
-   sessionStorage.setItem('eh_admin_token',result.token);
-   $('adminPassword').value='';
-   await adminEditorView();
-  }catch(e){adminStatus(e.message)}
-  finally{if($('adminLogin'))$('adminLogin').disabled=false}
- };
-}
-function adminEditorMarkup(data){
- const date=data.date||londonDate(new Date());
- const options=Array.from({length:9},(_,i)=>'<option value="'+(i+4)+'"'+((i+4)===data.wordLength?' selected':'')+'>'+(i+4)+' letters</option>').join('');
  $('adminContent').innerHTML=
-  '<p class="muted">Changes here update the daily puzzles for everyone. You can set today or a future date.</p>'+
-  '<div class="fieldbox"><label for="adminDate">Puzzle date</label><input class="field" id="adminDate" type="date" value="'+esc(date)+'"></div>'+
-  '<div class="admin-section"><h4>🟩 Daily Wordle</h4><div class="fieldbox"><label for="adminWordLength">Word length</label><select class="field" id="adminWordLength">'+options+'</select></div><div class="fieldbox"><label for="adminWord">Answer</label><input class="field" id="adminWord" maxlength="12" value="'+esc(data.word||'')+'" placeholder="Type the answer"></div><div class="row"><button class="primary" id="saveAdminWord">Save Wordle</button></div></div>'+
-  '<div class="admin-section"><h4>➗ Daily Mathle</h4><div class="fieldbox"><label for="adminMath">Correct equation</label><input class="field" id="adminMath" maxlength="5" value="'+esc(data.math||'')+'" placeholder="Example: 3+2=5"></div><div class="row"><button class="primary" id="saveAdminMath">Save Mathle</button></div></div>'+
-  '<div class="row"><button class="secondary" id="adminReload">Reload date</button><button class="secondary" id="adminLogout">Log out</button></div><div class="admin-status" id="adminStatus"></div>';
- $('adminDate').onchange=()=>adminLoadDate();
- $('saveAdminWord').onclick=async()=>{
-  const date=$('adminDate').value,wordLength=Number($('adminWordLength').value),answer=$('adminWord').value.trim();
-  adminStatus('Saving the shared Wordle…');$('saveAdminWord').disabled=true;
-  try{await adminRequest('/api/admin/wordle',{method:'POST',body:JSON.stringify({date,wordLength,answer})});adminStatus('Saved! Everyone will get this '+wordLength+'-letter Wordle on '+date+'.')}
-  catch(e){adminStatus(e.message)}
-  finally{$('saveAdminWord').disabled=false}
- };
- $('saveAdminMath').onclick=async()=>{
-  const date=$('adminDate').value,answer=$('adminMath').value.trim();
-  adminStatus('Saving the shared Mathle…');$('saveAdminMath').disabled=true;
-  try{await adminRequest('/api/admin/mathle',{method:'POST',body:JSON.stringify({date,answer})});adminStatus('Saved! Everyone will get this Mathle on '+date+'.')}
-  catch(e){adminStatus(e.message)}
-  finally{$('saveAdminMath').disabled=false}
- };
- $('adminReload').onclick=()=>adminLoadDate();
- $('adminLogout').onclick=()=>{sessionStorage.removeItem('eh_admin_token');adminLoginView()};
-}
-async function adminLoadDate(){
- const date=$('adminDate')?.value||londonDate(new Date());
- adminStatus('Loading puzzle settings…');
- try{
-  const data=await adminRequest('/api/admin/puzzles?date='+encodeURIComponent(date));
-  adminEditorMarkup(data);
- }catch(e){
-  if(e.message.toLowerCase().includes('session expired')||e.message.toLowerCase().includes('sign in')){
-   sessionStorage.removeItem('eh_admin_token');adminLoginView();
-  }else adminStatus(e.message);
- }
-}
-async function adminEditorView(){
- $('adminContent').innerHTML='<p class="muted">Loading…</p>';
- await adminLoadDate();
+  '<p><strong>GitHub-only mode</strong></p>'+
+  '<p class="muted">EverythingHelper is running as a static GitHub Pages site. Daily puzzles work without a server, but this hosting cannot securely save admin changes for every visitor. The puzzle answers are generated automatically each day.</p>'+
+  '<p class="muted">Your games and progress are saved locally in this browser.</p>';
 }
 $('adminToggle').onclick=()=>{
  $('adminPanel').classList.remove('hidden');
- if(adminToken())adminEditorView();else adminLoginView();
+ adminLoginView();
 };
 $('adminClose').onclick=()=>$('adminPanel').classList.add('hidden');
 
@@ -320,37 +246,31 @@ function mountGamePanel(){
  let type=game.type,daily=game.daily,mode=game.mode,panel=$('gamePanel');
  panel.classList.remove('hidden');
  if(type==='word'&&$('wordLengthSelect'))$('wordLengthSelect').value=String(game.wordLength);
- panel.innerHTML='<div class="panelhead"><div><h3>'+(type==='word'?'🟩 ':'➗ ')+(daily?'Daily ':'Unlimited ')+(type==='word'?'Wordle':'Mathle')+'</h3><span class="pill">'+(daily?'Shared daily puzzle':'Unlimited practice')+'</span></div><button class="close" id="gameClose">✕ Close</button></div><p class="muted">'+(type==='word'?'Find the '+game.wordLength+'-letter word in six guesses.':'Find the valid five-character equation in five guesses.')+' <span data-countdown></span></p><div class="board" id="board"></div><div class="status" id="gameStatus"></div><div class="keyboard" id="keyboard"></div><div class="row" style="justify-content:center"><button class="primary" id="submit">Enter</button><button class="secondary" id="backspace">⌫ Delete</button>'+(daily?'':'<button class="secondary" id="newGame">New puzzle</button>')+'</div><div class="pill" id="gameStats"></div>';
+ panel.innerHTML='<div class="panelhead"><div><h3>'+(type==='word'?'🟩 ':'➗ ')+(daily?'Daily ':'Unlimited ')+(type==='word'?'Wordle':'Mathle')+'</h3><span class="pill">'+(daily?'Daily puzzle on this device':'Unlimited practice')+'</span></div><button class="close" id="gameClose">✕ Close</button></div><p class="muted">'+(type==='word'?'Find the '+game.wordLength+'-letter word in six guesses.':'Find the valid five-character equation in five guesses.')+' <span data-countdown></span></p><div class="board" id="board"></div><div class="status" id="gameStatus"></div><div class="keyboard" id="keyboard"></div><div class="row" style="justify-content:center"><button class="primary" id="submit">Enter</button><button class="secondary" id="backspace">⌫ Delete</button>'+(daily?'':'<button class="secondary" id="newGame">New puzzle</button>')+'</div><div class="pill" id="gameStats"></div>';
  $('gameClose').onclick=()=>{panel.classList.add('hidden');save('activeGame',game)};
  $('submit').onclick=submitGuess;$('backspace').onclick=()=>typeKey('BACKSPACE');if($('newGame'))$('newGame').onclick=()=>startGame(mode,game.wordLength);
  renderGame();updateDaily();panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
-async function startGame(mode,keepWordLength){
+function startGame(mode,keepWordLength){
  let type=mode.includes('word')?'word':'math',daily=mode.startsWith('daily');
  let wordLength=type==='word'?Math.max(4,Math.min(12,Number(keepWordLength||$('wordLengthSelect')?.value||5))):5;
+ let date=londonDate(new Date());
  if(daily){
-  game={mode,type,daily:true,date:londonDate(new Date()),target:'',wordLength,rows:[],current:'',done:false,busy:true,max:type==='word'?6:5,keys:{},message:'Loading today’s shared puzzle…'};
-  mountGamePanel();
-  try{
-   const info=await puzzleApi('/api/daily/info');
-   const state=await puzzleApi('/api/daily/state?type='+type+'&playerId='+encodeURIComponent(getDailyPlayerId()));
-   game.date=info.date;
-   game.wordLength=type==='word'?info.wordLength:5;
-   game.rows=state.guesses||[];
-   game.done=!!state.completed;
-   game.target=state.answer||'';
-   game.keys={};
-   game.rows.forEach(row=>row.colors.forEach((color,i)=>{const k=row.word[i],old=game.keys[k];if(color==='correct'||(color==='present'&&old!=='correct')||!old)game.keys[k]=color}));
-   game.message=state.message||(state.completed?'Daily puzzle complete.':'Use your keyboard or the buttons below.');
-  }catch(e){game.message='Could not load the shared daily puzzle: '+e.message}
-  game.busy=false;
+  const saved=read('activeGame',null);
+  if(saved&&saved.daily&&saved.mode===mode&&saved.date===date&&saved.target&&saved.wordLength===wordLength){
+   game=saved;game.busy=false;mountGamePanel();return;
+  }
+  const pool=type==='word'?getWordPool(wordLength):mathWords;
+  const target=type==='word'?dailyWord(wordLength):mathWords[hash('math-'+date)%mathWords.length];
+  if(!target||!pool.length){game=null;$('gamePanel').classList.add('hidden');alert('No puzzle is available for that length yet. Please choose another length.');return}
+  game={mode,type,daily:true,date,target,wordLength,rows:[],current:'',done:false,busy:false,max:type==='word'?6:5,keys:{},message:'Daily puzzle — your progress is saved in this browser.'};
   mountGamePanel();
   return;
  }
  let pool=type==='word'?getWordPool(wordLength):mathWords;
  let target=pool[Math.floor(Math.random()*pool.length)];
  if(!target){game=null;$('gamePanel').classList.add('hidden');alert('No words are available for that length yet. Please choose another length.');return}
- game={mode,type,daily:false,date:londonDate(new Date()),target,wordLength,rows:[],current:'',done:false,busy:false,max:type==='word'?6:5,keys:{},message:'Use your keyboard or the buttons below. Press Enter to submit.'};
+ game={mode,type,daily:false,date,target,wordLength,rows:[],current:'',done:false,busy:false,max:type==='word'?6:5,keys:{},message:'Use your keyboard or the buttons below. Press Enter to submit.'};
  mountGamePanel();
 }
 
@@ -358,7 +278,11 @@ function restoreSavedGame(){
  const saved=read('activeGame',null);
  if(!saved||!saved.mode||!Array.isArray(saved.rows))return;
  if(!['daily-word','unlimited-word','daily-math','unlimited-math'].includes(saved.mode))return;
- if(saved.daily){startGame(saved.mode);return}
+ if(saved.daily){
+  if(saved.date===londonDate(new Date())&&saved.target){game=saved;game.busy=false;mountGamePanel()}
+  else startGame(saved.mode,saved.wordLength);
+  return;
+ }
  if(!saved.target)return;
  saved.type=saved.mode.includes('word')?'word':'math';
  saved.wordLength=saved.type==='word'?Math.max(4,Math.min(12,Number(saved.wordLength)||String(saved.target).length)):5;
@@ -415,19 +339,6 @@ async function submitGuess(){
  if(guess.length!==needed){game.message='Fill all '+needed+' squares before submitting.';renderGame();return}
  if(game.type==='word'&&!game.daily&&!wordLists[game.wordLength].has(guess)){game.message='That word is not in the accepted word list for this length. Try another.';renderGame();return}
  if(game.type==='math'&&!validEquation(guess)){game.message='Enter a valid equation, such as 3+2=5. This guess was not counted.';renderGame();return}
- if(game.daily){
-  game.busy=true;game.message='Checking your guess…';renderGame();
-  try{
-   const result=await puzzleApi('/api/daily/guess',{method:'POST',body:JSON.stringify({type:game.type,playerId:getDailyPlayerId(),guess})});
-   game.rows.push({word:guess,colors:result.colors});
-   result.colors.forEach((c,i)=>{let k=guess[i],old=game.keys[k];if(c==='correct'||(c==='present'&&old!=='correct')||!old)game.keys[k]=c});
-   game.current='';
-   if(result.won){game.done=true;game.message='🎉 Correct! You solved today’s shared puzzle!';saveStats(true)}
-   else if(result.gameOver){game.done=true;game.target=result.answer||'';game.message='Game over — the answer was '+String(result.answer||'').toUpperCase()+'.';saveStats(false)}
-   else game.message='Good try! '+(game.max-result.attempts)+' guesses left.';
-  }catch(e){game.message=e.message}
-  game.busy=false;renderGame();return;
- }
  let colors=scoreGuess(guess,game.target);
  game.rows.push({word:guess,colors});
  colors.forEach((c,i)=>{let k=guess[i],old=game.keys[k];if(c==='correct'||(c==='present'&&old!=='correct')||!old)game.keys[k]=c});
