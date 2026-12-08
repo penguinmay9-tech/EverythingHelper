@@ -46,6 +46,20 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <button id="saveMathButton">Save Mathle</button>
 </div>
 </div>
+<div class="card">
+<h2>Website editor</h2>
+<p>Edit the public website. Published settings are saved online for every visitor.</p>
+<label for="siteTitle">Website name</label><input id="siteTitle" maxlength="50" placeholder="EverythingHelper">
+<label for="heroTitle">Main heading</label><input id="heroTitle" maxlength="100" placeholder="Everything you need, in one handy place.">
+<label for="heroDescription">Main description</label><input id="heroDescription" maxlength="180" placeholder="A short description of your website">
+<div class="grid">
+<div><label for="accentColor">Accent colour</label><input id="accentColor" type="color" value="#2563eb"></div>
+<div><label for="backgroundColor">Page background</label><input id="backgroundColor" type="color" value="#f5f8fd"></div>
+</div>
+<label><input id="showGames" type="checkbox" checked style="width:auto;margin-right:8px">Show Games section on the website</label>
+<div class="grid"><button class="secondary" id="loadSiteButton">Load saved website settings</button><button id="saveSiteButton">Publish website changes</button></div>
+<div id="siteStatus" class="status hidden" role="status"></div>
+</div>
 <div id="adminStatus" class="status hidden" role="status"></div>
 <p class="small">Saving a new answer resets attempts for that puzzle date.</p>
 </div>
@@ -71,7 +85,7 @@ $("loginButton").addEventListener("click",async()=>{
  try{
   const result=await request("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("password").value})});
   token=result.token;$("password").value="";$("loginCard").classList.add("hidden");$("adminArea").classList.remove("hidden");
-  await loadDate();
+  await loadDate();\n  try{await loadSiteSettings()}catch(e){showStatus("siteStatus",e.message,true)}
  }catch(error){showStatus("loginStatus",error.message,true)}
  finally{button.disabled=false}
 });
@@ -83,6 +97,37 @@ async function loadDate(){
  showStatus("adminStatus","Loaded puzzles for "+date+".");
 }
 $("loadButton").addEventListener("click",async()=>{try{await loadDate()}catch(e){showStatus("adminStatus",e.message,true)}});
+$("wordLength").addEventListener("change",async()=>{
+ const length=Number($("wordLength").value),button=$("saveWordButton");
+ $("wordAnswer").value="";showStatus("adminStatus","Finding a new "+length+"-letter answer…");
+ try{
+  const date=encodeURIComponent($("puzzleDate").value);
+  const exclude=encodeURIComponent($("wordAnswer").value);
+  const suggestion=await request("/api/admin/word-suggestion?length="+length+"&date="+date+"&exclude="+exclude);
+  $("wordAnswer").value=suggestion.word;
+  showStatus("adminStatus","New "+length+"-letter answer selected: "+suggestion.word.toUpperCase()+". Save Wordle to publish it.");
+ }catch(e){showStatus("adminStatus",e.message,true)}
+});
+async function loadSiteSettings(){
+ const s=await request("/api/admin/site-settings");
+ $("siteTitle").value=s.siteTitle||"EverythingHelper";
+ $("heroTitle").value=s.heroTitle||"Everything you need, in one handy place.";
+ $("heroDescription").value=s.heroDescription||"Calculators, study helpers, planners and word games — all in one simple website.";
+ $("accentColor").value=s.accentColor||"#2563eb";
+ $("backgroundColor").value=s.backgroundColor||"#f5f8fd";
+ $("showGames").checked=s.showGames!==false;
+ showStatus("siteStatus","Loaded saved website settings.");
+}
+$("loadSiteButton").addEventListener("click",async()=>{try{await loadSiteSettings()}catch(e){showStatus("siteStatus",e.message,true)}});
+$("saveSiteButton").addEventListener("click",async()=>{
+ const b=$("saveSiteButton");b.disabled=true;
+ try{
+  const settings={siteTitle:$("siteTitle").value,heroTitle:$("heroTitle").value,heroDescription:$("heroDescription").value,accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked};
+  await request("/api/admin/site-settings",{method:"PUT",body:JSON.stringify(settings)});
+  showStatus("siteStatus","Published! Refresh the public website to see your changes.");
+ }catch(e){showStatus("siteStatus",e.message,true)}finally{b.disabled=false}
+});
+
 $("saveWordButton").addEventListener("click",async()=>{
  const button=$("saveWordButton");button.disabled=true;
  try{const result=await request("/api/admin/wordle",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,wordLength:Number($("wordLength").value),answer:$("wordAnswer").value})});showStatus("adminStatus","Wordle saved for "+result.date+".")}
