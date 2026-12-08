@@ -48,6 +48,17 @@ body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
 .daily-question{background:#f3f6fb;border:1px solid var(--line);padding:14px;border-radius:12px;margin:10px 0}
 body.dark .gamecard,body.dark .daily-question{background:#19263a;color:var(--ink);border-color:var(--line)}
 @media(max-width:620px){.gamegrid{grid-template-columns:1fr}.color-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Classic games */
+.classic-games{margin:30px 0}.classic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.classic-card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px}
+.classic-card h3{margin:0 0 5px}.classic-card p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.classic-board{display:grid;gap:4px;justify-content:center;margin:14px auto;max-width:100%}
+.classic-cell{width:clamp(34px,7vw,52px);height:clamp(34px,7vw,52px);border:1px solid var(--line);border-radius:7px;background:#edf3ff;font-size:clamp(20px,4vw,30px);font-weight:800}
+.classic-cell.dark-square{background:#9ab0cf}.classic-cell.selected{outline:3px solid var(--blue)}
+.classic-status{text-align:center;min-height:24px;font-weight:750;margin:8px}
+body.dark .classic-card{background:#19263a;color:var(--ink);border-color:var(--line)}
+@media(max-width:700px){.classic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:470px){.classic-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
@@ -82,7 +93,21 @@ body.dark .gamecard,body.dark .daily-question{background:#19263a;color:var(--ink
  <div id="gamePanel" class="panel hidden"></div>
  <div id="extraGamePanel" class="panel hidden"></div>
 </section>
-<section id="toolsSection">
+
+<section class="classic-games" id="classicGames">
+ <div class="head"><div><h2>Classic games</h2><div class="muted">Play quick games whenever you like.</div></div></div>
+ <div class="classic-grid">
+  <article class="classic-card"><h3>🔴 Connect Four</h3><p>Get four in a row. Two players take turns.</p><button class="primary" data-classic="connect">Play Connect Four</button></article>
+  <article class="classic-card"><h3>⭕ Tic-Tac-Toe</h3><p>Get three in a row before the other player.</p><button class="primary" data-classic="ttt">Play Tic-Tac-Toe</button></article>
+  <article class="classic-card"><h3>🧠 Memory Match</h3><p>Find all matching pairs.</p><button class="primary" data-classic="memory">Play Memory Match</button></article>
+  <article class="classic-card"><h3>⚡ Reaction Test</h3><p>Wait for green, then react as quickly as you can.</p><button class="primary" data-classic="reaction">Play Reaction Test</button></article>
+  <article class="classic-card"><h3>🔢 Number Guess</h3><p>Find the secret number from 1 to 100.</p><button class="primary" data-classic="number">Play Number Guess</button></article>
+  <article class="classic-card"><h3>♟️ Chess</h3><p>A casual chessboard for moving pieces and practising.</p><button class="primary" data-classic="chess">Open Chess Board</button></article>
+  <article class="classic-card"><h3>🔴 Checkers</h3><p>A simple two-player checkers board.</p><button class="primary" data-classic="checkers">Play Checkers</button></article>
+ </div>
+ <div id="classicGamePanel" class="panel hidden"></div>
+</section>
+\n<section id="toolsSection">
 <div class="head"><div><h2>Explore your tools</h2><div class="muted">20 practical tools for school and everyday life.</div></div><input id="search" class="search" placeholder="Search tools…"></div>
 <div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
 <div class="grid" id="toolGrid"></div><div id="toolPanel"></div>
@@ -534,4 +559,19 @@ showAccount('signup');
  
 })();
 </script>
-</body></html>
+
+<script>
+(function(){
+ const root=document.getElementById('classicGamePanel');if(!root)return;
+ const $=id=>document.getElementById(id);let cleanup=null;
+ function open(title,body){if(cleanup){cleanup();cleanup=null}root.classList.remove('hidden');root.innerHTML='<div class="panelhead"><h3>'+title+'</h3><button class="close" id="classicClose">✕ Close</button></div>'+body; $('classicClose').onclick=()=>{if(cleanup){cleanup();cleanup=null}root.classList.add('hidden')};root.scrollIntoView({behavior:'smooth',block:'start'});}
+ function status(t){const e=root.querySelector('.classic-status');if(e)e.textContent=t}
+ function startTTT(){let b=Array(9).fill(''),turn='X',done=false;open('⭕ Tic-Tac-Toe','<div class="classic-status">Player X starts</div><div class="classic-board" id="tttBoard" style="grid-template-columns:repeat(3,54px)"></div><button class="secondary" id="tttAgain">New game</button>');const draw=()=>{$('tttBoard').innerHTML=b.map((v,i)=>'<button class="classic-cell" data-i="'+i+'">'+v+'</button>').join('');root.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{let i=+x.dataset.i;if(done||b[i])return;b[i]=turn;let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let win=wins.some(w=>w.every(n=>b[n]===turn));if(win){status('Player '+turn+' wins!');done=true}else if(b.every(Boolean)){status('It is a draw!');done=true}else{turn=turn==='X'?'O':'X';status('Player '+turn+' turn')}drawButtons()})};const drawButtons=()=>{root.querySelectorAll('[data-i]').forEach(x=>x.textContent=b[+x.dataset.i])};$('tttAgain').onclick=startTTT;draw();}
+ function connect(){let b=Array(42).fill(''),turn='🔴',done=false;open('🔴 Connect Four','<div class="classic-status">Red goes first</div><div class="classic-board" id="c4" style="grid-template-columns:repeat(7, minmax(30px,42px))"></div><button class="secondary" id="c4Again">New game</button>');function draw(){ $('c4').innerHTML=b.map((v,i)=>'<button class="classic-cell" data-c="'+i+'">'+(v||'⚪')+'</button>').join('');root.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{if(done)return;let col=+x.dataset.c%7;for(let row=5;row>=0;row--){let i=row*7+col;if(!b[i]){b[i]=turn;break}}let last=b.map((v,i)=>v===turn?i:-1).filter(i=>i>=0).at(-1);if(last>=0){let r=Math.floor(last/7),c=last%7;let dirs=[[0,1],[1,0],[1,1],[1,-1]],won=dirs.some(([dr,dc])=>{let n=1;for(let s of [-1,1]){let rr=r+dr*s,cc=c+dc*s;while(rr>=0&&rr<6&&cc>=0&&cc<7&&b[rr*7+cc]===turn){n++;rr+=dr*s;cc+=dc*s}}return n>=4});if(won){status(turn+' wins!');done=true}else if(b.every(Boolean)){status('Draw!');done=true}else{turn=turn==='🔴'?'🟡':'🔴';status(turn+' turn')}}draw()})} $('c4Again').onclick=connect;draw();}
+ function memory(){let vals=['🍎','🚀','🐱','⚽','🌈','🎸','🦋','🍕'],deck=[...vals,...vals].sort(()=>Math.random()-.5),first=null,lock=false,matches=0;open('🧠 Memory Match','<div class="classic-status">Find all 8 pairs</div><div class="memory-grid" id="mem"></div><button class="secondary" id="memAgain">Shuffle and restart</button>');function draw(){ $('mem').innerHTML=deck.map((v,i)=>'<button class="memory-card" data-m="'+i+'">?</button>').join('');root.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{let i=+x.dataset.m;if(lock||x.textContent!=='?')return;x.textContent=deck[i];x.classList.add('revealed');if(first===null){first=i;return}if(deck[first]===deck[i]){matches++;first=null;status('Pairs found: '+matches+'/8');if(matches===8)status('You found every pair!')}else{lock=true;let a=first;setTimeout(()=>{let aa=root.querySelector('[data-m="'+a+'"]'),bb=root.querySelector('[data-m="'+i+'"]');if(aa)aa.textContent='?';if(bb)bb.textContent='?';first=null;lock=false},700)}})}$('memAgain').onclick=memory;draw();}
+ function reaction(){let waiting=false,started=0,timer=null;open('⚡ Reaction Test','<div class="classic-status" id="reactStatus">Press Start, then wait for the panel to turn green.</div><button class="primary" id="reactStart">Start</button><button class="secondary" id="reactArea" disabled style="display:block;width:100%;height:130px;margin-top:12px">Wait…</button>');$('reactStart').onclick=()=>{clearTimeout(timer);waiting=true;$('reactArea').disabled=false;$('reactArea').style.background='#d97706';$('reactArea').textContent='Wait for green…';status('Do not click yet!');timer=setTimeout(()=>{if(waiting){waiting=false;started=performance.now();$('reactArea').style.background='#16a34a';$('reactArea').textContent='CLICK NOW!'}},1000+Math.random()*3000)};$('reactArea').onclick=()=>{if(waiting){clearTimeout(timer);waiting=false;status('Too soon! Press Start to try again.')}else if(started){status('Your time: '+Math.round(performance.now()-started)+' ms');started=0}};cleanup=()=>clearTimeout(timer);}
+ function number(){let answer=Math.floor(Math.random()*100)+1,tries=0;open('🔢 Number Guess','<p>Guess a number from 1 to 100.</p><div class="row"><input class="field" id="numGuess" type="number" min="1" max="100" placeholder="Your guess"><button class="primary" id="numTry">Guess</button></div><div class="classic-status" id="numStatus">You have unlimited guesses.</div><button class="secondary" id="numAgain">New number</button>');function fresh(){answer=Math.floor(Math.random()*100)+1;tries=0;status('You have unlimited guesses.');$('numGuess').value=''}$('numAgain').onclick=fresh;$('numTry').onclick=()=>{let n=Number($('numGuess').value);if(!Number.isInteger(n)||n<1||n>100){status('Enter a whole number from 1 to 100.');return}tries++;status(n===answer?'🎉 Correct! You got it in '+tries+' guesses.':n<answer?'Too low — try higher.':'Too high — try lower.')};}
+ function boardGame(kind){let check=kind==='checkers',pieces=check?['⚫','','⚫','','⚫','','⚫','','','⚫','','⚫','','⚫','','','', '', '', '', '', '', '', '', '','🔴','','🔴','','🔴','','','🔴','','🔴','','🔴','']:['♜','♞','♝','♛','♚','♝','♞','♜',...'♟'.repeat(8),...' '.repeat(32),...'♙'.repeat(8),'♖','♘','♗','♕','♔','♗','♘','♖'];let selected=-1,turn=check?'🔴':'white';open(check?'🔴 Checkers':'♟️ Chess','<div class="classic-status">'+(check?'Red moves first. Move one diagonal square forward.':'White moves first. Select a piece, then a destination. This is a casual board; full legal-move and check rules are not enforced.')+'</div><div class="classic-board" id="boardGame" style="grid-template-columns:repeat(8, minmax(30px,42px))"></div><button class="secondary" id="boardReset">Reset board</button>');function render(){ $('boardGame').innerHTML=pieces.map((p,i)=>'<button class="classic-cell '+((Math.floor(i/8)+i%8)%2?'dark-square ':'')+(selected===i?'selected':'')+'" data-square="'+i+'">'+(p||'')+'</button>').join('');root.querySelectorAll('[data-square]').forEach(x=>x.onclick=()=>{let i=+x.dataset.square;if(selected<0){if(!pieces[i])return;if(check&&!pieces[i].includes(turn==='🔴'?'🔴':'⚫'))return;selected=i;render();return}if(i===selected){selected=-1;render();return}if(!pieces[i]||pieces[i]!==pieces[selected]){if(check){let dr=Math.floor(i/8)-Math.floor(selected/8),dc=Math.abs(i%8-selected%8);if(Math.abs(dc)===1&&dr===(turn==='🔴'?-1:1)){pieces[i]=pieces[selected];pieces[selected]='';turn=turn==='🔴'?'⚫':'🔴';status(turn+' turn')}}else{pieces[i]=pieces[selected];pieces[selected]='';turn=turn==='white'?'black':'white';status(turn+' turn')} }selected=-1;render()})} $('boardReset').onclick=()=>boardGame(kind);render();}
+ document.querySelectorAll('[data-classic]').forEach(b=>b.addEventListener('click',()=>({connect,ttt:startTTT,memory,reaction,number,chess:()=>boardGame('chess'),checkers:()=>boardGame('checkers')}[b.dataset.classic])()));
+})();
+</script>\n</body></html>
