@@ -503,7 +503,7 @@ restoreSavedGame();
   panel.classList.remove('hidden');
   function draw(){
    if(state.index>=10){panel.innerHTML='<div class="panelhead"><h3>🔟 Daily Ten · '+date+'</h3><button class="close" id="extraClose">✕ Close</button></div><div class="large">You scored '+state.score+' / 10</div><p>Come back tomorrow for a new set!</p>';save(key,state);$('extraClose').onclick=()=>panel.classList.add('hidden');return}
-   const q=questions[(seed+state.index*3)%questions.length];panel.innerHTML='<div class="panelhead"><h3>🔟 Daily Ten · Question '+(state.index+1)+'/10</h3><button class="close" id="extraClose">✕ Close</button></div><p class="muted">One point for each correct answer.</p><h3>'+q[0]+'</h3><div class="items">'+q[1].map((v,i)=>'<button class="secondary" data-ten="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('')+'</div><div class="status">Score: '+state.score+' / '+state.index+'</div>';
+   const q=questions[(seed+state.index*5)%questions.length];panel.innerHTML='<div class="panelhead"><h3>🔟 Daily Ten · Question '+(state.index+1)+'/10</h3><button class="close" id="extraClose">✕ Close</button></div><p class="muted">One point for each correct answer.</p><h3>'+q[0]+'</h3><div class="items">'+q[1].map((v,i)=>'<button class="secondary" data-ten="'+i+'">'+String.fromCharCode(65+i)+'. '+v+'</button>').join('')+'</div><div class="status">Score: '+state.score+' / '+state.index+'</div>';
    $('extraClose').onclick=()=>panel.classList.add('hidden');panel.querySelectorAll('[data-ten]').forEach(b=>b.onclick=()=>{const correct=+b.dataset.ten===q[2];if(correct)state.score++;state.answers.push(+b.dataset.ten);state.index++;save(key,state);draw()});
   }
   draw();panel.scrollIntoView({behavior:'smooth'});
