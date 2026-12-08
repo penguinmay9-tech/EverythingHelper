@@ -64,6 +64,24 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <p class="small">Saving a new answer resets attempts for that puzzle date.</p>
 </div>
 
+<div class="card" style="border:2px solid #7c3aed;background:#fbfaff">
+<h2>🤖 AI Developer</h2>
+<p>Tell the AI what you want changed in normal words. It will prepare a homepage draft for you to preview. Nothing is published until you approve it.</p>
+<div id="aiChat" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow:auto;padding:12px;background:#f5f3ff;border-radius:12px;margin:14px 0" aria-live="polite">
+<div style="background:white;border-radius:10px;padding:12px;max-width:95%">Hi! I'm your EverythingHelper AI Developer. Tell me what you'd like to improve.</div>
+</div>
+<label for="aiMessage">What should I change?</label>
+<textarea id="aiMessage" rows="3" maxlength="3000" placeholder="For example: Make the homepage look more modern and add a colourful welcome section." style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;resize:vertical"></textarea>
+<div class="grid"><button id="aiSendButton">Ask AI Developer</button><button id="aiClearButton" class="secondary">Clear chat</button></div>
+<div id="aiDraftPanel" class="hidden" style="margin-top:14px;padding:14px;border:1px solid #c4b5fd;border-radius:12px;background:white">
+<strong>Homepage draft ready</strong>
+<p id="aiDraftNote">Review the preview before publishing.</p>
+<div class="grid"><button id="aiPreviewButton" class="secondary">Preview draft</button><button id="aiPublishButton">Approve &amp; publish</button></div>
+</div>
+<div id="aiStatus" class="status hidden" role="status"></div>
+<p class="small">The AI can only prepare changes to the public homepage. It cannot access passwords or edit the backend. Publishing always needs your approval.</p>
+</div>
+
 <div class="card" style="border:2px solid #2563eb">
 <h2>🛠️ Super Admin — Code Editor</h2>
 <p>Edit the public website from anywhere. Changes are committed to GitHub and GitHub Pages publishes them. Server secrets and backend code are deliberately not editable here.</p>
@@ -159,6 +177,48 @@ $("saveMathButton").addEventListener("click",async()=>{
  const button=$("saveMathButton");button.disabled=true;
  try{const result=await request("/api/admin/mathle",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,answer:$("mathAnswer").value})});showStatus("adminStatus","Mathle saved for "+result.date+".")}
  catch(e){showStatus("adminStatus",e.message,true)}finally{button.disabled=false}
+});
+
+let aiHistory=[];
+let aiDraft=null;
+function aiBubble(role,message){
+ const wrap=document.createElement("div");
+ wrap.style.cssText="max-width:95%;align-self:"+(role==="user"?"flex-end":"flex-start")+";background:"+(role==="user"?"#dbeafe":"white")+";border-radius:10px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere";
+ const label=document.createElement("strong");label.textContent=role==="user"?"You":"AI Developer";
+ const body=document.createElement("div");body.textContent=message;
+ wrap.append(label,body);$("aiChat").appendChild(wrap);$("aiChat").scrollTop=$("aiChat").scrollHeight;
+}
+$("aiSendButton").addEventListener("click",async()=>{
+ const message=$("aiMessage").value.trim();if(!message)return;
+ aiHistory.push({role:"user",content:message});aiBubble("user",message);$("aiMessage").value="";
+ const button=$("aiSendButton");button.disabled=true;$("aiDraftPanel").classList.add("hidden");
+ showStatus("aiStatus","Thinking and checking the current homepage…");
+ try{
+  const result=await request("/api/admin/ai-developer",{method:"POST",body:JSON.stringify({messages:aiHistory})});
+  aiHistory.push({role:"assistant",content:result.reply});aiBubble("assistant",result.reply);
+  aiDraft=result.updatedFile?{content:result.updatedFile,sha:result.sha}:null;
+  if(aiDraft){$("aiDraftPanel").classList.remove("hidden");$("aiDraftNote").textContent="A proposed homepage change is ready. Preview it first; it will not go live until you approve it.";showStatus("aiStatus","Draft prepared. Nothing has been published.");}
+  else showStatus("aiStatus","No code was changed. You can continue chatting.");
+ }catch(e){showStatus("aiStatus",e.message,true)}
+ finally{button.disabled=false}
+});
+$("aiMessage").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("aiSendButton").click()}});
+$("aiClearButton").addEventListener("click",()=>{aiHistory=[];aiDraft=null;$("aiChat").replaceChildren();aiBubble("assistant","Chat cleared. What would you like to change?");$("aiDraftPanel").classList.add("hidden");$("aiStatus").classList.add("hidden")});
+$("aiPreviewButton").addEventListener("click",()=>{
+ if(!aiDraft)return;
+ const blob=new Blob([aiDraft.content],{type:"text/html"}),url=URL.createObjectURL(blob);
+ window.open(url,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(url),60000);
+});
+$("aiPublishButton").addEventListener("click",async()=>{
+ if(!aiDraft)return;
+ if(!confirm("Publish the AI Developer's homepage changes? This will update the public website."))return;
+ const button=$("aiPublishButton");button.disabled=true;
+ try{
+  const result=await request("/api/admin/ai-developer/publish",{method:"POST",body:JSON.stringify(aiDraft)});
+  aiDraft=null;$("aiDraftPanel").classList.add("hidden");
+  showStatus("aiStatus","Published successfully! The homepage will update shortly. Commit: "+result.commit.slice(0,7));
+ }catch(e){showStatus("aiStatus",e.message,true)}
+ finally{button.disabled=false}
 });
 
 let codeSha="";
