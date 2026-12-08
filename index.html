@@ -121,7 +121,7 @@ async function applyPublishedSiteSettings(){
    const hero=$("heroTitle")?.closest(".hero");
    if(hero){hero.style.backgroundColor=s.backgroundColor;hero.style.backgroundImage="none";}
   }
-  const gamesSection=$("gamesSection");if(gamesSection)gamesSection.classList.toggle("hidden",s.showGames===false);
+  const gamesSection=$("gamesSection");if(gamesSection){gamesSection.classList.toggle("hidden",s.showGames===false);const g=s.games||{};Object.entries({wordle:"wordle",mathle:"mathle",colordle:"colordle",dailyten:"dailyten"}).forEach(([key,id])=>{const card=gamesSection.querySelector('[data-game-card="'+id+'"]');if(card)card.classList.toggle("hidden",g[key]===false)});}
  }catch(e){/* The site continues using its built-in design if settings cannot load. */}
 }
 applyPublishedSiteSettings();
@@ -490,7 +490,7 @@ restoreSavedGame();
  const seed=Array.from(date).reduce((a,c)=>a+c.charCodeAt(0),0);
  const colors=[{name:'red',hex:'#e53935',hint:'A warm primary colour'},{name:'blue',hex:'#2563eb',hint:'The colour of a clear daytime sky'},{name:'green',hex:'#16a34a',hint:'Often linked with nature'},{name:'purple',hex:'#9333ea',hint:'Made by mixing red and blue'},{name:'orange',hex:'#f97316',hint:'Named after a fruit'},{name:'yellow',hex:'#eab308',hint:'Bright like sunshine'},{name:'pink',hex:'#ec4899',hint:'A pale tint of red'},{name:'teal',hex:'#0d9488',hint:'A mix of blue and green'}];
  const questions=[
-  ['What is 8 × 7?',['54','56','64'],1],['What is 25% of 80?',['10','20','25'],1],['Which planet is known as the Red Planet?',['Mars','Venus','Jupiter'],0],['How many sides has a hexagon?',['5','6','8'],1],['What is the opposite of ancient?',['Modern','Old','Historic'],0],['Which word is spelt correctly?',['Definately','Definitely','Definitly'],1],['What is 3/4 as a percentage?',['25%','50%','75%'],2],['Which is a mammal?',['Shark','Dolphin','Trout'],1],['How many minutes are in 2 hours?',['100','120','案'],1],['What is the capital of France?',['Rome','Paris','Madrid'],1],['What is 144 ÷ 12?',['11','12','14'],1],['Which gas do plants absorb?',['Oxygen','Carbon dioxide','Hydrogen'],1]
+  ['What is 8 × 7?',['54','56','64'],1],['What is 25% of 80?',['10','20','25'],1],['Which planet is known as the Red Planet?',['Mars','Venus','Jupiter'],0],['How many sides has a hexagon?',['5','6','8'],1],['What is the opposite of ancient?',['Modern','Old','Historic'],0],['Which word is spelt correctly?',['Definately','Definitely','Definitly'],1],['What is 3/4 as a percentage?',['25%','50%','75%'],2],['Which is a mammal?',['Shark','Dolphin','Trout'],1],['How many minutes are in 2 hours?',['100','120','140'],1],['What is the capital of France?',['Rome','Paris','Madrid'],1],['What is 144 ÷ 12?',['11','12','14'],1],['Which gas do plants absorb?',['Oxygen','Carbon dioxide','Hydrogen'],1]
  ];
  function openColor(){
   const target=colors[seed%colors.length],key='eh_colordle_'+date;let state=read('colordle',{}),attempts=state[date]||[];
