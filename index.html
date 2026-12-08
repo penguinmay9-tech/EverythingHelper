@@ -37,9 +37,20 @@ body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
 @media(max-width:650px){.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.quickcard{padding:11px;gap:9px}.quickcard span{flex-basis:36px;height:36px}}
 
 .extra-games{margin-top:14px}.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}.memory-card{min-height:58px;border:1px solid var(--line);border-radius:10px;background:#edf3ff;color:#1d4ed8;font-size:23px;font-weight:850}.memory-card.revealed,.memory-card.matched{background:#dbeafe;border-color:#93bafc}.memory-card:disabled{opacity:1;cursor:default}@media(max-width:620px){.memory-card{min-height:48px}}
+
+/* Daily games */
+.games{margin:34px 0}.gamegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.gamecard{background:white;border:1px solid var(--line);border-radius:15px;padding:17px}
+.gamecard h3{margin:0 0 5px}.gamecard p{color:var(--muted);font-size:13px;margin:0 0 12px}
+.gameModes{display:flex;gap:8px;flex-wrap:wrap}.mode{border:1px solid #cbdcff;background:#eef4ff;color:var(--blue);border-radius:9px;padding:9px 12px;font-weight:800}
+.gamepanel{max-width:650px;margin:18px auto 0;text-align:center}.color-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:440px;margin:15px auto}
+.color-choice{height:62px;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);font-weight:800}
+.daily-question{background:#f3f6fb;border:1px solid var(--line);padding:14px;border-radius:12px;margin:10px 0}
+body.dark .gamecard,body.dark .daily-question{background:#19263a;color:var(--ink);border-color:var(--line)}
+@media(max-width:620px){.gamegrid{grid-template-columns:1fr}.color-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
-<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
+<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">20 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
 <main>
 <section class="account-wrap">
  <div class="account-banner" id="accountBanner">
@@ -63,6 +74,17 @@ body.dark .close{background:#19263a;color:var(--muted);border-color:var(--line)}
 <div class="head"><div><h2>Explore your tools</h2><div class="muted">20 practical tools for school and everyday life.</div></div><input id="search" class="search" placeholder="Search tools…"></div>
 <div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
 <div class="grid" id="toolGrid"></div><div id="toolPanel"></div>
+</section>
+<section id="gamesSection" class="games">
+ <div class="head"><div><h2>Daily games</h2><div class="muted">Play today's puzzle or practise as much as you like.</div></div></div>
+ <div class="gamegrid">
+  <article class="gamecard"><h3>🟩 Wordle</h3><p>Find the hidden word in six guesses.</p><div class="gameModes"><button class="mode" data-game="daily-word">Daily Wordle</button><button class="mode" data-game="unlimited-word">Unlimited</button></div></article>
+  <article class="gamecard"><h3>➗ Mathle</h3><p>Work out the hidden five-character equation.</p><div class="gameModes"><button class="mode" data-game="daily-math">Daily Mathle</button><button class="mode" data-game="unlimited-math">Unlimited</button></div></article>
+  <article class="gamecard"><h3>🎨 ColorDle</h3><p>Guess the mystery colour from its name and shade.</p><div class="gameModes"><button class="mode" id="colorDaily">Daily ColorDle</button><button class="mode" id="colorUnlimited">Unlimited</button></div></article>
+  <article class="gamecard"><h3>🔟 Daily Ten</h3><p>Ten quick questions covering maths, words and general knowledge.</p><div class="gameModes"><button class="mode" id="dailyTenStart">Play today's ten</button></div></article>
+ </div>
+ <div id="gamePanel" class="panel gamepanel hidden"></div>
+ <div id="extraGamePanel" class="panel gamepanel hidden"></div>
 </section>
 
 <footer class="foot">EverythingHelper · Progress saved in this browser.</footer>
@@ -506,6 +528,69 @@ restoreSavedGame();
  }
  $id('memoryReset').addEventListener('click',shuffleMemory);
  shuffleMemory();updateRps();updateNumber();nextRpsQuestion();
+})();
+
+
+/* ColorDle: daily colour puzzle and unlimited practice */
+(function(){
+ const colors=[{name:'Coral',hex:'#ff7f50'},{name:'Royal Blue',hex:'#4169e1'},{name:'Gold',hex:'#ffd700'},{name:'Medium Sea Green',hex:'#3cb371'},{name:'Orchid',hex:'#da70d6'},{name:'Tomato',hex:'#ff6347'},{name:'Turquoise',hex:'#40e0d0'},{name:'Slate Blue',hex:'#6a5acd'}];
+ const panel=$('extraGamePanel');let target=null,tries=0,daily=false,finished=false;
+ const date=londonDate(new Date());
+ function begin(isDaily){
+  daily=isDaily;tries=0;finished=false;
+  const index=isDaily?hash('colordle-'+date)%colors.length:Math.floor(Math.random()*colors.length);
+  target=colors[index];panel.classList.remove('hidden');$('gamePanel').classList.add('hidden');
+  draw();panel.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function draw(){
+  panel.innerHTML='<div class="panelhead"><div><h3>🎨 '+(daily?'Daily ':'Unlimited ')+'ColorDle</h3><span class="pill">'+(daily?'One colour for today':'Practice mode')+'</span></div><button class="close" id="colorClose">✕ Close</button></div><p class="muted">Choose the colour you think is the mystery colour. You have six guesses.</p><div class="color-options">'+colors.map((c,i)=>'<button class="color-choice" data-color="'+i+'" style="background:'+c.hex+'" aria-label="Guess '+c.name+'" '+(finished?'disabled':'')+'></button>').join('')+'</div><div class="status" id="colorStatus">'+(finished?'Puzzle complete.':('Guesses used: '+tries+' / 6'))+'</div><div class="row" style="justify-content:center">'+(!daily?'<button class="secondary" id="colorAgain">New colour</button>':'')+'</div>';
+  $('colorClose').onclick=()=>panel.classList.add('hidden');
+  if($('colorAgain'))$('colorAgain').onclick=()=>begin(false);
+  panel.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{
+   if(finished)return;const guess=colors[Number(b.dataset.color)];tries++;
+   if(guess===target){finished=true;$('colorStatus').textContent='🎉 Correct! The colour was '+target.name+'.';}
+   else if(tries>=6){finished=true;$('colorStatus').textContent='The answer was '+target.name+'. Try again in practice mode!';}
+   else $('colorStatus').textContent=(guess.hex===target.hex?'':'Not that one — ')+'Guesses used: '+tries+' / 6. Keep trying!';
+   if(finished)panel.querySelectorAll('[data-color]').forEach(x=>x.disabled=true);
+  });
+ }
+ $('colorDaily').onclick=()=>begin(true);$('colorUnlimited').onclick=()=>begin(false);
+})();
+
+/* Daily Ten: a short daily mixed-topic quiz */
+(function(){
+ const questions=[
+  ['What is 8 × 7?',['54','56','64','48'],1,'Maths'],
+  ['Which word means the opposite of ancient?',['Modern','Old','Historic','Past'],0,'Vocabulary'],
+  ['How many sides does a hexagon have?',['5','6','7','8'],1,'Maths'],
+  ['Which is the correct spelling?',['Definately','Definitely','Definatly','Definitly'],1,'Spelling'],
+  ['What is 25% of 80?',['10','15','20','25'],2,'Maths'],
+  ['Which planet is known as the Red Planet?',['Venus','Jupiter','Mars','Saturn'],2,'General knowledge'],
+  ['What punctuation ends a question?',['Full stop','Comma','Question mark','Colon'],2,'Grammar'],
+  ['What is 3/4 as a percentage?',['25%','50%','75%','80%'],2,'Maths'],
+  ['Which is a synonym for enormous?',['Tiny','Huge','Quiet','Narrow'],1,'Vocabulary'],
+  ['How many minutes are in two hours?',['100','110','120','140'],2,'General knowledge'],
+  ['Which word is a noun?',['Quickly','Happiness','Run','Blue'],1,'Grammar'],
+  ['What is 144 ÷ 12?',['10','11','12','14'],2,'Maths'],
+  ['Which spelling is correct?',['Separate','Seperate','Seperete','Seperat'],0,'Spelling'],
+  ['What is the capital of France?',['Rome','Madrid','Paris','Berlin'],2,'General knowledge'],
+  ['What is 9 squared?',['18','72','81','99'],2,'Maths']
+ ];
+ let chosen=[],index=0,score=0;
+ function start(){
+  const day=londonDate(new Date()),seed=hash('daily-ten-'+day),pool=questions.slice();
+  for(let i=pool.length-1;i>0;i--){const j=(seed+i*7919)%(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
+  chosen=pool.slice(0,10);index=0;score=0;draw();
+ }
+ function draw(){
+  const panel=$('extraGamePanel');panel.classList.remove('hidden');$('gamePanel').classList.add('hidden');
+  if(index>=10){panel.innerHTML='<h3>🏆 Daily Ten complete!</h3><div class="large">'+score+' / 10</div><p class="muted">You answered all ten questions. Come back tomorrow for a fresh set.</p><button class="secondary" id="tenClose">Close</button>';$('tenClose').onclick=()=>panel.classList.add('hidden');return;}
+  const q=chosen[index];
+  panel.innerHTML='<div class="panelhead"><div><h3>🔟 Daily Ten</h3><span class="pill">Question '+(index+1)+' of 10 · '+q[3]+'</span></div><button class="close" id="tenClose">✕ Close</button></div><div class="daily-question"><b>'+q[0]+'</b><div class="items">'+q[1].map((a,i)=>'<button class="secondary" data-ten="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div></div><div class="status" id="tenStatus">Score: '+score+' / '+index+'</div>';
+  $('tenClose').onclick=()=>panel.classList.add('hidden');
+  panel.querySelectorAll('[data-ten]').forEach(b=>b.onclick=()=>{const answer=Number(b.dataset.ten);if(answer===q[2])score++;panel.querySelectorAll('[data-ten]').forEach(x=>x.disabled=true);$('tenStatus').textContent=(answer===q[2]?'✓ Correct!':'Correct answer: '+q[1][q[2]])+' · Score: '+score+' / '+(index+1);const next=document.createElement('button');next.className='primary';next.textContent=index===9?'See result':'Next question';next.onclick=()=>{index++;draw()};panel.appendChild(next);});
+ }
+ $('dailyTenStart').onclick=start;
 })();
 
 // Keep an already-open Daily Wordle in sync when the owner changes its answer.
