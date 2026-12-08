@@ -85,7 +85,7 @@ function save(k,v){
 if(!currentUser){
  try{
   for(const key of Object.keys(localStorage)){
-   if(!key.startsWith('eh_')||key==='eh_profiles'||key==='eh_active_user'||key==='eh_wordlist'||key.startsWith('eh_user_'))continue;
+   if(!key.startsWith('eh_')||key==='eh_profiles'||key==='eh_active_user'||key==='eh_wordlist'||key==='eh_daily_player_id'||key.startsWith('eh_user_'))continue;
    const guestKey='eh_guest_'+key.slice(3);
    if(sessionStorage.getItem(guestKey)===null)sessionStorage.setItem(guestKey,localStorage.getItem(key));
    localStorage.removeItem(key);
