@@ -28,6 +28,12 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <div id="loginStatus" class="status hidden" role="status"></div>
 </section>
 <section id="adminArea" class="hidden">
+<div class="card" style="border:2px solid #ef4444;background:#fffafa">
+<h2>Restore EverythingHelper to normal</h2>
+<p>Reset custom website styling and custom daily Wordle/Mathle answers. Your accounts and saved player progress will be kept.</p>
+<button id="resetEverythingButton" style="background:#b91c1c;width:100%">Reset Everything to Normal</button>
+<div id="resetStatus" class="status hidden" role="status"></div>
+</div>
 <div class="card">
 <div class="topline"><div><h2>Daily puzzle settings</h2><p>Choose a date, then load or update its answers.</p></div><button class="secondary" id="logoutButton">Sign out</button></div>
 <label for="puzzleDate">Puzzle date</label><input id="puzzleDate" type="date">
@@ -59,12 +65,6 @@ button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11
 <label><input id="showGames" type="checkbox" checked style="width:auto;margin-right:8px">Show Games section on the website</label>
 <div class="grid"><button class="secondary" id="loadSiteButton">Load saved website settings</button><button id="saveSiteButton">Publish website changes</button></div>
 <div id="siteStatus" class="status hidden" role="status"></div>
-</div>
-<div class="card" style="border-color:#f3c5c5">
-<h2>Restore EverythingHelper to normal</h2>
-<p>This removes custom website styling and custom daily Wordle/Mathle answers for all dates. It keeps accounts and saved player progress.</p>
-<button id="resetEverythingButton" style="background:#b91c1c">Reset Everything to Normal</button>
-<div id="resetStatus" class="status hidden" role="status"></div>
 </div>
 <div id="adminStatus" class="status hidden" role="status"></div>
 <p class="small">Saving a new answer resets attempts for that puzzle date.</p>
