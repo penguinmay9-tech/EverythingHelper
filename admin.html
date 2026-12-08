@@ -138,9 +138,9 @@ async function checkBackendStatus(){
   label.textContent="Offline";label.classList.remove("online");detail.textContent="Could not reach the admin API";
  }
 }
-checkBackendStatus();
 
 const $ = id => document.getElementById(id);
+checkBackendStatus();
 let token = "";
 function londonToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function showStatus(id,message,error=false){const el=$(id);el.textContent=message;el.classList.remove("hidden","error");if(error)el.classList.add("error")}
