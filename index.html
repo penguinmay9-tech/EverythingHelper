@@ -356,7 +356,7 @@ body.eh-page-mode .admin-toggle{display:none!important}
 @media(max-width:650px){body.eh-page-mode main{padding-left:12px;padding-right:12px}}
 </style></head>
 <body>
-<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">5 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
+<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">25 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
 <main>
 <section class="account-wrap">
  <div class="account-banner" id="accountBanner">
@@ -487,7 +487,7 @@ function showAccount(mode='signup'){
  const panel=$('accountPanel');panel.classList.remove('hidden');
  panel.innerHTML='<div class="panelhead"><div><h3>Save your EverythingHelper progress</h3><div class="pill">Create a local profile or log back into one on this browser.</div></div><button class="close" id="accountClose">✕ Close</button></div><div class="row"><button class="filter '+(mode==='signup'?'active':'')+'" id="signupMode">Sign up</button><button class="filter '+(mode==='login'?'active':'')+'" id="loginMode">Log in</button></div><div class="account-panel-grid">'+field('accountUsername','Username','3–18 letters/numbers')+field('accountPassword','Password','At least 8 characters','password')+'</div><div class="row"><button class="primary" id="accountSubmit">'+(mode==='signup'?'Create local profile':'Log in')+'</button><span class="pill" id="accountStatus"></span></div><p class="account-small">Important: this is a local profile only. Your password is stored as a salted hash in this browser, and your data stays on this device/browser. It is not a real online account and does not sync across devices. Do not reuse a password from another account.</p>';
  $('accountClose').onclick=()=>panel.classList.add('hidden');
- $('signupMode').onclick=()=>window.openTool=openTool;
+ $('signupMode').onclick=()=>showAccount('signup');
 showAccount('signup');$('loginMode').onclick=()=>showAccount('login');
  $('accountSubmit').onclick=async()=>{
   const username=$('accountUsername').value.trim().toLowerCase(),password=$('accountPassword').value,status=$('accountStatus');
@@ -541,8 +541,32 @@ $('adminToggle').onclick=()=>{
 $('adminClose').onclick=()=>$('adminPanel').classList.add('hidden');
 
 const defs=[
-['homework','🤖','AI Homework Helper','Study','Get guided, step-by-step help with school questions.'],['strength','🔐','Password Strength Checker','Everyday','Check password strength privately in this browser.'],['qr','▦','QR Code Generator','Everyday','Create QR codes from text or website links.'],['draw','🎨','Drawing Pad','Create','Draw and save pictures on your device.'],['typing','⌨️','Typing Speed Test','Study','Test your typing speed and accuracy in words per minute.'],
-['calc','🧮','Calculator','Calculate','Solve sums with brackets and decimals.'],['percent','％','Percentage Calculator','Calculate','Find percentages of any number.'],['grades','🎓','Grade Calculator','Calculate','Calculate averages and percentages.'],['unit','📏','Unit Converter','Calculate','Convert length, mass and volume.'],['todo','☑️','To-do List','Organise','Add tasks and tick them off.'],['notes','📝','Notes','Organise','Write notes that save automatically.'],['planner','📅','Daily Planner','Organise','Plan your day in time slots.'],['timer','⏱️','Countdown Timer','Organise','Set a countdown and get an alert.'],['goals','🎯','Goal Tracker','Organise','Track progress towards your goals.'],['flash','🗂️','Flashcards','Study','Create cards and test yourself.'],['quiz','❔','Quiz Maker','Study','Build and play a multiple-choice quiz.'],['spell','🔤','Spelling Practice','Study','Practise common tricky spellings.'],['vocab','📖','Vocabulary Builder','Study','Save words and their meanings.'],['count','🔢','Word Counter','Text','Count words, characters and sentences.'],['format','✨','Text Formatter','Text','Change text case and tidy spaces.'],['reading','📚','Reading Time Estimator','Text','Estimate reading time for a passage.'],['password','🔐','Password Generator','Everyday','Generate a password on this device.'],['random','🎲','Random Number Picker','Everyday','Pick a random number in a range.'],['decision','🤔','Decision Maker','Everyday','Choose from a list of options.'],['measure','⚖️','Measurement Converter','Everyday','Convert temperatures and measurements.'],['average','📊','Average Calculator','Calculate','Find the mean of a list of numbers.'],['change','↗️','Percentage Change','Calculate','Work out the percentage increase or decrease.'],['dates','🗓️','Date Difference','Everyday','Count the days between two dates.'],['table','✖️','Times Tables','Study','Generate a times table to practise.'],['teams','👥','Team Picker','Everyday','Shuffle names into random teams.'],['timetable','📚','Weekly Timetable','Organise','Build and save a simple weekly timetable.']];
+['homework','🤖','AI Homework Helper','Study','Get guided, step-by-step help with school questions.'],
+['strength','🔐','Password Strength Checker','Everyday','Check password strength privately in this browser.'],
+['qr','▦','QR Code Generator','Everyday','Create QR codes from text or website links.'],
+['draw','🎨','Drawing Pad','Create','Draw and save pictures on your device.'],
+['typing','⌨️','Typing Speed Test','Study','Test your typing speed and accuracy in words per minute.'],
+['calc','🧮','Calculator','Calculate','Solve sums with brackets and decimals.'],
+['percent','％','Percentage Calculator','Calculate','Find percentages of any number.'],
+['grades','🎓','Grade Calculator','Calculate','Calculate averages and percentages.'],
+['unit','📏','Unit Converter','Calculate','Convert length, mass and volume.'],
+['todo','☑️','To-do List','Organise','Add tasks and tick them off.'],
+['notes','📝','Notes','Organise','Write notes that save automatically.'],
+['planner','📅','Daily Planner','Organise','Plan your day in time slots.'],
+['timer','⏱️','Countdown Timer','Organise','Set a countdown and get an alert.'],
+['goals','🎯','Goal Tracker','Organise','Track progress towards your goals.'],
+['flash','🗂️','Flashcards','Study','Create cards and test yourself.'],
+['quiz','❔','Quiz Maker','Study','Build and play a multiple-choice quiz.'],
+['spell','🔤','Spelling Practice','Study','Practise common tricky spellings.'],
+['vocab','📖','Vocabulary Builder','Study','Save words and their meanings.'],
+['count','🔢','Word Counter','Text','Count words, characters and sentences.'],
+['format','✨','Text Formatter','Text','Change text case and tidy spaces.'],
+['reading','📚','Reading Time Estimator','Text','Estimate reading time for a passage.'],
+['password','🔐','Password Generator','Everyday','Generate a password on this device.'],
+['random','🎲','Random Number Picker','Everyday','Pick a random number in a range.'],
+['decision','🤔','Decision Maker','Everyday','Choose from a list of options.'],
+['measure','⚖️','Measurement Converter','Everyday','Convert temperatures and measurements.']
+];
 
 
 $('navTools').onclick=()=>{$('toolsSection').scrollIntoView({behavior:'smooth'});$('navTools').classList.add('active');$('navGames').classList.remove('active')};$('navGames').onclick=()=>{$('gamesSection').scrollIntoView({behavior:'smooth'});$('navGames').classList.add('active');$('navTools').classList.remove('active')};
@@ -584,6 +608,7 @@ case'random':body='<div class="fields">'+field('randomMin','Minimum number','1',
 case'decision':body=area('options','Options (one per line)','Read a book&#10;Go for a walk&#10;Play a game')+'<button class="primary" id="go">Choose for me</button>'+result('');break;
 }
 openPanel(title,body);wire(id)}
+window.openTool=openTool;
 function val(id){let n=Number($(id).value);if(!Number.isFinite(n))throw Error('Please enter a valid number.');return n}
 function out(s,large){$('toolResult').className='result'+(large?' large':'');$('toolResult').textContent=s}
 function wire(id){
@@ -661,16 +686,10 @@ if(id==='teams')$('go').onclick=()=>{let a=$('names').value.split('\n').map(x=>x
 if(id==='timetable'){let items=read('weeklyTimetable',[]);function draw(){ $('list').innerHTML=items.map((x,i)=>'<div class="item"><b>'+esc(x.day)+' · '+esc(x.time)+'</b><br>'+esc(x.task)+' <button class="close" data-remove="'+i+'">Remove</button></div>').join('')||'<div class="muted">Your timetable is empty so far.</div>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.remove,1);save('weeklyTimetable',items);draw()})}$('add').onclick=()=>{let day=$('ttDay').value.trim(),time=$('ttTime').value.trim(),task=$('ttTask').value.trim();if(!day||!time||!task){alert('Fill in the day, time and activity.');return}items.push({day,time,task});save('weeklyTimetable',items);$('ttDay').value=$('ttTime').value=$('ttTask').value='';draw()};draw()}
 }
 
-const requestedTool=new URLSearchParams(window.location.search).get('tool');
-if(requestedTool&&defs.some(t=>t[0]===requestedTool)){
- document.body.classList.add('tool-mode');
- openTool(requestedTool);
-}
-
 function toolGrid(){
  const q=($('search')?.value||'').toLowerCase();
  const quickIds=new Set(['homework','strength','qr','draw','typing']);
- $('toolGrid').innerHTML=defs.filter(t=>!quickIds.has(t[0])&&!publishedHiddenItems.has("tool:"+t[0])&&(category==='All'||t[3]===category)&&(t[2]+' '+t[4]).toLowerCase().includes(q))
+ $('toolGrid').innerHTML=defs.filter(t=>!quickIds.has(t[0])&&(category==='All'||t[3]===category)&&(t[2]+' '+t[4]).toLowerCase().includes(q))
  .map(t=>'<button class="tool" data-tool="'+t[0]+'"><span class="ico">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[4]+'</small></button>').join('');
 }
 $('search').oninput=toolGrid;
@@ -977,7 +996,7 @@ showAccount('signup');
  if(themeButton)themeButton.addEventListener('click',()=>setTheme(!document.body.classList.contains('dark')));
  document.querySelectorAll('[data-quick-tool]').forEach(button=>button.addEventListener('click',()=>{
   const id=button.getAttribute('data-quick-tool');
-  if(typeof openTool==='function')openTool(id);
+  if(typeof window.openTool==='function')window.openTool(id);
  }));
  
 })();
