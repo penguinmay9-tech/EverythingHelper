@@ -797,61 +797,69 @@ $('gamePanel').classList.add('hidden');
 (function(){
  const panel=$('extraGamePanel'),date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
  const seed=Array.from(date).reduce((a,c)=>a+c.charCodeAt(0),0);
- function hexToRgb(hex){
-  let value=String(hex).trim().replace(/^#/,"");
-  if(/^(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)){
-   if(value.length===3||value.length===4)value=value.slice(0,3).split("").map(c=>c+c).join("");
-   else value=value.slice(0,6);
-   return [parseInt(value.slice(0,2),16),parseInt(value.slice(2,4),16),parseInt(value.slice(4,6),16)];
+ const colorAliases={"lemon yellow":"#fff44f","lemon":"#fff44f","sunshine yellow":"#fffd37","butter yellow":"#ffedae","banana yellow":"#ffe135","mustard yellow":"#ffdb58","golden yellow":"#ffdf00","canary yellow":"#ffef00","school bus yellow":"#ffd800","neon yellow":"#ffff33","pastel yellow":"#fdfd96","pale yellow":"#ffffbf","cream":"#fffdd0","ivory white":"#fffff0","sky blue":"#87ceeb","baby blue":"#89cff0","navy blue":"#000080","royal blue":"#4169e1","powder blue":"#b0e0e6","ice blue":"#dff6ff","ocean blue":"#4f42b5","teal blue":"#367588","turquoise blue":"#00c5cd","electric blue":"#7df9ff","lime green":"#32cd32","mint green":"#98ff98","sage green":"#b2ac88","forest green":"#228b22","olive green":"#808000","sea green":"#2e8b57","emerald green":"#50c878","apple green":"#8db600","neon green":"#39ff14","pastel green":"#77dd77","hot pink":"#ff69b4","baby pink":"#f4c2c2","rose pink":"#ff66cc","dusty pink":"#dcae96","blush pink":"#de5d83","salmon pink":"#ff91a4","pastel pink":"#ffd1dc","fuchsia pink":"#ff00ff","lavender purple":"#b57edc","lilac":"#c8a2c8","mauve":"#e0b0ff","plum purple":"#8e4585","grape":"#6f2da8","violet purple":"#8f00ff","royal purple":"#7851a9","chocolate brown":"#7b3f00","chestnut brown":"#954535","coffee brown":"#6f4e37","caramel":"#c68e17","tan brown":"#d2b48c","beige cream":"#f5f5dc","peach":"#ffcba4","peachy pink":"#ffb07c","coral pink":"#f88379","burnt orange":"#cc5500","tangerine":"#f28500","rust":"#b7410e","terracotta":"#e2725b","charcoal grey":"#36454f","slate grey":"#708090","silver grey":"#c0c0c0","smoke grey":"#738276","ash grey":"#b2beb5","warm grey":"#978e83","cool grey":"#8c92ac","crimson red":"#dc143c","cherry red":"#d2042d","ruby red":"#9b111e","brick red":"#cb4154","wine red":"#722f37","blood red":"#8a0303","scarlet red":"#ff2400"};
+ function hexToRgb(input){
+  const raw=String(input??"").trim().toLowerCase(),value=colorAliases[raw]||raw;
+  let h=value.replace(/^#/,"");
+  if(/^(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(h)){
+   if(h.length===3||h.length===4)h=h.slice(0,3).split("").map(c=>c+c).join("");else h=h.slice(0,6);
+   return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
   }
-  if(typeof document!=="undefined"&&/^[a-z]+$/i.test(String(hex).trim())){
-   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
-   if(ctx){ctx.fillStyle="#010203";ctx.fillStyle=String(hex).trim();if(ctx.fillStyle!=="#010203"||String(hex).trim().toLowerCase()==="black"){ctx.fillStyle=String(hex).trim();ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3)}}
-  }
+  if(typeof document!=="undefined"){const c=document.createElement("canvas"),x=c.getContext("2d");if(x){x.fillStyle="#010203";x.fillStyle=value;if(x.fillStyle!=="#010203"){x.fillStyle=value;x.fillRect(0,0,1,1);return Array.from(x.getImageData(0,0,1,1).data).slice(0,3)}}}
   return null;
  }
  function rgbHex(rgb){return '#'+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
- function colorScore(a,b){
-  const d=Math.sqrt(a.reduce((sum,v,i)=>sum+Math.pow(v-b[i],2),0));
-  return Math.round(Math.max(0,100*(1-d/(Math.sqrt(3)*255))));
+ function rgbToOklab(rgb){
+  const [r,g,b]=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s];
  }
+ function colorScore(a,b){const x=rgbToOklab(a),y=rgbToOklab(b),d=Math.sqrt(x.reduce((sum,v,i)=>sum+(v-y[i])**2,0));return Math.round(Math.max(0,Math.min(100,100*(1-d/.65))))}
+ function colorHsl(rgb){
+  let [r,g,b]=rgb.map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),h=0,s=0,l=(max+min)/2,d=max-min;
+  if(d){s=d/(1-Math.abs(2*l-1));if(max===r)h=((g-b)/d+(g<b?6:0))*60;else if(max===g)h=((b-r)/d+2)*60;else h=((r-g)/d+4)*60}
+  return {h,s,l};
+ }
+ function hueName(h,s){if(s<.13)return "neutral";if(h<15||h>=345)return "red";if(h<45)return "orange";if(h<70)return "yellow";if(h<165)return "green";if(h<195)return "cyan";if(h<255)return "blue";if(h<290)return "purple";if(h<330)return "pink";return "red"}
  async function openColor(){
   let configured=null;try{configured=await fetch('https://everythinghelper-admin-api.onrender.com/api/daily/extra-settings?date='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch{}
-  let targetHex=hexToRgb(configured?.color)?rgbHex(hexToRgb(configured.color)):null;
-  if(!targetHex){
-   const n=(seed*2654435761)>>>0;
-   targetHex=rgbHex([(n>>>16)&255,(n>>>8)&255,n&255]);
-  }
-  const target=hexToRgb(targetHex),key='eh_colordle_'+date;
-  let state=read('colordle',{}),saved=state[date];
-  let guesses=saved&&Array.isArray(saved.guesses)?saved.guesses:[];
+  let target=hexToRgb(configured?.color);if(!target){const n=(seed*2654435761)>>>0;target=[(n>>>16)&255,(n>>>8)&255,n&255]}
+  const targetHex=rgbHex(target),state=read('colordle',{}),saved=state[date]||{};
+  let guesses=Array.isArray(saved.guesses)?saved.guesses:[],hintCount=Math.max(0,Math.min(3,Number(saved.hintCount)||0)),solved=guesses.some(g=>g.score===100);
   panel.classList.remove('hidden');
   panel.innerHTML='<div class="panelhead"><h3>🎨 Colordle · '+date+'</h3><button class="close" id="extraClose">✕ Close</button></div>'+
-   '<p class="muted">Find the hidden colour! Pick absolutely any colour or enter a HEX code. The closer your guess, the higher your score. Try to beat your best score.</p>'+
-   '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0"><div style="text-align:center"><div style="width:110px;height:90px;border-radius:14px;background:#888;border:1px solid var(--line)"></div><small class="muted">Mystery colour</small></div><div style="flex:1;min-width:180px"><label for="colorPicker">Choose any colour</label><input id="colorPicker" type="color" value="#3366cc" style="width:100%;height:54px;cursor:pointer"><label for="colorHex">Or enter HEX</label><input id="colorHex" class="field" value="#3366cc" maxlength="7" placeholder="#RRGGBB"></div></div>'+
-   '<button class="primary" id="colorSubmit">Check my colour</button><div class="status" id="colorStatus" style="margin-top:12px"></div>'+
+   '<p class="muted">Find today’s mystery colour. Use the picker, enter a HEX code, or type a colour name such as <b>lemon yellow</b>, <b>sky blue</b> or <b>mint green</b>. There is no guess limit.</p>'+
+   '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:center;margin:16px 0"><div style="text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px"><div style="width:100%;height:76px;border-radius:10px;background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 50%/18px 18px"></div><b style="display:block;margin-top:8px">Mystery colour</b><small class="muted">Hidden until solved</small></div><div><label for="colorPicker">Pick a colour</label><input id="colorPicker" type="color" value="#3366cc" style="width:100%;height:48px;cursor:pointer"><label for="colorHex">Or type a name / HEX</label><input id="colorHex" class="field" value="#3366cc" maxlength="60" list="colordleColorNames" placeholder="e.g. lemon yellow or #34A2F1" autocomplete="off"><datalist id="colordleColorNames"></datalist></div></div>'+
+   '<div class="row"><button class="primary" id="colorSubmit">Check my colour</button><button class="secondary" id="colorHint">💡 Get a hint</button></div>'+
+   '<div class="result" id="colorStatus" aria-live="polite"></div><div id="colorStats" class="muted" style="margin-top:8px"></div>'+
    '<div style="margin-top:16px"><b>Your guesses</b><div id="colorGuesses" style="display:grid;gap:8px;margin-top:8px"></div></div>'+
-   '<button class="secondary" id="colorReset" style="margin-top:12px">Clear guesses</button>';
+   '<button class="secondary" id="colorReset" style="margin-top:12px">Restart today’s guesses</button>';
+  $('colordleColorNames').innerHTML=Object.keys(colorAliases).map(x=>'<option value="'+x+'">').join('');
   const picker=$('colorPicker'),hex=$('colorHex');
-  picker.oninput=()=>hex.value=picker.value;
-  hex.oninput=()=>{const rgb=hexToRgb(hex.value);if(rgb)picker.value=rgbHex(rgb)};
+  picker.oninput=()=>hex.value=picker.value;hex.oninput=()=>{const rgb=hexToRgb(hex.value);if(rgb)picker.value=rgbHex(rgb)};
+  const persist=()=>{state[date]={guesses,hintCount};save('colordle',state)};
   const draw=()=>{
-   const best=guesses.reduce((m,g)=>Math.max(m,g.score),0);
-   $('colorStatus').textContent=guesses.length?'Guesses: '+guesses.length+' · Best score: '+best+'%':'No guesses yet — your score starts at 0.';
-   $('colorGuesses').innerHTML=guesses.slice().reverse().map((g,i)=>'<div style="display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:10px"><span style="width:34px;height:34px;border-radius:8px;background:'+g.hex+';border:1px solid #888"></span><code>'+g.hex.toUpperCase()+'</code><b style="margin-left:auto">'+g.score.toFixed(1)+' / 100</b></div>').join('')||'<p class="muted">Your guesses will appear here.</p>';
+   const best=guesses.reduce((m,g)=>Math.max(m,g.score),0),last=guesses[guesses.length-1];
+   $('colorStatus').textContent=solved?'🎉 Perfect match! You found today’s mystery colour.':last?'Last guess: '+last.score+'% similarity. '+(last.score>(guesses.length>1?guesses[guesses.length-2].score:0)?'That is warmer!':'Keep experimenting — use the clues below.'):'No guesses yet. Your first score starts at 0%.';
+   $('colorStats').textContent='Guesses: '+guesses.length+' · Best score: '+best+'% · Hints used: '+hintCount+'/3';
+   $('colorGuesses').innerHTML=guesses.slice().reverse().map(g=>'<div style="display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:10px"><span style="width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:'+g.hex+';border:1px solid #888"></span><div style="min-width:0"><b>'+String(g.name||g.hex).replace(/[&<>"]/g,'')+'</b><small class="muted" style="display:block">'+g.hex.toUpperCase()+'</small></div><b style="margin-left:auto">'+g.score+'%</b></div>').join('')||'<p class="muted">Your guesses will appear here.</p>';
+   $('colorSubmit').disabled=solved;$('colorHint').disabled=solved||hintCount>=3;
+   if(solved){const win=guesses.find(g=>g.score===100);$('colorStatus').textContent='🎉 Perfect match! The answer was '+String(win.name||targetHex).replace(/[&<>"]/g,'')+' ('+targetHex.toUpperCase()+').'}
   };
   $('extraClose').onclick=()=>panel.classList.add('hidden');
   $('colorSubmit').onclick=()=>{
-   const rgb=hexToRgb(hex.value);if(!rgb){$('colorStatus').textContent='Enter a valid HEX colour, such as #34A2F1.';return}
-   const value=rgbHex(rgb),score=colorScore(rgb,target);
-   guesses.push({hex:value,score});
-   state[date]={guesses};save('colordle',state);draw();
-   if(score===100)$('colorStatus').textContent='🎉 Perfect match! You found the mystery colour. Score: 100%';
+   const raw=hex.value.trim(),rgb=hexToRgb(raw);if(!rgb){$('colorStatus').textContent='That colour name was not recognised. Try a CSS colour, a common shade name, or a HEX code like #34A2F1.';return}
+   const value=rgbHex(rgb),score=colorScore(rgb,target);guesses.push({hex:value,name:raw,score});solved=score===100;persist();draw();
   };
-  $('colorReset').onclick=()=>{guesses=[];state[date]={guesses};save('colordle',state);draw()};
+  $('colorHint').onclick=()=>{
+   if(hintCount>=3||solved)return;hintCount++;const h=colorHsl(target);
+   const clues=['Hue family: the mystery colour is in the '+hueName(h.h,h.s)+' family.','Lightness: it is '+(h.l<.28?'dark':h.l<.68?'mid-tone':'light')+'.','Colour strength: it is '+(h.s<.18?'muted / nearly grey':h.s<.55?'softly colourful':'quite vivid')+'.'];
+   persist();draw();$('colorStatus').textContent='💡 Hint '+hintCount+'/3: '+clues[hintCount-1];
+  };
+  $('colorReset').onclick=()=>{if(!confirm('Restart today’s Colordle and clear your guesses and hints?'))return;guesses=[];hintCount=0;solved=false;persist();draw()};
   draw();panel.scrollIntoView({behavior:'smooth'});
  }
- async function openTen(){
+  async function openTen(){
   let configured=null;try{configured=await fetch('https://everythinghelper-admin-api.onrender.com/api/daily/extra-settings?date='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch{}
   const customKey=String(configured?.dailyTenKey||'');
   const key='dailyten_'+date;let state=read(key,null);if(!state)state={index:0,score:0,answers:[]};
