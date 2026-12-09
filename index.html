@@ -798,9 +798,11 @@ $('gamePanel').classList.add('hidden');
  const panel=$('extraGamePanel'),date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
  const seed=Array.from(date).reduce((a,c)=>a+c.charCodeAt(0),0);
  function hexToRgb(hex){
-  const m=String(hex).trim().match(/^#?([0-9a-f]{6})$/i);
-  if(!m)return null;
-  return [parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16)];
+  let value=String(hex).trim().replace(/^#/,"");
+  if(!/^(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value))return null;
+  if(value.length===3||value.length===4)value=value.slice(0,3).split("").map(c=>c+c).join("");
+  else value=value.slice(0,6);
+  return [parseInt(value.slice(0,2),16),parseInt(value.slice(2,4),16),parseInt(value.slice(4,6),16)];
  }
  function rgbHex(rgb){return '#'+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
  function colorScore(a,b){
@@ -809,7 +811,7 @@ $('gamePanel').classList.add('hidden');
  }
  async function openColor(){
   let configured=null;try{configured=await fetch('https://everythinghelper-admin-api.onrender.com/api/daily/extra-settings?date='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch{}
-  let targetHex=/^#[0-9a-f]{6}$/i.test(configured?.color||'')?configured.color:null;
+  let targetHex=hexToRgb(configured?.color)?rgbHex(hexToRgb(configured.color)):null;
   if(!targetHex){
    const n=(seed*2654435761)>>>0;
    targetHex=rgbHex([(n>>>16)&255,(n>>>8)&255,n&255]);
