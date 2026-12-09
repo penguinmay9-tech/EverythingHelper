@@ -549,6 +549,7 @@ const defs=[
 ['qr','▦','QR Code Generator','Everyday','Create QR codes from text or website links.'],
 ['draw','🎨','Drawing Pad','Create','Draw and save pictures on your device.'],
 ['typing','⌨️','Typing Speed Test','Study','Test your typing speed and accuracy in words per minute.'],
+['codeplay','💻','Code Playground','Create','Build small websites with HTML, CSS and JavaScript, then preview them.'],
 ['calc','🧮','Calculator','Calculate','Solve sums with brackets and decimals.'],
 ['percent','％','Percentage Calculator','Calculate','Find percentages of any number.'],
 ['grades','🎓','Grade Calculator','Calculate','Calculate averages and percentages.'],
@@ -584,6 +585,11 @@ case'strength':body=field('pwCheck','Password to check','Enter a password','pass
 case'qr':body=area('qrText','Text or website link','Enter text or a URL…')+'<p class="muted">QR codes are created in your browser. The text you enter is not uploaded.</p><button class="primary" id="makeQr">Create QR code</button><div id="qrOutput" class="result" style="text-align:center;min-height:160px">Your QR code will appear here.</div>';break;
 case'draw':body='<div class="fields"><div class="fieldbox"><label for="drawColor">Pen colour</label><input id="drawColor" type="color" value="#2457d6" class="field"></div>'+field('drawSize','Pen size','5','number','5')+'</div><div class="row"><button class="secondary" id="erase">Eraser</button><button class="secondary" id="clearDraw">Clear</button><button class="primary" id="saveDraw">Save picture</button></div><canvas id="drawingCanvas" width="900" height="520" style="display:block;width:100%;height:auto;background:white;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair"></canvas><div id="drawSaveOptions" class="result" hidden><b>How would you like to save your picture?</b><div class="row"><button class="primary" id="drawSaveFile">Save as PNG file</button><button class="secondary" id="drawSaveDevice">Save to device</button></div><p class="muted" id="drawSaveStatus">Your drawing stays on this device.</p></div>';break;
 case'typing':body='<p class="muted">Type the passage as accurately and quickly as you can. The test lasts 60 seconds.</p><div class="result" id="typingPassage" style="font-size:17px;line-height:1.8">The quick brown fox jumps over the lazy dog. Good typing takes practice, patience and careful attention. Keep your eyes on the words and try to type each one correctly.</div><div class="row"><button class="primary" id="typingStart">Start 60-second test</button><strong id="typingClock">60 seconds</strong></div><textarea class="field" id="typingInput" rows="4" placeholder="Press Start, then type the passage here…" disabled></textarea><div id="typingResult" class="result">Your speed and accuracy will appear here.</div>';break;
+case'codeplay':{
+ const project=read('codePlaygroundProject',{html:'<main class="welcome">\\n  <h1>Hello, world!</h1>\\n  <p>Change the code and press Run.</p>\\n  <button id="hello">Click me</button>\\n</main>',css:'body { font-family: Arial, sans-serif; padding: 24px; background: #f1f5ff; }\\n.welcome { max-width: 520px; margin: 30px auto; padding: 24px; border-radius: 16px; background: white; box-shadow: 0 8px 28px #1e3a8a18; }\\nh1 { color: #2563eb; }',js:"document.getElementById('hello')?.addEventListener('click', () => {\\n  document.querySelector('h1').textContent = 'It works!';\\n});"});
+ body='<p class="muted">Write HTML for the page, CSS for its design and JavaScript for its behaviour. Your code runs in a separate preview and stays in this browser.</p><div class="row"><button class="primary" id="codeRun">▶ Run code</button><button class="secondary" id="codeSave">Save project</button><button class="secondary" id="codeLoad">Load saved</button><button class="secondary" id="codeReset">Reset example</button></div><div class="fields code-editors"><div class="fieldbox"><label for="codeHtml">HTML</label><textarea class="field" id="codeHtml" spellcheck="false" style="min-height:190px;font:13px/1.5 Consolas,monospace"></textarea></div><div class="fieldbox"><label for="codeCss">CSS</label><textarea class="field" id="codeCss" spellcheck="false" style="min-height:190px;font:13px/1.5 Consolas,monospace"></textarea></div><div class="fieldbox"><label for="codeJs">JavaScript</label><textarea class="field" id="codeJs" spellcheck="false" style="min-height:190px;font:13px/1.5 Consolas,monospace"></textarea></div></div><div class="fieldbox" style="margin-top:14px"><label for="codePreview">Live preview</label><iframe id="codePreview" title="Your code preview" sandbox="allow-scripts" style="display:block;width:100%;height:300px;border:1px solid var(--line);border-radius:12px;background:white"></iframe></div><div class="result" id="codeStatus" aria-live="polite">Ready. Edit the code and press Run code.</div><details class="result"><summary><b>Need help getting started?</b></summary><p><b>HTML</b> adds things to the page, such as headings, paragraphs and buttons.</p><p><b>CSS</b> changes how things look: colours, spacing, fonts and layouts.</p><p><b>JavaScript</b> makes things happen when someone clicks or types.</p><p>Try changing the heading text in HTML, the colour in CSS, or the button message in JavaScript. Then press Run code.</p></details>';
+ break;
+}
 case'calc':body=wrap(field('expr','Expression','e.g. (12+8)*3','text','(12+8)*3'))+'<button class="primary" id="go">Calculate</button>'+result('');break;
 case'percent':body='<div class="fields">'+field('p','Percentage','e.g. 20','number','20')+field('n','Number','e.g. 150','number','150')+'</div><button class="primary" id="go">Calculate</button>'+result('');break;
 case'grades':body=field('scores','Scores (comma separated)','18, 16, 20, 15','text','18, 16, 20, 15')+field('max','Maximum mark for each','20','number','20')+'<button class="primary" id="go">Calculate average</button>'+result('');break;
@@ -615,6 +621,20 @@ window.openTool=openTool;
 function val(id){let n=Number($(id).value);if(!Number.isFinite(n))throw Error('Please enter a valid number.');return n}
 function out(s,large){$('toolResult').className='result'+(large?' large':'');$('toolResult').textContent=s}
 function wire(id){
+if(id==='codeplay'){
+ const defaults={html:'<main class="welcome">\\n  <h1>Hello, world!</h1>\\n  <p>Change the code and press Run.</p>\\n  <button id="hello">Click me</button>\\n</main>',css:'body { font-family: Arial, sans-serif; padding: 24px; background: #f1f5ff; }\\n.welcome { max-width: 520px; margin: 30px auto; padding: 24px; border-radius: 16px; background: white; box-shadow: 0 8px 28px #1e3a8a18; }\\nh1 { color: #2563eb; }',js:"document.getElementById('hello')?.addEventListener('click', () => {\\n  document.querySelector('h1').textContent = 'It works!';\\n});"};
+ const html=$('codeHtml'),css=$('codeCss'),js=$('codeJs'),frame=$('codePreview'),status=$('codeStatus');
+ function current(){return {html:html.value,css:css.value,js:js.value}}
+ function run(){const p=current();const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+p.css+'</style></head><body>'+p.html+'<script>'+p.js+'\\n</scr'+'ipt></body></html>';frame.srcdoc=doc;status.textContent='Preview updated. If something is not showing, check your HTML, CSS and JavaScript for typos.'}
+ function fill(p){html.value=p.html||'';css.value=p.css||'';js.value=p.js||'';run()}
+ fill(read('codePlaygroundProject',defaults));
+ $('codeRun').onclick=run;
+ $('codeSave').onclick=()=>{status.textContent=save('codePlaygroundProject',current())?'Project saved on this browser.':'Could not save. Check browser storage settings.'};
+ $('codeLoad').onclick=()=>{fill(read('codePlaygroundProject',defaults));status.textContent='Loaded the saved project.'};
+ $('codeReset').onclick=()=>{fill(defaults);status.textContent='Example restored. Save it if you want to keep it.'};
+ return;
+}
+
 if(id==='homework')$('hwExplain').onclick=()=>{
  const q=$('hwQuestion').value.trim(),subject=$('hwSubject').value,box=$('hwAnswer');
  if(!q){box.textContent='Type your homework question first.';return}
@@ -748,7 +768,7 @@ function toolGrid(){
  $('favoritesGrid').innerHTML=pinned.map(toolCard).join('');
  $('favoritesSection').classList.toggle('hidden',!pinned.length);
 }
-$('search').placeholder='Search all 25 tools…';
+$('search').placeholder='Search all 26 tools…';
 $('search').oninput=toolGrid;
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));toolGrid()});
 document.addEventListener('click',e=>{const star=e.target.closest('[data-fav]');if(star){e.preventDefault();e.stopPropagation();toggleFavourite(star.dataset.fav);return}const launch=e.target.closest('[data-tool]');if(launch)location.href='?tool='+encodeURIComponent(launch.dataset.tool)});
@@ -1160,7 +1180,7 @@ showAccount('signup');
 (function(){
  const params=new URLSearchParams(location.search);
  const tool=params.get('tool'),gameMode=params.get('game'),extra=params.get('extra'),classic=params.get('classic');
- const validTools=['homework','strength','qr','draw','typing','calc','percent','grades','unit','todo','notes','planner','timer','goals','flash','quiz','spell','vocab','count','wordcount','format','reading','password','random','decision','measure'];
+ const validTools=['homework','strength','qr','draw','typing','codeplay','calc','percent','grades','unit','todo','notes','planner','timer','goals','flash','quiz','spell','vocab','count','wordcount','format','reading','password','random','decision','measure'];
  const validGames=['daily-word','unlimited-word','daily-math','unlimited-math'];
  const validExtras=['colordle','dailyten'];
  const validClassic=['connect','ttt','memory','reaction','number','chess','checkers'];
