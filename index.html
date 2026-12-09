@@ -494,14 +494,14 @@ function showAccount(mode='signup'){
    }
    currentUser=username;localStorage.setItem('eh_active_user',username);panel.classList.add('hidden');updateAccountBanner();
 
-   game=null;$('gamePanel').classList.add('hidden');restoreSavedGame();
+   game=null;$('gamePanel').classList.add('hidden');
   }catch(e){status.textContent='Could not save this profile in the browser. Check your browser storage settings.'}
  };
 }
 $('accountOpen').onclick=()=>{
  if(currentUser){
   if(!confirm('Log out of this local profile? Your saved profile data will remain on this browser.'))return;
-  currentUser='';localStorage.removeItem('eh_active_user');$('accountPanel').classList.add('hidden');game=null;$('gamePanel').classList.add('hidden');updateAccountBanner();restoreSavedGame();
+  currentUser='';localStorage.removeItem('eh_active_user');$('accountPanel').classList.add('hidden');game=null;$('gamePanel').classList.add('hidden');updateAccountBanner();
  }else showAccount('signup');
 };
 updateAccountBanner();
