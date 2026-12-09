@@ -797,16 +797,51 @@ $('gamePanel').classList.add('hidden');
 (function(){
  const panel=$('extraGamePanel'),date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
  const seed=Array.from(date).reduce((a,c)=>a+c.charCodeAt(0),0);
- const colors=[{name:'red',hex:'#e53935',hint:'A warm primary colour'},{name:'blue',hex:'#2563eb',hint:'The colour of a clear daytime sky'},{name:'green',hex:'#16a34a',hint:'Often linked with nature'},{name:'purple',hex:'#9333ea',hint:'Made by mixing red and blue'},{name:'orange',hex:'#f97316',hint:'Named after a fruit'},{name:'yellow',hex:'#eab308',hint:'Bright like sunshine'},{name:'pink',hex:'#ec4899',hint:'A pale tint of red'},{name:'teal',hex:'#0d9488',hint:'A mix of blue and green'}];
- const questions=[
-  ['What is 8 × 7?',['54','56','64'],1],['What is 25% of 80?',['10','20','25'],1],['Which planet is known as the Red Planet?',['Mars','Venus','Jupiter'],0],['How many sides has a hexagon?',['5','6','8'],1],['What is the opposite of ancient?',['Modern','Old','Historic'],0],['Which word is spelt correctly?',['Definately','Definitely','Definitly'],1],['What is 3/4 as a percentage?',['25%','50%','75%'],2],['Which is a mammal?',['Shark','Dolphin','Trout'],1],['How many minutes are in 2 hours?',['100','120','140'],1],['What is the capital of France?',['Rome','Paris','Madrid'],1],['What is 144 ÷ 12?',['11','12','14'],1],['Which gas do plants absorb?',['Oxygen','Carbon dioxide','Hydrogen'],1]
- ];
+ function hexToRgb(hex){
+  const m=String(hex).trim().match(/^#?([0-9a-f]{6})$/i);
+  if(!m)return null;
+  return [parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16)];
+ }
+ function rgbHex(rgb){return '#'+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
+ function colorScore(a,b){
+  const d=Math.sqrt(a.reduce((sum,v,i)=>sum+Math.pow(v-b[i],2),0));
+  return Math.round(Math.max(0,100*(1-d/(Math.sqrt(3)*255)))*10)/10;
+ }
  async function openColor(){
   let configured=null;try{configured=await fetch('https://everythinghelper-admin-api.onrender.com/api/daily/extra-settings?date='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch{}
-  const target=colors.find(c=>c.name===configured?.color)||colors[seed%colors.length],key='eh_colordle_'+date;let state=read('colordle',{}),attempts=state[date]||[];
-  panel.classList.remove('hidden');panel.innerHTML='<div class="panelhead"><h3>🎨 Colordle · '+date+'</h3><button class="close" id="extraClose">✕ Close</button></div><p class="muted">Guess the colour in six tries. The clue gets more helpful after each guess.</p><div id="colorSwatches" class="row"></div><div class="row"><select id="colorGuess" class="field" style="max-width:220px">'+colors.map(c=>'<option value="'+c.name+'">'+c.name[0].toUpperCase()+c.name.slice(1)+'</option>').join('')+'</select><button class="primary" id="colorSubmit">Guess colour</button></div><div class="status" id="colorStatus"></div>';
-  const draw=()=>{$('colorSwatches').innerHTML=attempts.map(a=>'<span style="display:inline-block;padding:8px 12px;border-radius:9px;background:'+colors.find(c=>c.name===a)?.hex+';color:white;font-weight:800">'+a+'</span>').join('');$('colorStatus').textContent=attempts.includes(target.name)?'🎉 Correct! The colour was '+target.name+'.':attempts.length>=6?'Game over. The answer was '+target.name+'.':'Clue: '+(attempts.length>=3?target.hint:'You have '+(6-attempts.length)+' guesses left.');$('colorSubmit').disabled=attempts.includes(target.name)||attempts.length>=6;};
-  $('extraClose').onclick=()=>panel.classList.add('hidden');$('colorSubmit').onclick=()=>{const guess=$('colorGuess').value;if(attempts.includes(guess))return;attempts.push(guess);state[date]=attempts;save('colordle',state);draw()};draw();panel.scrollIntoView({behavior:'smooth'});
+  let targetHex=/^#[0-9a-f]{6}$/i.test(configured?.color||'')?configured.color:null;
+  if(!targetHex){
+   const n=(seed*2654435761)>>>0;
+   targetHex=rgbHex([(n>>>16)&255,(n>>>8)&255,n&255]);
+  }
+  const target=hexToRgb(targetHex),key='eh_colordle_'+date;
+  let state=read('colordle',{}),saved=state[date];
+  let guesses=saved&&Array.isArray(saved.guesses)?saved.guesses:[];
+  panel.classList.remove('hidden');
+  panel.innerHTML='<div class="panelhead"><h3>🎨 Colordle · '+date+'</h3><button class="close" id="extraClose">✕ Close</button></div>'+
+   '<p class="muted">Find the hidden colour! Pick absolutely any colour or enter a HEX code. The closer your guess, the higher your score. Try to beat your best score.</p>'+
+   '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0"><div style="text-align:center"><div style="width:110px;height:90px;border-radius:14px;background:#888;border:1px solid var(--line)"></div><small class="muted">Mystery colour</small></div><div style="flex:1;min-width:180px"><label for="colorPicker">Choose any colour</label><input id="colorPicker" type="color" value="#3366cc" style="width:100%;height:54px;cursor:pointer"><label for="colorHex">Or enter HEX</label><input id="colorHex" class="field" value="#3366cc" maxlength="7" placeholder="#RRGGBB"></div></div>'+
+   '<button class="primary" id="colorSubmit">Check my colour</button><div class="status" id="colorStatus" style="margin-top:12px"></div>'+
+   '<div style="margin-top:16px"><b>Your guesses</b><div id="colorGuesses" style="display:grid;gap:8px;margin-top:8px"></div></div>'+
+   '<button class="secondary" id="colorReset" style="margin-top:12px">Clear guesses</button>';
+  const picker=$('colorPicker'),hex=$('colorHex');
+  picker.oninput=()=>hex.value=picker.value;
+  hex.oninput=()=>{const rgb=hexToRgb(hex.value);if(rgb)picker.value=rgbHex(rgb)};
+  const draw=()=>{
+   const best=guesses.reduce((m,g)=>Math.max(m,g.score),0);
+   $('colorStatus').textContent=guesses.length?'Guesses: '+guesses.length+' · Best score: '+best.toFixed(1)+' / 100':'No guesses yet — your score starts at 0.';
+   $('colorGuesses').innerHTML=guesses.slice().reverse().map((g,i)=>'<div style="display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:10px"><span style="width:34px;height:34px;border-radius:8px;background:'+g.hex+';border:1px solid #888"></span><code>'+g.hex.toUpperCase()+'</code><b style="margin-left:auto">'+g.score.toFixed(1)+' / 100</b></div>').join('')||'<p class="muted">Your guesses will appear here.</p>';
+  };
+  $('extraClose').onclick=()=>panel.classList.add('hidden');
+  $('colorSubmit').onclick=()=>{
+   const rgb=hexToRgb(hex.value);if(!rgb){$('colorStatus').textContent='Enter a valid HEX colour, such as #34A2F1.';return}
+   const value=rgbHex(rgb),score=colorScore(rgb,target);
+   guesses.push({hex:value,score});
+   state[date]={guesses};save('colordle',state);draw();
+   if(score===100)$('colorStatus').textContent='🎉 Perfect match! You found the mystery colour. Score: 100 / 100';
+  };
+  $('colorReset').onclick=()=>{guesses=[];state[date]={guesses};save('colordle',state);draw()};
+  draw();panel.scrollIntoView({behavior:'smooth'});
  }
  async function openTen(){
   let configured=null;try{configured=await fetch('https://everythinghelper-admin-api.onrender.com/api/daily/extra-settings?date='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch{}
