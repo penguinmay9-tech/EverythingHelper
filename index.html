@@ -376,6 +376,11 @@ body.eh-page-mode .admin-toggle{display:none!important}
   <button class="quickcard" data-quick-tool="typing"><span>⌨️</span><b>5. Typing Speed Test</b><small>Measure your words per minute</small></button>
  </div>
 </section>
+<section id="toolsSection">
+<div class="head"><div><h2>Helpful tools</h2><div class="muted">Tools for learning, writing, organising and everyday tasks.</div></div><input id="search" class="search" placeholder="Search tools…"></div>
+<div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
+<div class="grid" id="toolGrid"></div>
+</section>
 <div id="toolPanel"></div>
 <section id="gamesSection" class="games">
  <div class="head"><div><h2>Mini-games</h2><div class="muted">A few extra games for when you want a break.</div></div></div>
@@ -482,7 +487,8 @@ function showAccount(mode='signup'){
  const panel=$('accountPanel');panel.classList.remove('hidden');
  panel.innerHTML='<div class="panelhead"><div><h3>Save your EverythingHelper progress</h3><div class="pill">Create a local profile or log back into one on this browser.</div></div><button class="close" id="accountClose">✕ Close</button></div><div class="row"><button class="filter '+(mode==='signup'?'active':'')+'" id="signupMode">Sign up</button><button class="filter '+(mode==='login'?'active':'')+'" id="loginMode">Log in</button></div><div class="account-panel-grid">'+field('accountUsername','Username','3–18 letters/numbers')+field('accountPassword','Password','At least 8 characters','password')+'</div><div class="row"><button class="primary" id="accountSubmit">'+(mode==='signup'?'Create local profile':'Log in')+'</button><span class="pill" id="accountStatus"></span></div><p class="account-small">Important: this is a local profile only. Your password is stored as a salted hash in this browser, and your data stays on this device/browser. It is not a real online account and does not sync across devices. Do not reuse a password from another account.</p>';
  $('accountClose').onclick=()=>panel.classList.add('hidden');
- $('signupMode').onclick=()=>showAccount('signup');$('loginMode').onclick=()=>showAccount('login');
+ $('signupMode').onclick=()=>window.openTool=openTool;
+showAccount('signup');$('loginMode').onclick=()=>showAccount('login');
  $('accountSubmit').onclick=async()=>{
   const username=$('accountUsername').value.trim().toLowerCase(),password=$('accountPassword').value,status=$('accountStatus');
   if(!/^[a-z0-9_-]{3,18}$/.test(username)){status.textContent='Use 3–18 letters, numbers, _ or - for the username.';return}
@@ -535,14 +541,11 @@ $('adminToggle').onclick=()=>{
 $('adminClose').onclick=()=>$('adminPanel').classList.add('hidden');
 
 const defs=[
-['homework','🤖','AI Homework Helper','Study','Get guided, step-by-step help with school questions.'],
-['strength','🔐','Password Strength Checker','Everyday','Check password strength privately in this browser.'],
-['qr','▦','QR Code Generator','Everyday','Create QR codes from text or website links.'],
-['draw','🎨','Drawing Pad','Create','Draw and save pictures on your device.'],
-['typing','⌨️','Typing Speed Test','Study','Test your typing speed and accuracy in words per minute.']
-];
+['homework','🤖','AI Homework Helper','Study','Get guided, step-by-step help with school questions.'],['strength','🔐','Password Strength Checker','Everyday','Check password strength privately in this browser.'],['qr','▦','QR Code Generator','Everyday','Create QR codes from text or website links.'],['draw','🎨','Drawing Pad','Create','Draw and save pictures on your device.'],['typing','⌨️','Typing Speed Test','Study','Test your typing speed and accuracy in words per minute.'],
+['calc','🧮','Calculator','Calculate','Solve sums with brackets and decimals.'],['percent','％','Percentage Calculator','Calculate','Find percentages of any number.'],['grades','🎓','Grade Calculator','Calculate','Calculate averages and percentages.'],['unit','📏','Unit Converter','Calculate','Convert length, mass and volume.'],['todo','☑️','To-do List','Organise','Add tasks and tick them off.'],['notes','📝','Notes','Organise','Write notes that save automatically.'],['planner','📅','Daily Planner','Organise','Plan your day in time slots.'],['timer','⏱️','Countdown Timer','Organise','Set a countdown and get an alert.'],['goals','🎯','Goal Tracker','Organise','Track progress towards your goals.'],['flash','🗂️','Flashcards','Study','Create cards and test yourself.'],['quiz','❔','Quiz Maker','Study','Build and play a multiple-choice quiz.'],['spell','🔤','Spelling Practice','Study','Practise common tricky spellings.'],['vocab','📖','Vocabulary Builder','Study','Save words and their meanings.'],['count','🔢','Word Counter','Text','Count words, characters and sentences.'],['format','✨','Text Formatter','Text','Change text case and tidy spaces.'],['reading','📚','Reading Time Estimator','Text','Estimate reading time for a passage.'],['password','🔐','Password Generator','Everyday','Generate a password on this device.'],['random','🎲','Random Number Picker','Everyday','Pick a random number in a range.'],['decision','🤔','Decision Maker','Everyday','Choose from a list of options.'],['measure','⚖️','Measurement Converter','Everyday','Convert temperatures and measurements.'],['average','📊','Average Calculator','Calculate','Find the mean of a list of numbers.'],['change','↗️','Percentage Change','Calculate','Work out the percentage increase or decrease.'],['dates','🗓️','Date Difference','Everyday','Count the days between two dates.'],['table','✖️','Times Tables','Study','Generate a times table to practise.'],['teams','👥','Team Picker','Everyday','Shuffle names into random teams.'],['timetable','📚','Weekly Timetable','Organise','Build and save a simple weekly timetable.']];
 
-$('navTools').onclick=()=>{document.querySelector('.quickstart').scrollIntoView({behavior:'smooth'});$('navTools').classList.add('active');$('navGames').classList.remove('active')};$('navGames').onclick=()=>{$('gamesSection').scrollIntoView({behavior:'smooth'});$('navGames').classList.add('active');$('navTools').classList.remove('active')};
+
+$('navTools').onclick=()=>{$('toolsSection').scrollIntoView({behavior:'smooth'});$('navTools').classList.add('active');$('navGames').classList.remove('active')};$('navGames').onclick=()=>{$('gamesSection').scrollIntoView({behavior:'smooth'});$('navGames').classList.add('active');$('navTools').classList.remove('active')};
 function openPanel(title,body){$('toolPanel').innerHTML='<section class="panel"><div class="panelhead"><div><h3>'+title+'</h3><div class="pill">Saved locally on this device where relevant</div></div><button class="close" id="closeTool">← Back to tools</button></div>'+body+'</section>';$('closeTool').onclick=()=>{if(timerId){clearInterval(timerId);timerId=null}if(document.body.classList.contains('tool-mode'))window.location.href='./';else $('toolPanel').innerHTML=''}}
 const field=(id,label,placeholder,type='text',value='')=>'<div class="fieldbox"><label for="'+id+'">'+label+'</label><input class="field" id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" value="'+value+'"></div>';
 const area=(id,label,placeholder,value='')=>'<div class="fieldbox"><label for="'+id+'">'+label+'</label><textarea class="field" id="'+id+'" placeholder="'+placeholder+'">'+esc(value)+'</textarea></div>';
@@ -661,6 +664,18 @@ if(requestedTool&&defs.some(t=>t[0]===requestedTool)){
  document.body.classList.add('tool-mode');
  openTool(requestedTool);
 }
+
+function toolGrid(){
+ const q=($('search')?.value||'').toLowerCase();
+ const quickIds=new Set(['homework','strength','qr','draw','typing']);
+ $('toolGrid').innerHTML=defs.filter(t=>!quickIds.has(t[0])&&!publishedHiddenItems.has("tool:"+t[0])&&(category==='All'||t[3]===category)&&(t[2]+' '+t[4]).toLowerCase().includes(q))
+ .map(t=>'<button class="tool" data-tool="'+t[0]+'"><span class="ico">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[4]+'</small></button>').join('');
+}
+$('search').oninput=toolGrid;
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));toolGrid()});
+$('toolGrid').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)location.href='?tool='+encodeURIComponent(b.dataset.tool)});
+toolGrid();
+
 function londonDate(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
 function londonMidnight(){let now=new Date(),parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(now),p={};parts.forEach(x=>p[x.type]=x.value);let offset=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-now.getTime(),tom=new Date(Date.UTC(+p.year,+p.month-1,+p.day+1));return Date.UTC(tom.getUTCFullYear(),tom.getUTCMonth(),tom.getUTCDate())-offset}
 function updateDaily(){let ms=Math.max(0,londonMidnight()-Date.now()),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);document.querySelectorAll('[data-countdown]').forEach(e=>e.textContent='New daily challenge in '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'))}
@@ -1095,8 +1110,15 @@ showAccount('signup');
   if(url){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();location.href=url;}
  },true);
  if(isTool){
-  if(typeof openTool==='function')openTool(tool);
-  else console.error('EverythingHelper: tool launcher is not available.');
+  try{
+   if(typeof window.openTool!=='function')throw new Error('Tool launcher did not load.');
+   window.openTool(tool);
+   if(!document.querySelector('#toolPanel .panel'))throw new Error('The tool could not be displayed.');
+  }catch(err){
+   const panel=document.getElementById('toolPanel');
+   if(panel)panel.innerHTML='<section class="panel"><h2>Tool could not load</h2><p>Something interrupted this tool. Please go back and try again.</p><p class="pill">'+String(err.message||err)+'</p><a class="primary" href="./">Back to EverythingHelper</a></section>';
+   console.error('EverythingHelper tool route:',err);
+  }
  }
  if(isGame)routeClick('[data-game="'+gameMode+'"]');
  if(isExtra)routeClick('[data-extra-game="'+extra+'"]');
