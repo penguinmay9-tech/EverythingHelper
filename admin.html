@@ -81,7 +81,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #8ab4ff;outline-offset:3p
 </div>
 <div>
 <h2 style="margin-top:22px">Colordle</h2>
-<label for="colorAnswer">Mystery colour</label><select id="colorAnswer"><option value="red">Red</option><option value="blue">Blue</option><option value="green">Green</option><option value="purple">Purple</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="pink">Pink</option><option value="teal">Teal</option></select>
+<label for="colorAnswer">Mystery colour (choose any colour)</label><div class="grid"><div><input id="colorAnswer" type="color" value="#3366cc" style="width:100%;height:50px"></div><div><input id="colorHex" value="#3366cc" maxlength="7" spellcheck="false" placeholder="#3366cc" aria-label="Mystery colour HEX code"></div></div><p class="small">Visitors can guess any colour. Their score is shown as a percentage from 0% to 100%.</p>
 <h2 style="margin-top:22px">Daily Ten</h2>
 <label for="dailyTenKey">Answer key (10 letters: A, B or C)</label><input id="dailyTenKey" maxlength="10" autocomplete="off" placeholder="e.g. BACCBACABC">
 <p class="small">Set the correct option for each of the ten questions, in the order they appear.</p>
@@ -178,7 +178,7 @@ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginButton")
 async function loadDate(){
  const date=$("puzzleDate").value;if(!date)throw new Error("Choose a date first.");
  const data=await request("/api/admin/puzzles?date="+encodeURIComponent(date));
- $("colorAnswer").value=data.color||"red";$("dailyTenKey").value=data.dailyTenKey||"";
+ const legacyColors={red:"#e53935",blue:"#2563eb",green:"#16a34a",purple:"#9333ea",orange:"#f97316",yellow:"#eab308",pink:"#ec4899",teal:"#0d9488"};const savedColor=/^#[0-9a-f]{6}$/i.test(data.color||"")?data.color:(legacyColors[data.color]||"#3366cc");$("colorAnswer").value=savedColor;$("colorHex").value=savedColor;$("dailyTenKey").value=data.dailyTenKey||"";
  $("wordLength").value=String(data.wordLength);$("wordAnswer").value=data.word;$("mathAnswer").value=data.math;
  showStatus("adminStatus","Loaded puzzles for "+date+".");
 }
@@ -228,9 +228,10 @@ $("saveWordButton").addEventListener("click",async()=>{
  try{const result=await request("/api/admin/wordle",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,wordLength:Number($("wordLength").value),answer:$("wordAnswer").value})});showStatus("adminStatus","Wordle saved for "+result.date+".")}
  catch(e){showStatus("adminStatus",e.message,true)}finally{button.disabled=false}
 });
+$("colorAnswer").addEventListener("input",()=>{$("colorHex").value=$("colorAnswer").value});$("colorHex").addEventListener("input",()=>{if(/^#[0-9a-f]{6}$/i.test($("colorHex").value))$("colorAnswer").value=$("colorHex").value});
 $("saveExtrasButton").addEventListener("click",async()=>{
  const button=$("saveExtrasButton");button.disabled=true;
- try{const result=await request("/api/admin/extra-games",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,color:$("colorAnswer").value,dailyTenKey:$("dailyTenKey").value})});showStatus("adminStatus","Colordle and Daily Ten answers saved for "+result.date+".")}
+ try{const result=await request("/api/admin/extra-games",{method:"POST",body:JSON.stringify({date:$("puzzleDate").value,color:$("colorHex").value,dailyTenKey:$("dailyTenKey").value})});showStatus("adminStatus","Colordle and Daily Ten answers saved for "+result.date+".")}
  catch(e){showStatus("adminStatus",e.message,true)}finally{button.disabled=false}
 });
 $("saveMathButton").addEventListener("click",async()=>{
