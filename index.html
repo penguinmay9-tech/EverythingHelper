@@ -805,7 +805,7 @@ $('gamePanel').classList.add('hidden');
  function rgbHex(rgb){return '#'+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
  function colorScore(a,b){
   const d=Math.sqrt(a.reduce((sum,v,i)=>sum+Math.pow(v-b[i],2),0));
-  return Math.round(Math.max(0,100*(1-d/(Math.sqrt(3)*255)))*10)/10;
+  return Math.round(Math.max(0,100*(1-d/(Math.sqrt(3)*255))));
  }
  async function openColor(){
   let configured=null;try{configured=await fetch('https://everythinghelper-admin-api.onrender.com/api/daily/extra-settings?date='+date,{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch{}
@@ -829,7 +829,7 @@ $('gamePanel').classList.add('hidden');
   hex.oninput=()=>{const rgb=hexToRgb(hex.value);if(rgb)picker.value=rgbHex(rgb)};
   const draw=()=>{
    const best=guesses.reduce((m,g)=>Math.max(m,g.score),0);
-   $('colorStatus').textContent=guesses.length?'Guesses: '+guesses.length+' · Best score: '+best.toFixed(1)+' / 100':'No guesses yet — your score starts at 0.';
+   $('colorStatus').textContent=guesses.length?'Guesses: '+guesses.length+' · Best score: '+best+'%':'No guesses yet — your score starts at 0.';
    $('colorGuesses').innerHTML=guesses.slice().reverse().map((g,i)=>'<div style="display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:10px"><span style="width:34px;height:34px;border-radius:8px;background:'+g.hex+';border:1px solid #888"></span><code>'+g.hex.toUpperCase()+'</code><b style="margin-left:auto">'+g.score.toFixed(1)+' / 100</b></div>').join('')||'<p class="muted">Your guesses will appear here.</p>';
   };
   $('extraClose').onclick=()=>panel.classList.add('hidden');
@@ -838,7 +838,7 @@ $('gamePanel').classList.add('hidden');
    const value=rgbHex(rgb),score=colorScore(rgb,target);
    guesses.push({hex:value,score});
    state[date]={guesses};save('colordle',state);draw();
-   if(score===100)$('colorStatus').textContent='🎉 Perfect match! You found the mystery colour. Score: 100 / 100';
+   if(score===100)$('colorStatus').textContent='🎉 Perfect match! You found the mystery colour. Score: 100%';
   };
   $('colorReset').onclick=()=>{guesses=[];state[date]={guesses};save('colordle',state);draw()};
   draw();panel.scrollIntoView({behavior:'smooth'});
