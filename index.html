@@ -1094,6 +1094,10 @@ showAccount('signup');
   else if(b.hasAttribute('data-classic'))url='?classic='+encodeURIComponent(b.dataset.classic);
   if(url){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();location.href=url;}
  },true);
+ if(isTool){
+  if(typeof openTool==='function')openTool(tool);
+  else console.error('EverythingHelper: tool launcher is not available.');
+ }
  if(isGame)routeClick('[data-game="'+gameMode+'"]');
  if(isExtra)routeClick('[data-extra-game="'+extra+'"]');
  if(isClassic)routeClick('[data-classic="'+classic+'"]');
