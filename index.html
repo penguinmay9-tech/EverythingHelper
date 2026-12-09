@@ -578,7 +578,7 @@ const area=(id,label,placeholder,value='')=>'<div class="fieldbox"><label for="'
 const result=(s,large=false)=>'<div class="result '+(large?'large':'')+'" id="toolResult">'+esc(s)+'</div>';
 function openTool(id){if(timerId){clearInterval(timerId);timerId=null}let d=defs.find(x=>x[0]===id),title=d[2],body='',wrap=(content)=>'<div class="row">'+content+'</div>';
 switch(id){
-case'homework':body='<p class="muted">Enter a school question and choose a subject. This starter version gives guided steps for basic number calculations; full AI explanations need an AI service to be connected.</p><div class="fieldbox"><label for="hwSubject">Subject</label><select class="field" id="hwSubject"><option>Maths</option><option>English</option><option>Science</option><option>History</option><option>Other</option></select></div>'+area('hwQuestion','Your homework question','Type or paste the question here…')+'<button class="primary" id="hwExplain">Help me step by step</button><div id="hwAnswer" class="result">Your explanation will appear here.</div>';break;
+case'homework':body='<p class="muted">Get worked examples for arithmetic, algebra equations, simplifying expressions and nth-term patterns. This runs in your browser; it is not a connected AI model.</p><div class="fieldbox"><label for="hwSubject">Subject</label><select class="field" id="hwSubject"><option>Maths</option><option>Algebra</option><option>English</option><option>Science</option><option>History</option><option>Other</option></select></div>'+area('hwQuestion','Your homework question','Try: Solve 3x + 4 = 19, simplify 2x + 5x - 3, or find the 6th term of 1n + 3…')+'<button class="primary" id="hwExplain">Explain step by step</button><div id="hwAnswer" class="result">Your worked solution will appear here.</div>';break;
 case'strength':body=field('pwCheck','Password to check','Enter a password','password')+'<p class="muted">Your password is checked only in this browser. It is not saved or sent anywhere.</p><div class="row"><button class="secondary" id="pwShow">Show password</button><button class="secondary" id="pwClear">Clear</button></div><div id="pwResult" class="result">Type a password to check its strength.</div><div style="height:10px;background:var(--line);border-radius:8px;overflow:hidden"><div id="pwBar" style="height:100%;width:0%;background:var(--muted)"></div></div>';break;
 case'qr':body=area('qrText','Text or website link','Enter text or a URL…')+'<p class="muted">QR codes are created in your browser. The text you enter is not uploaded.</p><button class="primary" id="makeQr">Create QR code</button><div id="qrOutput" class="result" style="text-align:center;min-height:160px">Your QR code will appear here.</div>';break;
 case'draw':body='<div class="fields"><div class="fieldbox"><label for="drawColor">Pen colour</label><input id="drawColor" type="color" value="#2457d6" class="field"></div>'+field('drawSize','Pen size','5','number','5')+'</div><div class="row"><button class="secondary" id="erase">Eraser</button><button class="secondary" id="clearDraw">Clear</button><button class="primary" id="saveDraw">Save picture</button></div><canvas id="drawingCanvas" width="900" height="520" style="display:block;width:100%;height:auto;background:white;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair"></canvas><div id="drawSaveOptions" class="result" hidden><b>How would you like to save your picture?</b><div class="row"><button class="primary" id="drawSaveFile">Save as PNG file</button><button class="secondary" id="drawSaveDevice">Save to device</button></div><p class="muted" id="drawSaveStatus">Your drawing stays on this device.</p></div>';break;
@@ -617,25 +617,53 @@ function wire(id){
 if(id==='homework')$('hwExplain').onclick=()=>{
  const q=$('hwQuestion').value.trim(),subject=$('hwSubject').value,box=$('hwAnswer');
  if(!q){box.textContent='Type your homework question first.';return}
- if(subject==='Maths'){
-  const nth=q.match(/(?:the\s*)?(\d+)(?:st|nd|rd|th)?\s*(?:number|term|value)\b/i);
-  const linear=q.match(/([+-]?\d*\.?\d*)\s*n\s*([+-]\s*\d+(?:\.\d+)?)/i);
+ const clean=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(8)));
+ const parseLinear=raw=>{
+  const str=raw.replace(/\\s+/g,'').toLowerCase();if(!str)return null;
+  let x=0,c=0,pos=0,match,re=/([+-]?)(?:(\\d*\\.?\\d*)x|(\\d+\\.?\\d*|\\.\\d+))/gy;
+  while(pos<str.length){re.lastIndex=pos;match=re.exec(str);if(!match||re.lastIndex===pos)return null;
+   const sign=match[1]==='-'?-1:1;
+   if(match[2]!==undefined){const k=match[2]===''?1:Number(match[2]);if(!Number.isFinite(k))return null;x+=sign*k}
+   else{const n=Number(match[3]);if(!Number.isFinite(n))return null;c+=sign*n}
+   pos=re.lastIndex;
+  }
+  return {x,c};
+ };
+ if(subject==='Maths'||subject==='Algebra'){
+  const nth=q.match(/(?:the\\s*)?(\\d+)(?:st|nd|rd|th)?\\s*(?:number|term|value|position)\\b/i);
+  const linear=q.match(/([+-]?\\d*\\.?\\d*)\\s*n\\s*([+-]\\s*\\d+(?:\\.\\d+)?)/i);
   if(nth&&linear){
-   const position=Number(nth[1]),raw=linear[1],coefficient=raw===''||raw==='+'?1:raw==='-'?-1:Number(raw),constant=Number(linear[2].replace(/\s/g,''));
-   if(!Number.isFinite(position)||position<1||position>100000||!Number.isFinite(coefficient)||!Number.isFinite(constant)){box.textContent='Please check the formula and position number.';return}
+   const position=Number(nth[1]),raw=linear[1],coefficient=raw===''||raw==='+'?1:raw==='-'?-1:Number(raw),constant=Number(linear[2].replace(/\\s/g,''));
+   if(position<1||position>100000||!Number.isFinite(coefficient)||!Number.isFinite(constant)){box.textContent='Check the rule and the position number.';return}
    const product=coefficient*position,answer=product+constant;
-   box.textContent='Step 1: The rule is '+coefficient+'n + ('+constant+').\nStep 2: The question asks for position '+position+', so n = '+position+'.\nStep 3: Substitute: '+coefficient+' × '+position+' + ('+constant+').\nStep 4: Multiply: '+product+' + ('+constant+').\nStep 5: Add: '+answer+'.\n\nAnswer: '+answer;
+   box.textContent='Step 1: The rule is '+clean(coefficient)+'n + ('+clean(constant)+').\\nStep 2: For the '+position+'th term, n = '+position+'.\\nStep 3: Substitute: '+clean(coefficient)+' × '+position+' + ('+clean(constant)+').\\nStep 4: Multiply: '+clean(product)+' + ('+clean(constant)+').\\nStep 5: Add: '+clean(answer)+'.\\n\\nAnswer: '+clean(answer);
    return;
   }
-  const expr=q.match(/(?:what is|calculate|work out|solve)?\s*([0-9]+(?:\.[0-9]+)?\s*[+*/×÷-]\s*[0-9]+(?:\.[0-9]+)?)/i);
+  if(q.includes('=')){
+   const sides=q.split('=');if(sides.length===2){
+    const left=parseLinear(sides[0]),right=parseLinear(sides[1]);
+    if(left&&right){
+     const coefficient=left.x-right.x,constant=right.c-left.c;
+     if(Math.abs(coefficient)<1e-12){box.textContent=Math.abs(constant)<1e-12?'Both sides are equal, so every value of x works.':'There is no value of x that makes this equation true.';return}
+     const answer=constant/coefficient;
+     box.textContent='Step 1: Start with '+sides[0].trim()+' = '+sides[1].trim()+'.\\nStep 2: Collect the x terms on the left: '+clean(coefficient)+'x = '+clean(constant)+'.\\nStep 3: Divide both sides by '+clean(coefficient)+'.\\n\\nAnswer: x = '+clean(answer)+'.\\n\\nCheck: substitute x = '+clean(answer)+' into the original equation.';
+     return;
+    }
+   }
+  }
+  const simplifyMatch=q.match(/(?:simplify|collect like terms|collect the like terms)\\s*:??\\s*(.*)/i);
+  if(simplifyMatch){
+   const expression=parseLinear(simplifyMatch[1]);
+   if(expression){box.textContent='Step 1: Group the x terms and the number terms.\\nStep 2: x terms: '+clean(expression.x)+'x. Number terms: '+clean(expression.c)+'.\\n\\nSimplified answer: '+(expression.x?clean(expression.x)+'x':'')+(expression.x&&expression.c>0?' + ':expression.x&&expression.c<0?' - ':'')+(expression.c?clean(Math.abs(expression.c)):(!expression.x?'0':''));return}
+  }
+  const expr=q.match(/(?:what is|calculate|work out|solve)?\\s*([0-9]+(?:\\.[0-9]+)?\\s*[+*/×÷-]\\s*[0-9]+(?:\\.[0-9]+)?)/i);
   if(expr){
-   const m=expr[1].match(/([0-9.]+)\s*([+*/×÷-])\s*([0-9.]+)/),a=Number(m[1]),b=Number(m[3]),op=m[2],symbol=op==='×'?'×':op==='÷'?'÷':op;
+   const m=expr[1].match(/([0-9.]+)\\s*([+*/×÷-])\\s*([0-9.]+)/),a=Number(m[1]),b=Number(m[3]),op=m[2],symbol=op==='×'?'×':op==='÷'?'÷':op;
    let answer,explain;if(op==='+'){answer=a+b;explain='Addition: combine the two numbers.'}else if(op==='-'){answer=a-b;explain='Subtraction: take the second number away from the first.'}else if(op==='*'||op==='×'){answer=a*b;explain='Multiplication: multiply the two numbers.'}else if(op==='/'||op==='÷'){if(b===0){box.textContent='You cannot divide by zero.';return}answer=a/b;explain='Division: split the first number into equal groups.'}
-   box.textContent='Step 1: Identify the operation: '+a+' '+symbol+' '+b+'.\nStep 2: '+explain+'\nStep 3: Calculate: '+a+' '+symbol+' '+b+' = '+answer+'.\n\nAnswer: '+answer;
-   return;
+   box.textContent='Step 1: Identify the operation: '+a+' '+symbol+' '+b+'.\\nStep 2: '+explain+'\\nStep 3: Calculate: '+a+' '+symbol+' '+b+' = '+clean(answer)+'.\\n\\nAnswer: '+clean(answer);return;
   }
  }
- box.textContent='I can currently solve basic arithmetic and linear nth-term rules such as 1n + 3. For other questions, I can give a general method, but a real AI service still needs to be connected.';
+ box.textContent='I can solve basic arithmetic, linear equations in x (for example 3x + 4 = 19), simplify expressions (2x + 5x - 3), and linear nth-term rules (1n + 3). I cannot yet solve every topic, and this is not a connected AI model.';
 };
 if(id==='strength'){
  const input=$('pwCheck'),bar=$('pwBar'),box=$('pwResult');
