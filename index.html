@@ -436,7 +436,7 @@ async function applyPublishedSiteSettings(){
   publishedHiddenItems=new Set(Array.isArray(s.hiddenItems)?s.hiddenItems:[]);
   if(typeof toolGrid==="function")toolGrid();
   const hide=(selector,key)=>{const el=document.querySelector(selector);if(el)el.classList.toggle("hidden",publishedHiddenItems.has(key));};
-  hide(".account-wrap","section:account");hide(".hero","section:hero");/* Keep the five requested NEW TOOLS visible on the homepage. */hide("#classicGames","section:classic-games");hide("#toolsSection","section:tools");hide(".foot","section:footer");
+  hide(".account-wrap","section:account");hide(".hero","section:hero");/* Keep the five requested NEW TOOLS visible on the homepage. */hide("#classicGames","section:classic-games");/* Keep original tools visible. */hide(".foot","section:footer");
   document.querySelectorAll("[data-quick-tool]").forEach(el=>el.classList.remove("hidden"));
   document.querySelectorAll("[data-classic]").forEach(el=>{const card=el.closest(".classic-card");if(card)card.classList.toggle("hidden",publishedHiddenItems.has("classic:"+el.dataset.classic));});
   const gamesSection=$("gamesSection");if(gamesSection){gamesSection.classList.toggle("hidden",s.showGames===false||publishedHiddenItems.has("section:daily-games"));const g=s.games||{};Object.entries({wordle:"wordle",mathle:"mathle",colordle:"colordle",dailyten:"dailyten"}).forEach(([key,id])=>{const card=gamesSection.querySelector('[data-game-card="'+id+'"]');if(card)card.classList.toggle("hidden",g[key]===false||publishedHiddenItems.has("daily:"+key))});}
@@ -1105,7 +1105,7 @@ showAccount('signup');
 (function(){
  const params=new URLSearchParams(location.search);
  const tool=params.get('tool'),gameMode=params.get('game'),extra=params.get('extra'),classic=params.get('classic');
- const validTools=['homework','strength','qr','draw','typing'];
+ const validTools=['homework','strength','qr','draw','typing','calc','percent','grades','unit','todo','notes','planner','timer','goals','flash','quiz','spell','vocab','wordcount','format','reading','password','random','decision','measure'];
  const validGames=['daily-word','unlimited-word','daily-math','unlimited-math'];
  const validExtras=['colordle','dailyten'];
  const validClassic=['connect','ttt','memory','reaction','number','chess','checkers'];
