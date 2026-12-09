@@ -584,7 +584,11 @@ if(id==='qr')$('makeQr').onclick=()=>{
  const text=$('qrText').value.trim(),box=$('qrOutput');if(!text){box.textContent='Enter text or a link first.';return}
  box.textContent='Creating QR code…';
  if(!window.QRCode){const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';script.onload=()=>make();script.onerror=()=>box.textContent='Could not load the QR generator. Check your internet connection and try again.';document.head.appendChild(script)}else make();
- function make(){box.innerHTML='';const target=document.createElement('div');target.style.display='inline-block';box.appendChild(target);new QRCode(target,{text,width:220,height:220,colorDark:'#111827',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+ function make(){box.innerHTML='';const target=document.createElement('div');target.style.display='inline-block';box.appendChild(target);new QRCode(target,{text,width:220,height:220,colorDark:'#111827',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+ const qrCanvas=target.querySelector('canvas'),qrImage=target.querySelector('img');
+ const download=document.createElement('a');download.className='primary';download.style.display='inline-block';download.style.marginTop='12px';download.textContent='Download QR code';download.download='everythinghelper-qr.png';
+ if(qrCanvas)download.href=qrCanvas.toDataURL('image/png');else if(qrImage)download.href=qrImage.src;
+ box.appendChild(download);}
 };
 if(id==='draw'){
  const canvas=$('drawingCanvas'),ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);let drawing=false,erase=false;
@@ -598,9 +602,9 @@ if(id==='draw'){
 }
 if(id==='typing'){
  const passage=$('typingPassage').textContent,input=$('typingInput'),clock=$('typingClock'),resultBox=$('typingResult');let remaining=60,interval=null,started=false;
- function finish(){if(interval)clearInterval(interval);interval=null;input.disabled=true;const typed=input.value.trim(),words=typed?typed.split(/\s+/).length:0,elapsed=60-remaining,wpm=elapsed?Math.round(words/(elapsed/60)):0;let correct=0;for(let i=0;i<Math.min(input.value.length,passage.length);i++)if(input.value[i]===passage[i])correct++;const accuracy=input.value.length?Math.round(correct/input.value.length*100):0;resultBox.textContent='Time is up!\nSpeed: '+wpm+' WPM\nAccuracy: '+accuracy+'%\nWords typed: '+words;started=false}
+ function finish(){if(!started)return;if(interval)clearInterval(interval);interval=null;input.disabled=true;const typed=input.value,elapsed=Math.max(1,60-remaining),words=typed.trim()?typed.trim().split(/\s+/).length:0;let correct=0;for(let i=0;i<Math.min(typed.length,passage.length);i++)if(typed[i]===passage[i])correct++;const accuracy=typed.length?Math.round(correct/typed.length*100):0,wpm=Math.round((correct/5)/(elapsed/60));resultBox.textContent=(typed===passage?'Passage completed!':'Test finished!')+'\nSpeed: '+wpm+' WPM\nAccuracy: '+accuracy+'%\nWords typed: '+words;started=false}
  $('typingStart').onclick=()=>{if(interval)clearInterval(interval);remaining=60;started=true;input.value='';input.disabled=false;input.focus();clock.textContent='60 seconds';resultBox.textContent='Test running…';interval=setInterval(()=>{remaining--;clock.textContent=remaining+' seconds';if(remaining<=0)finish()},1000)};
- input.oninput=()=>{if(started){let matches=0;for(let i=0;i<Math.min(input.value.length,passage.length);i++)if(input.value[i]===passage[i])matches++;const accuracy=input.value.length?Math.round(matches/input.value.length*100):100;resultBox.textContent='Live accuracy: '+accuracy+'% · Characters: '+input.value.length}};
+ input.oninput=()=>{if(started){let matches=0;for(let i=0;i<Math.min(input.value.length,passage.length);i++)if(input.value[i]===passage[i])matches++;const accuracy=input.value.length?Math.round(matches/input.value.length*100):100;resultBox.textContent='Live accuracy: '+accuracy+'% · Characters: '+input.value.length;if(input.value===passage)finish()}};
 }
 if(id==='calc')$('go').onclick=()=>{try{let s=$('expr').value;if(!/^[0-9+*/().%\s-]+$/.test(s)||!s.trim())throw Error('Use numbers and + − × ÷, brackets or %.');let n=Function('"use strict";return ('+s+')')();if(!Number.isFinite(n))throw Error('That sum has no finite answer.');out(String(n),true)}catch(e){out(e.message)}};
 if(id==='percent')$('go').onclick=()=>{try{out(val('p')+'% of '+val('n')+' = '+(val('p')*val('n')/100),true)}catch(e){out(e.message)}};
