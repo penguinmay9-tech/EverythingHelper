@@ -416,6 +416,8 @@ body.eh-page-mode .admin-toggle{display:none!important}
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let publishedHiddenItems=new Set();
+let category='All';
+let timerId=null;
 async function applyPublishedSiteSettings(){
  try{
   const response=await fetch("https://everythinghelper-admin-api.onrender.com/api/site-settings",{cache:"no-store"});
