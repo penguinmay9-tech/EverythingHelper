@@ -516,7 +516,7 @@ const defs=[
 ['typing','⌨️','Typing Speed Test','Study','Test your typing speed and accuracy in words per minute.']
 ];
 
-$('navTools').onclick=()=>{$('quickstart').scrollIntoView({behavior:'smooth'});$('navTools').classList.add('active');$('navGames').classList.remove('active')};$('navGames').onclick=()=>{$('gamesSection').scrollIntoView({behavior:'smooth'});$('navGames').classList.add('active');$('navTools').classList.remove('active')};
+$('navTools').onclick=()=>{document.querySelector('.quickstart').scrollIntoView({behavior:'smooth'});$('navTools').classList.add('active');$('navGames').classList.remove('active')};$('navGames').onclick=()=>{$('gamesSection').scrollIntoView({behavior:'smooth'});$('navGames').classList.add('active');$('navTools').classList.remove('active')};
 function openPanel(title,body){$('toolPanel').innerHTML='<section class="panel"><div class="panelhead"><div><h3>'+title+'</h3><div class="pill">Saved locally on this device where relevant</div></div><button class="close" id="closeTool">← Back to tools</button></div>'+body+'</section>';$('closeTool').onclick=()=>{if(timerId){clearInterval(timerId);timerId=null}if(document.body.classList.contains('tool-mode'))window.location.href='./';else $('toolPanel').innerHTML=''}}
 const field=(id,label,placeholder,type='text',value='')=>'<div class="fieldbox"><label for="'+id+'">'+label+'</label><input class="field" id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" value="'+value+'"></div>';
 const area=(id,label,placeholder,value='')=>'<div class="fieldbox"><label for="'+id+'">'+label+'</label><textarea class="field" id="'+id+'" placeholder="'+placeholder+'">'+esc(value)+'</textarea></div>';
