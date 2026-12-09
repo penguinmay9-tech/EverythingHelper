@@ -367,13 +367,14 @@ body.eh-page-mode .admin-toggle{display:none!important}
 </section>
 <section class="hero"><small>YOUR EVERYDAY HELPER</small><h1 id="heroTitle">Everything you need,<br>in one handy place.</h1><p id="heroDescription">Useful tools for school, writing, planning and everyday tasks — all in one simple website.</p></section>
 <section class="quickstart" aria-label="New tools">
- <div class="head"><div><h2>NEW TOOLS</h2><div class="muted">Exactly five useful tools — ready to open below.</div></div></div>
+ <div class="head"><div><h2>NEW TOOLS</h2><div class="muted">Six new tools — ready to open below. EverythingHelper now has 26 tools.</div></div></div>
  <div class="quickgrid">
   <button class="quickcard" data-quick-tool="homework"><span>🤖</span><b>1. AI Homework Helper</b><small>Get guided, step-by-step help</small></button>
   <button class="quickcard" data-quick-tool="strength"><span>🔐</span><b>2. Password Strength Checker</b><small>Check securely on this device</small></button>
   <button class="quickcard" data-quick-tool="qr"><span>▦</span><b>3. QR Code Generator</b><small>Create QR codes from text or links</small></button>
   <button class="quickcard" data-quick-tool="draw"><span>🎨</span><b>4. Drawing Pad</b><small>Draw and save your pictures</small></button>
   <button class="quickcard" data-quick-tool="typing"><span>⌨️</span><b>5. Typing Speed Test</b><small>Measure your words per minute</small></button>
+  <button class="quickcard" data-quick-tool="codeplay"><span>💻</span><b>6. Code Playground</b><small>Build and preview with HTML, CSS and JavaScript</small></button>
  </div>
 </section>
 <section id="toolsSection">
@@ -755,7 +756,7 @@ if(id==='teams')$('go').onclick=()=>{let a=$('names').value.split('\n').map(x=>x
 if(id==='timetable'){let items=read('weeklyTimetable',[]);function draw(){ $('list').innerHTML=items.map((x,i)=>'<div class="item"><b>'+esc(x.day)+' · '+esc(x.time)+'</b><br>'+esc(x.task)+' <button class="close" data-remove="'+i+'">Remove</button></div>').join('')||'<div class="muted">Your timetable is empty so far.</div>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.remove,1);save('weeklyTimetable',items);draw()})}$('add').onclick=()=>{let day=$('ttDay').value.trim(),time=$('ttTime').value.trim(),task=$('ttTask').value.trim();if(!day||!time||!task){alert('Fill in the day, time and activity.');return}items.push({day,time,task});save('weeklyTimetable',items);$('ttDay').value=$('ttTime').value=$('ttTask').value='';draw()};draw()}
 }
 
-const quickIds=new Set(['homework','strength','qr','draw','typing']);
+const quickIds=new Set(['homework','strength','qr','draw','typing','codeplay']);
 function getFavouriteTools(){const saved=read('favouriteTools',[]);return Array.isArray(saved)?saved.filter(id=>defs.some(t=>t[0]===id)):[]}
 function toggleFavourite(id){const favourites=getFavouriteTools(),next=favourites.includes(id)?favourites.filter(x=>x!==id):[...favourites,id];save('favouriteTools',next);toolGrid()}
 function toolCard(t){const fav=getFavouriteTools().includes(t[0]);return '<div class="tool-wrap"><button class="tool" data-tool="'+t[0]+'"><span class="ico">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[4]+'</small></button><button class="fav-toggle '+(fav?'active':'')+'" data-fav="'+t[0]+'" aria-label="'+(fav?'Unpin ':'Pin ')+t[2]+'" title="'+(fav?'Remove from':'Add to')+' favourites">'+(fav?'★':'☆')+'</button></div>'}
