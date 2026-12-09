@@ -617,14 +617,25 @@ function wire(id){
 if(id==='homework')$('hwExplain').onclick=()=>{
  const q=$('hwQuestion').value.trim(),subject=$('hwSubject').value,box=$('hwAnswer');
  if(!q){box.textContent='Type your homework question first.';return}
- const expr=q.match(/(?:what is|calculate|work out|solve)?\s*([0-9]+(?:\.[0-9]+)?\s*[+*/×÷-]\s*[0-9]+(?:\.[0-9]+)?)/i);
- if(subject==='Maths'&&expr){
-  const raw=expr[1],m=raw.match(/([0-9.]+)\s*([+*/×÷-])\s*([0-9.]+)/),a=Number(m[1]),b=Number(m[3]),op=m[2],symbol=op==='×'?'×':op==='÷'?'÷':op;
-  let answer,explain;if(op==='+' ){answer=a+b;explain='Addition: combine the two numbers.'}else if(op==='-'){answer=a-b;explain='Subtraction: take the second number away from the first.'}else if(op==='*'||op==='×'){answer=a*b;explain='Multiplication: add the first number in groups of the second number.'}else if(op==='/'||op==='÷'){if(b===0){box.textContent='You cannot divide by zero.';return}answer=a/b;explain='Division: split the first number into equal groups.'}
-  box.textContent='Step 1: Identify the operation: '+a+' '+symbol+' '+b+'.\nStep 2: '+explain+'\nStep 3: Calculate: '+a+' '+symbol+' '+b+' = '+answer+'.\n\nAnswer: '+answer+'\n\nThis is the guided maths version. A connected AI model is needed to explain longer questions and other subjects.';
- }else{
-  box.textContent='Let’s break it down:\n1. Underline the instruction word (for example: explain, compare, calculate or describe).\n2. Pick out the important facts and key words.\n3. Work through one part at a time and write down your evidence or working.\n4. Check that your answer actually answers the question.\n\nYour question is ready for an AI explanation, but the AI service has not been connected to this website yet. I won’t pretend this general guide is an AI-generated answer.';
+ if(subject==='Maths'){
+  const nth=q.match(/(?:the\s*)?(\d+)(?:st|nd|rd|th)?\s*(?:number|term|value)\b/i);
+  const linear=q.match(/([+-]?\d*\.?\d*)\s*n\s*([+-]\s*\d+(?:\.\d+)?)/i);
+  if(nth&&linear){
+   const position=Number(nth[1]),raw=linear[1],coefficient=raw===''||raw==='+'?1:raw==='-'?-1:Number(raw),constant=Number(linear[2].replace(/\s/g,''));
+   if(!Number.isFinite(position)||position<1||position>100000||!Number.isFinite(coefficient)||!Number.isFinite(constant)){box.textContent='Please check the formula and position number.';return}
+   const product=coefficient*position,answer=product+constant;
+   box.textContent='Step 1: The rule is '+coefficient+'n + ('+constant+').\nStep 2: The question asks for position '+position+', so n = '+position+'.\nStep 3: Substitute: '+coefficient+' × '+position+' + ('+constant+').\nStep 4: Multiply: '+product+' + ('+constant+').\nStep 5: Add: '+answer+'.\n\nAnswer: '+answer;
+   return;
+  }
+  const expr=q.match(/(?:what is|calculate|work out|solve)?\s*([0-9]+(?:\.[0-9]+)?\s*[+*/×÷-]\s*[0-9]+(?:\.[0-9]+)?)/i);
+  if(expr){
+   const m=expr[1].match(/([0-9.]+)\s*([+*/×÷-])\s*([0-9.]+)/),a=Number(m[1]),b=Number(m[3]),op=m[2],symbol=op==='×'?'×':op==='÷'?'÷':op;
+   let answer,explain;if(op==='+'){answer=a+b;explain='Addition: combine the two numbers.'}else if(op==='-'){answer=a-b;explain='Subtraction: take the second number away from the first.'}else if(op==='*'||op==='×'){answer=a*b;explain='Multiplication: multiply the two numbers.'}else if(op==='/'||op==='÷'){if(b===0){box.textContent='You cannot divide by zero.';return}answer=a/b;explain='Division: split the first number into equal groups.'}
+   box.textContent='Step 1: Identify the operation: '+a+' '+symbol+' '+b+'.\nStep 2: '+explain+'\nStep 3: Calculate: '+a+' '+symbol+' '+b+' = '+answer+'.\n\nAnswer: '+answer;
+   return;
+  }
  }
+ box.textContent='I can currently solve basic arithmetic and linear nth-term rules such as 1n + 3. For other questions, I can give a general method, but a real AI service still needs to be connected.';
 };
 if(id==='strength'){
  const input=$('pwCheck'),bar=$('pwBar'),box=$('pwResult');
