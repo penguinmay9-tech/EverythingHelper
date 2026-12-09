@@ -354,7 +354,7 @@ body.eh-game-page #gamesSection,
 body.eh-game-page #classicGames{display:block!important}
 body.eh-page-mode .admin-toggle{display:none!important}
 @media(max-width:650px){body.eh-page-mode main{padding-left:12px;padding-right:12px}}
-</style></head>
+\n/* Search all tools and pin favourites */\n.tool-wrap{position:relative;min-width:0}.tool-wrap>.tool{width:100%;height:100%;padding-right:43px}.fav-toggle{position:absolute;right:9px;top:9px;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#71809a;font-size:18px;line-height:1}.fav-toggle.active{color:#d49a00;background:#fff8dc;border-color:#f0d77a}.favorites-section{margin:18px 0 22px}.favorites-section .head{margin:0 0 10px}.favorites-section h3{margin:0;font-size:17px}body.dark .fav-toggle{background:#19263a;color:#d4deef;border-color:var(--line)}body.dark .fav-toggle.active{background:#4a3b16;color:#ffd65c;border-color:#8d7128}\n</style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">25 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
 <main>
@@ -379,6 +379,7 @@ body.eh-page-mode .admin-toggle{display:none!important}
 <section id="toolsSection">
 <div class="head"><div><h2>Helpful tools</h2><div class="muted">Tools for learning, writing, organising and everyday tasks.</div></div><input id="search" class="search" placeholder="Search tools…"></div>
 <div class="filters"><button class="filter active" data-cat="All">All</button><button class="filter" data-cat="Calculate">Calculators</button><button class="filter" data-cat="Organise">Organisation</button><button class="filter" data-cat="Study">Study</button><button class="filter" data-cat="Text">Writing</button><button class="filter" data-cat="Everyday">Everyday</button></div>
+<section id="favoritesSection" class="favorites-section hidden"><div class="head"><div><h3>⭐ Your favourite tools</h3><div class="muted">Pinned tools stay here for quick access.</div></div></div><div class="grid" id="favoritesGrid"></div></section>
 <div class="grid" id="toolGrid"></div>
 </section>
 <div id="toolPanel"></div>
@@ -734,15 +735,23 @@ if(id==='teams')$('go').onclick=()=>{let a=$('names').value.split('\n').map(x=>x
 if(id==='timetable'){let items=read('weeklyTimetable',[]);function draw(){ $('list').innerHTML=items.map((x,i)=>'<div class="item"><b>'+esc(x.day)+' · '+esc(x.time)+'</b><br>'+esc(x.task)+' <button class="close" data-remove="'+i+'">Remove</button></div>').join('')||'<div class="muted">Your timetable is empty so far.</div>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.remove,1);save('weeklyTimetable',items);draw()})}$('add').onclick=()=>{let day=$('ttDay').value.trim(),time=$('ttTime').value.trim(),task=$('ttTask').value.trim();if(!day||!time||!task){alert('Fill in the day, time and activity.');return}items.push({day,time,task});save('weeklyTimetable',items);$('ttDay').value=$('ttTime').value=$('ttTask').value='';draw()};draw()}
 }
 
+const quickIds=new Set(['homework','strength','qr','draw','typing']);
+function getFavouriteTools(){const saved=read('favouriteTools',[]);return Array.isArray(saved)?saved.filter(id=>defs.some(t=>t[0]===id)):[]}
+function toggleFavourite(id){const favourites=getFavouriteTools(),next=favourites.includes(id)?favourites.filter(x=>x!==id):[...favourites,id];save('favouriteTools',next);toolGrid()}
+function toolCard(t){const fav=getFavouriteTools().includes(t[0]);return '<div class="tool-wrap"><button class="tool" data-tool="'+t[0]+'"><span class="ico">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[4]+'</small></button><button class="fav-toggle '+(fav?'active':'')+'" data-fav="'+t[0]+'" aria-label="'+(fav?'Unpin ':'Pin ')+t[2]+'" title="'+(fav?'Remove from':'Add to')+' favourites">'+(fav?'★':'☆')+'</button></div>'}
 function toolGrid(){
- const q=($('search')?.value||'').toLowerCase();
- const quickIds=new Set(['homework','strength','qr','draw','typing']);
- $('toolGrid').innerHTML=defs.filter(t=>!quickIds.has(t[0])&&(category==='All'||t[3]===category)&&(t[2]+' '+t[4]).toLowerCase().includes(q))
- .map(t=>'<button class="tool" data-tool="'+t[0]+'"><span class="ico">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[4]+'</small></button>').join('');
+ const q=($('search')?.value||'').trim().toLowerCase(),favourites=getFavouriteTools();
+ const matches=t=>(category==='All'||t[3]===category)&&(t[2]+' '+t[3]+' '+t[4]).toLowerCase().includes(q);
+ const visible=defs.filter(t=>(q||!quickIds.has(t[0]))&&matches(t));
+ $('toolGrid').innerHTML=visible.length?visible.map(toolCard).join(''):'<p class="muted">No tools found. Try a different search.</p>';
+ const pinned=defs.filter(t=>favourites.includes(t[0]));
+ $('favoritesGrid').innerHTML=pinned.map(toolCard).join('');
+ $('favoritesSection').classList.toggle('hidden',!pinned.length);
 }
+$('search').placeholder='Search all 25 tools…';
 $('search').oninput=toolGrid;
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));toolGrid()});
-$('toolGrid').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)location.href='?tool='+encodeURIComponent(b.dataset.tool)});
+document.addEventListener('click',e=>{const star=e.target.closest('[data-fav]');if(star){e.preventDefault();e.stopPropagation();toggleFavourite(star.dataset.fav);return}const launch=e.target.closest('[data-tool]');if(launch)location.href='?tool='+encodeURIComponent(launch.dataset.tool)});
 toolGrid();
 
 function londonDate(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
