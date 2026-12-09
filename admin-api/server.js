@@ -195,9 +195,9 @@ app.get("/api/admin/puzzles",auth,async(req,res)=>{
   }catch(e){console.error("Admin load:",e.message);res.status(503).json({error:"Could not load puzzle settings."});}
 });
 app.post("/api/admin/extra-games",auth,async(req,res)=>{
-  const date=String(req.body.date||""),color=String(req.body.color||"").toLowerCase(),key=String(req.body.dailyTenKey||"").toUpperCase().replace(/\s/g,"");
+  const date=String(req.body.date||""),color=String(req.body.color||"").trim().toLowerCase(),key=String(req.body.dailyTenKey||"").toUpperCase().replace(/\s/g,"");
   if(!validDate(date))return res.status(400).json({error:"Choose today or a future date within one year."});
-  if(!["red","blue","green","purple","orange","yellow","pink","teal"].includes(color))return res.status(400).json({error:"Choose a valid Colordle colour."});
+  if(!/^#[0-9a-f]{6}$/i.test(color)&&!["red","blue","green","purple","orange","yellow","pink","teal"].includes(color))return res.status(400).json({error:"Choose a valid HEX colour, such as #3366cc."});
   if(key&&!/^[ABC]{10}$/.test(key))return res.status(400).json({error:"Daily Ten answer key must be exactly 10 letters using A, B or C."});
   try{await pool.query("INSERT INTO extra_daily_answers (puzzle_date,color_answer,daily_ten_key) VALUES ($1,$2,$3) ON CONFLICT (puzzle_date) DO UPDATE SET color_answer=EXCLUDED.color_answer,daily_ten_key=EXCLUDED.daily_ten_key,updated_at=NOW()",[date,color,key]);res.json({saved:true,date});}
   catch(e){console.error("Save extra games:",e.message);res.status(503).json({error:"Could not save those game answers."});}
