@@ -788,7 +788,7 @@ async function submitGuess(){
 
 function saveStats(won){let s=read('stats_'+game.mode,{played:0,wins:0,streak:0});s.played++;if(won){s.wins++;s.streak++}else s.streak=0;save('stats_'+game.mode,s)}
 window.addEventListener('keydown',e=>{if(e.target&&e.target.closest('input,textarea,select,[contenteditable="true"]'))return;if(!game||game.done||$('gamePanel').classList.contains('hidden')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'){e.preventDefault();submitGuess()}else if(e.key==='Backspace'){e.preventDefault();typeKey('BACKSPACE')}else if(game.type==='word'&&/^[a-zA-Z]$/.test(e.key)){e.preventDefault();typeKey(e.key.toLowerCase())}else if(game.type==='math'&&/^[0-9+=-]$/.test(e.key)){e.preventDefault();typeKey(e.key)}});
-restoreSavedGame();
+// Saved games remain stored, but games do not open automatically when the website loads.
 
 // Colordle and Daily Ten: daily challenges generated consistently for each UK date.
 (function(){
