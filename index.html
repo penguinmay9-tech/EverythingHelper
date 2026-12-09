@@ -814,7 +814,7 @@ $('gamePanel').classList.add('hidden');
   const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
   return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s];
  }
- function colorScore(a,b){const x=rgbToOklab(a),y=rgbToOklab(b),d=Math.sqrt(x.reduce((sum,v,i)=>sum+(v-y[i])**2,0));return Math.round(Math.max(0,Math.min(100,100*(1-d/.65))))}
+ function colorScore(a,b){const x=rgbToOklab(a),y=rgbToOklab(b),d=Math.sqrt(x.reduce((sum,v,i)=>sum+(v-y[i])**2,0));return Math.round(Math.max(0,Math.min(100,100*(1-d/.65)))*100)/100}
  function colorHsl(rgb){
   let [r,g,b]=rgb.map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),h=0,s=0,l=(max+min)/2,d=max-min;
   if(d){s=d/(1-Math.abs(2*l-1));if(max===r)h=((g-b)/d+(g<b?6:0))*60;else if(max===g)h=((b-r)/d+2)*60;else h=((r-g)/d+4)*60}
@@ -841,8 +841,8 @@ $('gamePanel').classList.add('hidden');
   const draw=()=>{
    const best=guesses.reduce((m,g)=>Math.max(m,g.score),0),last=guesses[guesses.length-1];
    $('colorStatus').textContent=solved?'🎉 Perfect match! You found today’s mystery colour.':last?'Last guess: '+last.score+'% similarity. '+(last.score>(guesses.length>1?guesses[guesses.length-2].score:0)?'That is warmer!':'Keep experimenting — use the clues below.'):'No guesses yet. Your first score starts at 0%.';
-   $('colorStats').textContent='Guesses: '+guesses.length+' · Best score: '+best+'% · Hints used: '+hintCount+'/3';
-   $('colorGuesses').innerHTML=guesses.slice().reverse().map(g=>'<div style="display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:10px"><span style="width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:'+g.hex+';border:1px solid #888"></span><div style="min-width:0"><b>'+String(g.name||g.hex).replace(/[&<>"]/g,'')+'</b><small class="muted" style="display:block">'+g.hex.toUpperCase()+'</small></div><b style="margin-left:auto">'+g.score+'%</b></div>').join('')||'<p class="muted">Your guesses will appear here.</p>';
+   $('colorStats').textContent='Guesses: '+guesses.length+' · Best score: '+best.toFixed(2)+'% · Hints used: '+hintCount+'/3';
+   $('colorGuesses').innerHTML=guesses.slice().reverse().map(g=>'<div style="display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:10px"><span style="width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:'+g.hex+';border:1px solid #888"></span><div style="min-width:0"><b>'+String(g.name||g.hex).replace(/[&<>"]/g,'')+'</b><small class="muted" style="display:block">'+g.hex.toUpperCase()+'</small></div><b style="margin-left:auto">'+g.score.toFixed(2)+'%</b></div>').join('')||'<p class="muted">Your guesses will appear here.</p>';
    $('colorSubmit').disabled=solved;$('colorHint').disabled=solved||hintCount>=3;
    if(solved){const win=guesses.find(g=>g.score===100);$('colorStatus').textContent='🎉 Perfect match! The answer was '+String(win.name||targetHex).replace(/[&<>"]/g,'')+' ('+targetHex.toUpperCase()+').'}
   };
