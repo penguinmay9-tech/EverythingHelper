@@ -651,10 +651,13 @@ if(id==='homework')$('hwExplain').onclick=()=>{
     }
    }
   }
-  const simplifyMatch=q.match(/(?:simplify|collect like terms|collect the like terms)\s*:??\s*(.*)/i);
+  const simplifyMatch=q.match(/(?:simplify|collect like terms|collect the like terms)\s*:?\s*(.*)/i)||(/^[-+\d.x\s]+$/i.test(q)?[q,q]:null);
   if(simplifyMatch){
    const expression=parseLinear(simplifyMatch[1]);
-   if(expression){box.textContent='Step 1: Group the x terms and the number terms.\nStep 2: x terms: '+clean(expression.x)+'x. Number terms: '+clean(expression.c)+'.\n\nSimplified answer: '+(expression.x?clean(expression.x)+'x':'')+(expression.x&&expression.c>0?' + ':expression.x&&expression.c<0?' - ':'')+(expression.c?clean(Math.abs(expression.c)):(!expression.x?'0':''));return}
+   if(expression){
+    const terms=[];if(expression.x)terms.push(clean(expression.x)+'x');if(expression.c)terms.push((terms.length?(expression.c<0?' - ':' + '):(expression.c<0?'-':''))+clean(Math.abs(expression.c)));
+    box.textContent='Step 1: Group the x terms and the number terms.\nStep 2: x terms: '+clean(expression.x)+'x. Number terms: '+clean(expression.c)+'.\n\nSimplified answer: '+(terms.join('')||'0');return
+   }
   }
   const expr=q.match(/(?:what is|calculate|work out|solve)?\s*([0-9]+(?:\.[0-9]+)?\s*[+*/×÷-]\s*[0-9]+(?:\.[0-9]+)?)/i);
   if(expr){
