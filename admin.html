@@ -178,7 +178,7 @@ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginButton")
 async function loadDate(){
  const date=$("puzzleDate").value;if(!date)throw new Error("Choose a date first.");
  const data=await request("/api/admin/puzzles?date="+encodeURIComponent(date));
- const legacyColors={red:"#e53935",blue:"#2563eb",green:"#16a34a",purple:"#9333ea",orange:"#f97316",yellow:"#eab308",pink:"#ec4899",teal:"#0d9488"};const savedColor=/^#[0-9a-f]{6}$/i.test(data.color||"")?data.color:(legacyColors[data.color]||"#3366cc");$("colorAnswer").value=savedColor;$("colorHex").value=savedColor;$("dailyTenKey").value=data.dailyTenKey||"";
+ const legacyColors={red:"#e53935",blue:"#2563eb",green:"#16a34a",purple:"#9333ea",orange:"#f97316",yellow:"#eab308",pink:"#ec4899",teal:"#0d9488"};const savedColor=data.color||"#3366cc";let pickerColor=savedColor.replace(/^#/,"");if(pickerColor.length===3||pickerColor.length===4)pickerColor=pickerColor.slice(0,3).split("").map(c=>c+c).join("");if(!/^[0-9a-f]{6,8}$/i.test(pickerColor))pickerColor=legacyColors[savedColor]||"3366cc";$("colorAnswer").value="#"+pickerColor.slice(0,6);$("colorHex").value=savedColor;$("dailyTenKey").value=data.dailyTenKey||"";
  $("wordLength").value=String(data.wordLength);$("wordAnswer").value=data.word;$("mathAnswer").value=data.math;
  showStatus("adminStatus","Loaded puzzles for "+date+".");
 }
