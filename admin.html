@@ -129,6 +129,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #8ab4ff;outline-offset:3p
 <script>
 const API = "https://everythinghelper-admin-api.onrender.com";
 
+const $ = id => document.getElementById(id);
 async function checkBackendStatus(){
  const label=$("backendStatus"),detail=$("backendDetail");
  if(!label||!detail)return;
@@ -142,7 +143,6 @@ async function checkBackendStatus(){
  }
 }
 
-const $ = id => document.getElementById(id);
 checkBackendStatus();
 let token = "";
 function londonToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
@@ -214,17 +214,19 @@ async function loadSiteSettings(){
 }
 $("loadSiteButton").addEventListener("click",async()=>{try{await loadSiteSettings()}catch(e){showStatus("siteStatus",e.message,true)}});
 $("saveSiteButton").addEventListener("click",async()=>{
- const b=$("saveSiteButton"),link=$("openPublishedSite");b.disabled=true;link.classList.add("hidden");
+ const b=$("saveSiteButton"),link=$("openPublishedSite");b.disabled=true;b.textContent="Publishing…";link.classList.add("hidden");
  try{
+  showStatus("siteStatus","Saving your changes to the live settings…");
   const hiddenItems=[...document.querySelectorAll("[data-feature-key]:not(:checked)")].map(el=>el.dataset.featureKey);
   const settings={siteTitle:$("siteTitle").value,heroTitle:$("heroTitle").value,heroDescription:$("heroDescription").value,accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked,games:{wordle:$("gameWordle").checked,mathle:$("gameMathle").checked,colordle:$("gameColordle").checked,dailyten:$("gameDailyTen").checked},hiddenItems};
   await request("/api/admin/site-settings",{method:"PUT",body:JSON.stringify(settings)});
   const published=await request("/api/site-settings");
-  const verified=published.siteTitle===settings.siteTitle&&published.heroTitle===settings.heroTitle&&published.heroDescription===settings.heroDescription&&published.accentColor===settings.accentColor&&published.backgroundColor===settings.backgroundColor&&published.showGames===settings.showGames&&JSON.stringify(published.hiddenItems||[])===JSON.stringify(settings.hiddenItems);
+  const publicGames=published.games||{};
+  const verified=published.siteTitle===settings.siteTitle&&published.heroTitle===settings.heroTitle&&published.heroDescription===settings.heroDescription&&published.accentColor===settings.accentColor&&published.backgroundColor===settings.backgroundColor&&published.showGames===settings.showGames&&publicGames.wordle===settings.games.wordle&&publicGames.mathle===settings.games.mathle&&publicGames.colordle===settings.games.colordle&&publicGames.dailyten===settings.games.dailyten&&JSON.stringify(published.hiddenItems||[])===JSON.stringify(settings.hiddenItems);
   if(!verified)throw new Error("The server accepted the save, but the public settings did not match when checked. Please try again.");
   showStatus("siteStatus","Saved and verified on the public server. Open the updated website below to see the changes.");
   link.href="./?updated="+Date.now();link.classList.remove("hidden");
- }catch(e){showStatus("siteStatus",e.message,true)}finally{b.disabled=false}
+ }catch(e){showStatus("siteStatus",e.message,true)}finally{b.disabled=false;b.textContent="Publish website changes"}
 });
 
 $("saveWordButton").addEventListener("click",async()=>{
