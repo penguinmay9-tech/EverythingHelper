@@ -150,7 +150,7 @@ function showStatus(id,message,error=false){const el=$(id);el.textContent=messag
 async function request(path,options={}) {
  const headers={"Content-Type":"application/json",...(options.headers||{})};
  if(token)headers.Authorization="Bearer "+token;
- const response=await fetch(API+path,{...options,headers});
+ const response=await fetch(API+path,{...options,headers,cache:"no-store"});
  let data={};try{data=await response.json()}catch{}
  if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+").");
  return data;
@@ -218,9 +218,10 @@ $("saveSiteButton").addEventListener("click",async()=>{
  try{
   showStatus("siteStatus","Saving your changes to the live settings…");
   const hiddenItems=[...document.querySelectorAll("[data-feature-key]:not(:checked)")].map(el=>el.dataset.featureKey);
-  const settings={siteTitle:$("siteTitle").value,heroTitle:$("heroTitle").value,heroDescription:$("heroDescription").value,accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked,games:{wordle:$("gameWordle").checked,mathle:$("gameMathle").checked,colordle:$("gameColordle").checked,dailyten:$("gameDailyTen").checked},hiddenItems};
-  await request("/api/admin/site-settings",{method:"PUT",body:JSON.stringify(settings)});
-  const published=await request("/api/site-settings");
+  const settings={siteTitle:$("siteTitle").value.trim().slice(0,50)||"EverythingHelper",heroTitle:$("heroTitle").value.trim().slice(0,100)||"Everything you need, in one handy place.",heroDescription:$("heroDescription").value.trim().slice(0,180)||"Calculators, study helpers, planners and word games — all in one simple website.",accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked,games:{wordle:$("gameWordle").checked,mathle:$("gameMathle").checked,colordle:$("gameColordle").checked,dailyten:$("gameDailyTen").checked},hiddenItems};
+  const saved=await request("/api/admin/site-settings",{method:"PUT",body:JSON.stringify(settings)});
+  if(!saved.saved)throw new Error("The server did not confirm that your settings were saved.");
+  const published=await request("/api/site-settings?refresh="+Date.now());
   const publicGames=published.games||{};
   const verified=published.siteTitle===settings.siteTitle&&published.heroTitle===settings.heroTitle&&published.heroDescription===settings.heroDescription&&published.accentColor===settings.accentColor&&published.backgroundColor===settings.backgroundColor&&published.showGames===settings.showGames&&publicGames.wordle===settings.games.wordle&&publicGames.mathle===settings.games.mathle&&publicGames.colordle===settings.games.colordle&&publicGames.dailyten===settings.games.dailyten&&JSON.stringify(published.hiddenItems||[])===JSON.stringify(settings.hiddenItems);
   if(!verified)throw new Error("The server accepted the save, but the public settings did not match when checked. Please try again.");
