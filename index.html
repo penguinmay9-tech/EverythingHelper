@@ -356,7 +356,7 @@ body.eh-page-mode .admin-toggle{display:none!important}
 @media(max-width:650px){body.eh-page-mode main{padding-left:12px;padding-right:12px}}
 \n/* Search all tools and pin favourites */\n.tool-wrap{position:relative;min-width:0}.tool-wrap>.tool{width:100%;height:100%;padding-right:43px}.fav-toggle{position:absolute;right:9px;top:9px;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#71809a;font-size:18px;line-height:1}.fav-toggle.active{color:#d49a00;background:#fff8dc;border-color:#f0d77a}.favorites-section{margin:18px 0 22px}.favorites-section .head{margin:0 0 10px}.favorites-section h3{margin:0;font-size:17px}body.dark .fav-toggle{background:#19263a;color:#d4deef;border-color:var(--line)}body.dark .fav-toggle.active{background:#4a3b16;color:#ffd65c;border-color:#8d7128}\n</style></head>
 <body>
-<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">25 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
+<header class="top"><div class="topin"><div class="brand" id="siteBrand">Everything<span>Helper</span></div><div class="nav"><button class="btn active" id="navTools">30 Tools</button><button class="btn" id="navGames">Games</button><button class="btn" id="themeToggle" type="button" aria-label="Switch colour theme">🌙 Dark</button></div></div></header>
 <main>
 <section class="account-wrap">
  <div class="account-banner" id="accountBanner">
@@ -425,28 +425,33 @@ let publishedHiddenItems=new Set();
 let category='All';
 let timerId=null;
 async function applyPublishedSiteSettings(){
- try{
-  const response=await fetch("https://everythinghelper-admin-api.onrender.com/api/site-settings",{cache:"no-store"});
-  if(!response.ok)return;
-  const s=await response.json();
-  if(s.siteTitle)$("siteBrand").textContent=s.siteTitle;
-  if(s.heroTitle)$("heroTitle").textContent=s.heroTitle;
-  if(s.heroDescription)$("heroDescription").textContent=s.heroDescription;
-  if(/^#[0-9a-f]{6}$/i.test(s.accentColor||""))document.documentElement.style.setProperty("--blue",s.accentColor);
-  if(/^#[0-9a-f]{6}$/i.test(s.backgroundColor||"")){
-   document.documentElement.style.setProperty("--bg",s.backgroundColor);
-   document.body.style.backgroundColor=s.backgroundColor;
-   const hero=$("heroTitle")?.closest(".hero");
-   if(hero){hero.style.backgroundColor=s.backgroundColor;hero.style.backgroundImage="none";}
-  }
-  publishedHiddenItems=new Set(Array.isArray(s.hiddenItems)?s.hiddenItems:[]);
-  if(typeof toolGrid==="function")toolGrid();
-  const hide=(selector,key)=>{const el=document.querySelector(selector);if(el)el.classList.toggle("hidden",publishedHiddenItems.has(key));};
-  hide(".account-wrap","section:account");hide(".hero","section:hero");/* Keep the five requested NEW TOOLS visible on the homepage. */hide("#classicGames","section:classic-games");/* Keep original tools visible. */hide(".foot","section:footer");
-  document.querySelectorAll("[data-quick-tool]").forEach(el=>el.classList.remove("hidden"));
-  document.querySelectorAll("[data-classic]").forEach(el=>{const card=el.closest(".classic-card");if(card)card.classList.toggle("hidden",publishedHiddenItems.has("classic:"+el.dataset.classic));});
-  const gamesSection=$("gamesSection");if(gamesSection){gamesSection.classList.toggle("hidden",s.showGames===false||publishedHiddenItems.has("section:daily-games"));const g=s.games||{};Object.entries({wordle:"wordle",mathle:"mathle",colordle:"colordle",dailyten:"dailyten"}).forEach(([key,id])=>{const card=gamesSection.querySelector('[data-game-card="'+id+'"]');if(card)card.classList.toggle("hidden",g[key]===false||publishedHiddenItems.has("daily:"+key))});}
- }catch(e){/* The site continues using its built-in design if settings cannot load. */}
+ let lastError=null;
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const response=await fetch("https://everythinghelper-admin-api.onrender.com/api/site-settings",{cache:"no-store"});
+   if(!response.ok)throw new Error("Settings service returned "+response.status);
+   const s=await response.json();
+   if(s.siteTitle)$("siteBrand").textContent=s.siteTitle;
+   if(s.heroTitle)$("heroTitle").textContent=s.heroTitle;
+   if(s.heroDescription)$("heroDescription").textContent=s.heroDescription;
+   if(/^#[0-9a-f]{6}$/i.test(s.accentColor||""))document.documentElement.style.setProperty("--blue",s.accentColor);
+   if(/^#[0-9a-f]{6}$/i.test(s.backgroundColor||"")){
+    document.documentElement.style.setProperty("--bg",s.backgroundColor);
+    document.body.style.backgroundColor=s.backgroundColor;
+    const hero=$("heroTitle")?.closest(".hero");
+    if(hero){hero.style.backgroundColor=s.backgroundColor;hero.style.backgroundImage="none";}
+   }
+   publishedHiddenItems=new Set(Array.isArray(s.hiddenItems)?s.hiddenItems:[]);
+   if(typeof toolGrid==="function")toolGrid();
+   const hide=(selector,key)=>{const el=document.querySelector(selector);if(el)el.classList.toggle("hidden",publishedHiddenItems.has(key));};
+   hide(".account-wrap","section:account");hide(".hero","section:hero");hide(".quickstart","section:quickstart");hide("#toolsSection","section:tools");hide("#gamesSection","section:daily-games");hide("#classicGames","section:classic-games");hide(".foot","section:footer");
+   document.querySelectorAll("[data-quick-tool]").forEach(el=>el.classList.toggle("hidden",publishedHiddenItems.has("quick:"+el.dataset.quickTool)));
+   document.querySelectorAll("[data-classic]").forEach(el=>{const card=el.closest(".classic-card");if(card)card.classList.toggle("hidden",publishedHiddenItems.has("classic:"+el.dataset.classic));});
+   const gamesSection=$("gamesSection");if(gamesSection){gamesSection.classList.toggle("hidden",s.showGames===false||publishedHiddenItems.has("section:daily-games"));const g=s.games||{};Object.entries({wordle:"wordle",mathle:"mathle",colordle:"colordle",dailyten:"dailyten"}).forEach(([key,id])=>{const card=gamesSection.querySelector('[data-game-card="'+id+'"]');if(card)card.classList.toggle("hidden",g[key]===false||publishedHiddenItems.has("daily:"+key))});}
+   return;
+  }catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));}
+ }
+ console.warn("EverythingHelper could not load published settings:",lastError);
 }
 applyPublishedSiteSettings();
 function getProfiles(){try{return JSON.parse(localStorage.getItem('eh_profiles')||'{}')}catch{return {}}}
@@ -806,14 +811,14 @@ function toggleFavourite(id){const favourites=getFavouriteTools(),next=favourite
 function toolCard(t){const fav=getFavouriteTools().includes(t[0]);return '<div class="tool-wrap"><button class="tool" data-tool="'+t[0]+'"><span class="ico">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[4]+'</small></button><button class="fav-toggle '+(fav?'active':'')+'" data-fav="'+t[0]+'" aria-label="'+(fav?'Unpin ':'Pin ')+t[2]+'" title="'+(fav?'Remove from':'Add to')+' favourites">'+(fav?'★':'☆')+'</button></div>'}
 function toolGrid(){
  const q=($('search')?.value||'').trim().toLowerCase(),favourites=getFavouriteTools();
- const matches=t=>(category==='All'||t[3]===category)&&(t[2]+' '+t[3]+' '+t[4]).toLowerCase().includes(q);
+ const matches=t=>!publishedHiddenItems.has('tool:'+t[0])&&(category==='All'||t[3]===category)&&(t[2]+' '+t[3]+' '+t[4]).toLowerCase().includes(q);
  const visible=defs.filter(t=>(q||!quickIds.has(t[0]))&&matches(t));
- $('toolGrid').innerHTML=visible.length?visible.map(toolCard).join(''):'<p class="muted">No tools found. Try a different search.</p>';
- const pinned=defs.filter(t=>favourites.includes(t[0]));
+ $('toolGrid').innerHTML=visible.length?visible.map(toolCard).join(''):'<p class="muted">No tools found. Try a different search or check the admin visibility settings.</p>';
+ const pinned=defs.filter(t=>favourites.includes(t[0])&&!publishedHiddenItems.has('tool:'+t[0]));
  $('favoritesGrid').innerHTML=pinned.map(toolCard).join('');
  $('favoritesSection').classList.toggle('hidden',!pinned.length);
 }
-$('search').placeholder='Search all 26 tools…';
+$('search').placeholder='Search all 30 tools…';
 $('search').oninput=toolGrid;
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));toolGrid()});
 document.addEventListener('click',e=>{const star=e.target.closest('[data-fav]');if(star){e.preventDefault();e.stopPropagation();toggleFavourite(star.dataset.fav);return}const launch=e.target.closest('[data-tool]');if(launch)location.href='?tool='+encodeURIComponent(launch.dataset.tool)});
