@@ -224,7 +224,8 @@ $("saveSiteButton").addEventListener("click",async()=>{
   const publicGames=published.games||{};
   const verified=published.siteTitle===settings.siteTitle&&published.heroTitle===settings.heroTitle&&published.heroDescription===settings.heroDescription&&published.accentColor===settings.accentColor&&published.backgroundColor===settings.backgroundColor&&published.showGames===settings.showGames&&publicGames.wordle===settings.games.wordle&&publicGames.mathle===settings.games.mathle&&publicGames.colordle===settings.games.colordle&&publicGames.dailyten===settings.games.dailyten&&JSON.stringify(published.hiddenItems||[])===JSON.stringify(settings.hiddenItems);
   if(!verified)throw new Error("The server accepted the save, but the public settings did not match when checked. Please try again.");
-  showStatus("siteStatus","Saved and verified on the public server. Open the updated website below to see the changes.");
+  try{localStorage.setItem("eh_site_settings_updated",String(Date.now()))}catch{}
+   showStatus("siteStatus","Saved and verified on the public server. The open homepage will refresh its settings automatically.");
   link.href="./?updated="+Date.now();link.classList.remove("hidden");
  }catch(e){showStatus("siteStatus",e.message,true)}finally{b.disabled=false;b.textContent="Publish website changes"}
 });
