@@ -453,6 +453,7 @@ async function applyPublishedSiteSettings(){
  }
  console.warn("EverythingHelper could not load published settings:",lastError);
 }
+window.addEventListener('storage',event=>{if(event.key==='eh_site_settings_updated')applyPublishedSiteSettings();});
 applyPublishedSiteSettings();
 function getProfiles(){try{return JSON.parse(localStorage.getItem('eh_profiles')||'{}')}catch{return {}}}
 let currentUser=localStorage.getItem('eh_active_user')||'';
