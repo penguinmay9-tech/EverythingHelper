@@ -55,7 +55,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #8ab4ff;outline-offset:3p
 <div class="admin-dashboard">
  <div class="dashboard-heading"><div><span class="eyebrow">OWNER CONTROL CENTRE</span><h2>Your website at a glance</h2><p>Manage daily challenges, customise the public site and check the service connection.</p></div><span class="secure-label">🔒 Private admin area</span></div>
  <div class="metric-grid">
-  <div class="metric"><span>Everyday tools</span><strong>20</strong><small>Ready for visitors</small></div>
+  <div class="metric"><span>Tools</span><strong>30</strong><small>Ready for visitors</small></div>
   <div class="metric"><span>Games</span><strong>11</strong><small>Daily and classic games</small></div>
   <div class="metric"><span>Daily challenges</span><strong>4</strong><small>Wordle, Mathle, Colordle, Daily Ten</small></div>
   <div class="metric"><span>Admin API</span><strong id="backendStatus">Checking…</strong><small id="backendDetail">Checking the live connection</small></div>
@@ -112,7 +112,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #8ab4ff;outline-offset:3p
  </div>
 </div>
 <div class="grid"><button class="secondary" id="loadSiteButton">Load saved website settings</button><button id="saveSiteButton">Publish website changes</button></div>
-<div id="siteStatus" class="status hidden" role="status"></div>
+<div id="siteStatus" class="status hidden" role="status"></div><a id="openPublishedSite" class="small hidden" href="./" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;font-weight:800">↗ Open updated public website</a>
 </div>
 <div id="adminStatus" class="status hidden" role="status"></div>
 <p class="small">Saving a new answer resets attempts for that puzzle date.</p>
@@ -156,11 +156,11 @@ async function request(path,options={}) {
  return data;
 }
 const featureGroups=[
- ["Main sections",[["section:account","Account banner"],["section:hero","Main welcome banner"],["section:quickstart","Quick start"],["section:daily-games","Daily games"],["section:classic-games","Classic games"],["section:tools","Tools library"],["section:footer","Footer"]]],
- ["Quick start buttons",[["quick:calc","Calculator"],["quick:todo","To-do list"],["quick:notes","Notes"],["quick:flash","Flashcards"]]],
+ ["Main sections",[["section:account","Account banner"],["section:hero","Main welcome banner"],["section:quickstart","New tools section"],["section:daily-games","Daily games"],["section:classic-games","Classic games"],["section:tools","Tools library"],["section:footer","Footer"]]],
+ ["New tool cards",[["quick:homework","AI Homework Helper"],["quick:strength","Password Strength Checker"],["quick:qr","QR Code Generator"],["quick:draw","Drawing Pad"],["quick:typing","Typing Speed Test"],["quick:codeplay","Code Playground"],["quick:gamebuild","Game Builder"],["quick:pixelsandbox","Pixel Sandbox"],["quick:musicstudio","Music Studio"],["quick:meme","Meme Generator"]]],
  ["Daily games",[["daily:wordle","Wordle"],["daily:mathle","Mathle"],["daily:colordle","ColorDle"],["daily:dailyten","Daily Ten"]]],
  ["Classic games",[["classic:connect","Connect Four"],["classic:ttt","Tic-Tac-Toe"],["classic:memory","Memory Match"],["classic:reaction","Reaction Test"],["classic:number","Number Guess"],["classic:chess","Chess"],["classic:checkers","Checkers"]]],
- ["Everyday tools",[["tool:calc","Calculator"],["tool:percent","Percentage Calculator"],["tool:grades","Grade Calculator"],["tool:unit","Unit Converter"],["tool:todo","To-do List"],["tool:notes","Notes"],["tool:planner","Daily Planner"],["tool:timer","Countdown Timer"],["tool:goals","Goal Tracker"],["tool:flash","Flashcards"],["tool:quiz","Quiz Maker"],["tool:spell","Spelling Practice"],["tool:vocab","Vocabulary Builder"],["tool:count","Word Counter"],["tool:format","Text Formatter"],["tool:reading","Reading Time Estimator"],["tool:password","Password Generator"],["tool:random","Random Number Picker"],["tool:decision","Decision Maker"],["tool:measure","Measurement Converter"]]]
+ ["Tools library",[["tool:homework","AI Homework Helper"],["tool:strength","Password Strength Checker"],["tool:qr","QR Code Generator"],["tool:draw","Drawing Pad"],["tool:typing","Typing Speed Test"],["tool:codeplay","Code Playground"],["tool:gamebuild","Game Builder"],["tool:pixelsandbox","Pixel Sandbox"],["tool:musicstudio","Music Studio"],["tool:meme","Meme Generator"],["tool:calc","Calculator"],["tool:percent","Percentage Calculator"],["tool:grades","Grade Calculator"],["tool:unit","Unit Converter"],["tool:todo","To-do List"],["tool:notes","Notes"],["tool:planner","Daily Planner"],["tool:timer","Countdown Timer"],["tool:goals","Goal Tracker"],["tool:flash","Flashcards"],["tool:quiz","Quiz Maker"],["tool:spell","Spelling Practice"],["tool:vocab","Vocabulary Builder"],["tool:count","Word Counter"],["tool:format","Text Formatter"],["tool:reading","Reading Time Estimator"],["tool:password","Password Generator"],["tool:random","Random Number Picker"],["tool:decision","Decision Maker"],["tool:measure","Measurement Converter"]]]
 ];
 $("featureControls").innerHTML=featureGroups.map(([title,items])=>'<div style="margin-top:13px"><b>'+title+'</b><div class="grid">'+items.map(([key,label])=>'<label><input type="checkbox" data-feature-key="'+key+'" checked style="width:auto;margin-right:8px">'+label+'</label>').join("")+'</div></div>').join("");
 $("puzzleDate").value=londonToday();
@@ -214,12 +214,16 @@ async function loadSiteSettings(){
 }
 $("loadSiteButton").addEventListener("click",async()=>{try{await loadSiteSettings()}catch(e){showStatus("siteStatus",e.message,true)}});
 $("saveSiteButton").addEventListener("click",async()=>{
- const b=$("saveSiteButton");b.disabled=true;
+ const b=$("saveSiteButton"),link=$("openPublishedSite");b.disabled=true;link.classList.add("hidden");
  try{
   const hiddenItems=[...document.querySelectorAll("[data-feature-key]:not(:checked)")].map(el=>el.dataset.featureKey);
   const settings={siteTitle:$("siteTitle").value,heroTitle:$("heroTitle").value,heroDescription:$("heroDescription").value,accentColor:$("accentColor").value,backgroundColor:$("backgroundColor").value,showGames:$("showGames").checked,games:{wordle:$("gameWordle").checked,mathle:$("gameMathle").checked,colordle:$("gameColordle").checked,dailyten:$("gameDailyTen").checked},hiddenItems};
   await request("/api/admin/site-settings",{method:"PUT",body:JSON.stringify(settings)});
-  showStatus("siteStatus","Published! Refresh the public website to see your changes.");
+  const published=await request("/api/site-settings");
+  const verified=published.siteTitle===settings.siteTitle&&published.heroTitle===settings.heroTitle&&published.heroDescription===settings.heroDescription&&published.accentColor===settings.accentColor&&published.backgroundColor===settings.backgroundColor&&published.showGames===settings.showGames&&JSON.stringify(published.hiddenItems||[])===JSON.stringify(settings.hiddenItems);
+  if(!verified)throw new Error("The server accepted the save, but the public settings did not match when checked. Please try again.");
+  showStatus("siteStatus","Saved and verified on the public server. Open the updated website below to see the changes.");
+  link.href="./?updated="+Date.now();link.classList.remove("hidden");
  }catch(e){showStatus("siteStatus",e.message,true)}finally{b.disabled=false}
 });
 
