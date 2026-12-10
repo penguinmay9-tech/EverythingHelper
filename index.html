@@ -506,7 +506,7 @@ function showAccount(mode='signup'){
  panel.innerHTML='<div class="panelhead"><div><h3>Save your EverythingHelper progress</h3><div class="pill">Create a local profile or log back into one on this browser.</div></div><button class="close" id="accountClose">✕ Close</button></div><div class="row"><button class="filter '+(mode==='signup'?'active':'')+'" id="signupMode">Sign up</button><button class="filter '+(mode==='login'?'active':'')+'" id="loginMode">Log in</button></div><div class="account-panel-grid">'+field('accountUsername','Username','3–18 letters/numbers')+field('accountPassword','Password','At least 8 characters','password')+'</div><div class="row"><button class="primary" id="accountSubmit">'+(mode==='signup'?'Create local profile':'Log in')+'</button><span class="pill" id="accountStatus"></span></div><p class="account-small">Important: this is a local profile only. Your password is stored as a salted hash in this browser, and your data stays on this device/browser. It is not a real online account and does not sync across devices. Do not reuse a password from another account.</p>';
  $('accountClose').onclick=()=>panel.classList.add('hidden');
  $('signupMode').onclick=()=>showAccount('signup');
-showAccount('signup');$('loginMode').onclick=()=>showAccount('login');
+$('loginMode').onclick=()=>showAccount('login');
  $('accountSubmit').onclick=async()=>{
   const username=$('accountUsername').value.trim().toLowerCase(),password=$('accountPassword').value,status=$('accountStatus');
   if(!/^[a-z0-9_-]{3,18}$/.test(username)){status.textContent='Use 3–18 letters, numbers, _ or - for the username.';return}
@@ -817,7 +817,7 @@ function toolCard(t){const fav=getFavouriteTools().includes(t[0]);return '<div c
 function toolGrid(){
  const q=($('search')?.value||'').trim().toLowerCase(),favourites=getFavouriteTools();
  const matches=t=>!publishedHiddenItems.has('tool:'+t[0])&&(category==='All'||t[3]===category)&&(t[2]+' '+t[3]+' '+t[4]).toLowerCase().includes(q);
- const visible=defs.filter(t=>(q||!quickIds.has(t[0]))&&matches(t));
+ const visible=defs.filter(matches);
  $('toolGrid').innerHTML=visible.length?visible.map(toolCard).join(''):'<p class="muted">No tools found. Try a different search or check the admin visibility settings.</p>';
  const pinned=defs.filter(t=>favourites.includes(t[0])&&!publishedHiddenItems.has('tool:'+t[0]));
  $('favoritesGrid').innerHTML=pinned.map(toolCard).join('');
